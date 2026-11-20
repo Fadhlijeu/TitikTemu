@@ -1,5 +1,5 @@
 /**
- * TitikTemu Image Upload Preview & Client Validation
+ * TitikTemu 2.0 — Enhanced Image Upload Drag & Drop Preview
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -33,12 +33,12 @@ document.addEventListener('DOMContentLoaded', () => {
       reader.onload = (e) => {
         const thumb = document.createElement('div');
         thumb.style.position = 'relative';
-        thumb.style.width = '100px';
-        thumb.style.height = '75px';
+        thumb.style.width = '90px';
+        thumb.style.height = '68px';
         thumb.style.borderRadius = '6px';
         thumb.style.overflow = 'hidden';
         thumb.style.border = '1px solid #dcd8cc';
-        thumb.style.boxShadow = '0 1px 3px rgba(0,0,0,0.1)';
+        thumb.style.boxShadow = '0 2px 6px rgba(0,0,0,0.06)';
 
         const img = document.createElement('img');
         img.src = e.target.result;

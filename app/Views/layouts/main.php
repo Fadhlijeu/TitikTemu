@@ -10,7 +10,7 @@
   <?php require dirname(__DIR__) . '/components/navbar.php'; ?>
 
   <main class="site-main">
-    <div class="container" style="padding-top: 1.5rem; padding-bottom: 1.5rem;">
+    <div class="container" style="padding-top: 1.5rem; padding-bottom: 2.5rem;">
       <?php require dirname(__DIR__) . '/components/alert.php'; ?>
       <?= $content ?>
     </div>
@@ -18,6 +18,6 @@
 
   <?php require dirname(__DIR__) . '/components/footer.php'; ?>
 
-  <script src="<?= asset('js/main.js') ?>"></script>
+  <script type="module" src="<?= asset('js/main.js') ?>"></script>
 </body>
 </html>

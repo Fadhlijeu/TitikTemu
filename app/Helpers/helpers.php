@@ -43,7 +43,11 @@ if (!function_exists('url')) {
 if (!function_exists('asset')) {
     function asset(string $path): string
     {
-        return url('/assets/' . ltrim($path, '/'));
+        $path = ltrim($path, '/');
+        if (str_starts_with($path, 'assets/')) {
+            return url('/' . $path);
+        }
+        return url('/assets/' . $path);
     }
 }
 

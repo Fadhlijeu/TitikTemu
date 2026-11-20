@@ -27,7 +27,7 @@ Setiap kali kamu memulai sesi baru di project ini, WAJIB lakukan urutan berikut:
 |-------|-------|
 | **Nama Proyek** | TitikTemu |
 | **Tipe** | web |
-| **Tech Stack** | HTML5 + Vanilla CSS + Modern JavaScript (ESNext) / Vite |
+| **Tech Stack** | PHP Native 8.x + MySQL/MariaDB (3NF) + Vanilla CSS3 + Vanilla JavaScript |
 | **Repositori** | GitHub (private) |
 | **Lokasi Direktori** | `D:/PROJECT/TitikTemu` |
 | **Tujuan Utama** | Sistem Informasi Manajemen Barang Hilang dan Temuan Kampus (Lost and Found) berbasis PHP Native & MySQL |
