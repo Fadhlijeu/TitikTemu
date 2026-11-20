@@ -1,118 +1,139 @@
-<div class="page-header-actions">
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
   <div>
-    <span style="font-family: var(--tt-font-mono); font-size: 0.78rem; text-transform: uppercase; color: var(--tt-forest); font-weight: 700; letter-spacing: 0.05em;">Dashboard Pengendalian</span>
-    <h1 class="font-display" style="font-size: clamp(1.85rem, 3vw, 2.4rem); color: var(--tt-ink); margin-top: 0.25rem;">Pusat Kontrol Administrator</h1>
-    <p style="color: var(--tt-ink-light); font-size: 0.94rem; margin-top: 0.4rem;">
-      Pantau seluruh lalu lintas pelaporan barang hilang, barang temuan, dan verifikasi klaim kepemilikan kampus secara terpusat.
-    </p>
+    <h1 class="h3 fw-bold text-dark mb-1">Pusat Kontrol Administrator</h1>
+    <p class="text-secondary mb-0 small">Pantau metrik operasional, moderasi laporan, dan verifikasi klaim barang terpusat.</p>
   </div>
 </div>
 
-<!-- Operational Statistics -->
-<div class="grid-stats reveal-fade-up" style="margin-bottom: 2rem;">
-  <div class="stat-box">
-    <div class="stat-num"><?= $stats['total'] ?></div>
-    <div class="stat-label">Total Seluruh Laporan</div>
+<!-- Operational Statistics Widgets -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="widget-stat">
+      <div class="widget-stat-number"><?= $stats['total'] ?></div>
+      <div class="widget-stat-label">Total Seluruh Laporan</div>
+      <svg class="widget-stat-icon text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+    </div>
   </div>
-  <div class="stat-box accent">
-    <div class="stat-num" style="color: var(--tt-coral);"><?= $stats['pending_claims'] ?></div>
-    <div class="stat-label">Klaim Menunggu Verifikasi</div>
+  <div class="col-6 col-lg-3">
+    <div class="widget-stat" style="border-left: 4px solid #cc4c4c;">
+      <div class="widget-stat-number" style="color: #cc4c4c;"><?= $stats['pending_claims'] ?></div>
+      <div class="widget-stat-label">Klaim Menunggu Verifikasi</div>
+      <svg class="widget-stat-icon text-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+    </div>
   </div>
-  <div class="stat-box">
-    <div class="stat-num" style="color: var(--tt-forest);"><?= $stats['returned'] ?></div>
-    <div class="stat-label">Barang Selesai Dikembalikan</div>
+  <div class="col-6 col-lg-3">
+    <div class="widget-stat" style="border-left: 4px solid #23865a;">
+      <div class="widget-stat-number" style="color: #23865a;"><?= $stats['returned'] ?></div>
+      <div class="widget-stat-label">Barang Selesai Dikembalikan</div>
+      <svg class="widget-stat-icon text-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+    </div>
   </div>
-  <div class="stat-box">
-    <div class="stat-num"><?= $stats['total_users'] ?></div>
-    <div class="stat-label">Pengguna Terdaftar</div>
+  <div class="col-6 col-lg-3">
+    <div class="widget-stat" style="border-left: 4px solid #4789c8;">
+      <div class="widget-stat-number" style="color: #4789c8;"><?= $stats['total_users'] ?></div>
+      <div class="widget-stat-label">Pengguna Terdaftar</div>
+      <svg class="widget-stat-icon text-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
+    </div>
   </div>
 </div>
 
-<!-- Pending Claims Section (Highest Operational Priority) -->
-<div class="card reveal-fade-up" style="padding: 1.5rem; margin-bottom: 2rem;">
-  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.75rem;">
-    <h2 style="font-size: 1.18rem; color: var(--tt-ink); display: flex; align-items: center; gap: 0.6rem;">
-      <span style="width: 10px; height: 10px; border-radius: 50%; background-color: var(--tt-coral); display: inline-block;"></span>
+<!-- Pending Claims Section (Highest Priority) -->
+<div class="card mb-4">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span class="d-flex align-items-center gap-2">
+      <span class="badge bg-danger p-1 rounded-circle" style="width: 8px; height: 8px;"></span>
       Pengajuan Klaim yang Perlu Diverifikasi Segera
-    </h2>
-    <a href="<?= url('/admin/claims.php?status=pending') ?>" class="btn btn-secondary btn-sm">Lihat Semua Klaim &rarr;</a>
+    </span>
+    <a href="<?= url('/admin/claims.php?status=pending') ?>" class="text-decoration-none small text-primary fw-semibold">Lihat Semua Klaim &rarr;</a>
   </div>
-
-  <?php if (!empty($pendingClaimsList)): ?>
-    <div class="table-wrapper">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Barang Temuan</th>
-            <th>Pemohon Klaim</th>
-            <th>Tanggal Pengajuan</th>
-            <th>Penjelasan Klaim Singkat</th>
-            <th style="text-align: right;">Aksi</th>
-          </tr>
-        </thead>
-        <tbody>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Barang Temuan</th>
+          <th>Pemohon Klaim</th>
+          <th>Waktu Pengajuan</th>
+          <th>Penjelasan Singkat</th>
+          <th class="text-end">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <?php if (!empty($pendingClaimsList)): ?>
           <?php foreach ($pendingClaimsList as $pc): ?>
             <tr>
               <td>
-                <strong style="color: var(--tt-forest);">#<?= e($pc['reference_code']) ?></strong> - <span style="font-weight: 600; color: var(--tt-ink);"><?= e($pc['report_title']) ?></span>
+                <span class="fw-bold font-monospace text-primary">#<?= e($pc['reference_code']) ?></span>
+                <span class="fw-semibold text-dark ms-1"><?= e($pc['report_title']) ?></span>
               </td>
               <td>
-                <strong style="color: var(--tt-ink);"><?= e($pc['claimant_name']) ?></strong>
-                <div style="font-size: 0.75rem; color: var(--tt-muted);"><?= e($pc['claimant_email']) ?></div>
+                <div class="fw-semibold text-dark"><?= e($pc['claimant_name']) ?></div>
+                <div class="text-secondary small"><?= e($pc['claimant_email']) ?></div>
               </td>
-              <td style="white-space: nowrap;"><?= format_datetime($pc['created_at']) ?></td>
-              <td style="max-width: 260px; font-size: 0.84rem; color: var(--tt-ink-light);">
+              <td class="text-nowrap small text-secondary"><?= format_datetime($pc['created_at']) ?></td>
+              <td class="small text-secondary" style="max-width: 250px;">
                 <?= e(mb_strimwidth($pc['claim_message'], 0, 75, '...')) ?>
               </td>
-              <td style="text-align: right; white-space: nowrap;">
-                <a href="<?= url('/admin/claim-review.php?id=' . $pc['id']) ?>" class="btn btn-primary btn-sm">Verifikasi Bukti &rarr;</a>
+              <td class="text-end text-nowrap">
+                <a href="<?= url('/admin/claim-review.php?id=' . $pc['id']) ?>" class="btn btn-sm btn-primary py-1 px-3 fw-semibold">
+                  Verifikasi Bukti &rarr;
+                </a>
               </td>
             </tr>
           <?php endforeach; ?>
-        </tbody>
-      </table>
-    </div>
-  <?php else: ?>
-    <div style="padding: 2.5rem 1rem; text-align: center; color: var(--tt-muted); background: var(--tt-bg); border-radius: var(--tt-radius-sm); border: 1px dashed var(--tt-border);">
-      Tidak ada klaim yang sedang menunggu verifikasi saat ini. Seluruh berkas tertata rapi.
-    </div>
-  <?php endif; ?>
+        <?php else: ?>
+          <tr>
+            <td colspan="5" class="text-center py-4 text-secondary small">
+              Tidak ada pengajuan klaim yang sedang menunggu verifikasi saat ini.
+            </td>
+          </tr>
+        <?php endif; ?>
+      </tbody>
+    </table>
+  </div>
 </div>
 
 <!-- Recent System Audit Log -->
-<div class="card reveal-fade-up" style="padding: 1.5rem;">
-  <h2 style="font-size: 1.18rem; margin-bottom: 1.25rem; color: var(--tt-ink);">Riwayat Aktivitas & Perubahan Status Terakhir</h2>
-
-  <?php if (!empty($recentActivities)): ?>
-    <div class="table-wrapper">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Waktu</th>
-            <th>Laporan</th>
-            <th>Perubahan Status</th>
-            <th>Catatan</th>
-            <th>Aktor</th>
-          </tr>
-        </thead>
-        <tbody>
+<div class="card mb-4">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>Riwayat Aktivitas & Perubahan Status Terakhir</span>
+    <a href="<?= url('/admin/activity.php') ?>" class="text-decoration-none small text-primary fw-semibold">Lihat Seluruh Log &rarr;</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Waktu</th>
+          <th>Laporan Terkait</th>
+          <th>Perubahan Status</th>
+          <th>Catatan</th>
+          <th>Aktor</th>
+        </tr>
+      </thead>
+      <tbody>
+        <?php if (!empty($recentActivities)): ?>
           <?php foreach ($recentActivities as $act): ?>
             <tr>
-              <td style="font-family: var(--tt-font-mono); font-size: 0.78rem; white-space: nowrap;"><?= format_datetime($act['created_at']) ?></td>
+              <td class="font-monospace small text-secondary text-nowrap"><?= format_datetime($act['created_at']) ?></td>
               <td>
-                <a href="<?= url('/admin/report-detail.php?id=' . $act['report_id']) ?>" style="text-decoration: none; color: var(--tt-ink);">
-                  <strong style="color: var(--tt-forest);">#<?= e($act['reference_code']) ?></strong> - <?= e($act['report_title']) ?>
+                <a href="<?= url('/admin/report-detail.php?id=' . $act['report_id']) ?>" class="text-decoration-none text-dark fw-semibold">
+                  #<?= e($act['reference_code']) ?> <?= e($act['report_title']) ?>
                 </a>
               </td>
               <td>
-                <span style="font-size: 0.8rem; font-family: var(--tt-font-mono); font-weight: 600;"><?= e($act['old_status']) ?> &rarr; <?= e($act['new_status']) ?></span>
+                <span class="badge bg-light text-dark border font-monospace">
+                  <?= e($act['old_status']) ?> &rarr; <?= e($act['new_status']) ?>
+                </span>
               </td>
-              <td style="font-size: 0.84rem; color: var(--tt-ink);"><?= e($act['note'] ?: '-') ?></td>
-              <td style="font-size: 0.84rem;"><?= e($act['actor_name']) ?></td>
+              <td class="small text-secondary"><?= e($act['note'] ?: '-') ?></td>
+              <td class="small text-dark fw-semibold"><?= e($act['actor_name']) ?></td>
             </tr>
           <?php endforeach; ?>
-        </tbody>
-      </table>
-    </div>
-  <?php endif; ?>
+        <?php else: ?>
+          <tr>
+            <td colspan="5" class="text-center py-4 text-secondary small">Belum ada aktivitas tercatat.</td>
+          </tr>
+        <?php endif; ?>
+      </tbody>
+    </table>
+  </div>
 </div>

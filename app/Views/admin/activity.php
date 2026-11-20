@@ -1,16 +1,13 @@
-<div class="page-header-actions">
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
   <div>
-    <span style="font-family: var(--tt-font-mono); font-size: 0.78rem; text-transform: uppercase; color: var(--tt-forest); font-weight: 700; letter-spacing: 0.05em;">Audit Trail</span>
-    <h1 class="font-display" style="font-size: clamp(1.85rem, 3vw, 2.4rem); color: var(--tt-ink); margin-top: 0.25rem;">Riwayat Aktivitas & Perubahan Status</h1>
-    <p style="color: var(--tt-ink-light); font-size: 0.94rem; margin-top: 0.4rem;">
-      Seluruh perubahan status laporan dicatat secara permanen untuk menjaga akuntabilitas proses rekonsiliasi barang kampus.
-    </p>
+    <h1 class="h3 fw-bold text-dark mb-1">Riwayat Aktivitas & Perubahan Status</h1>
+    <p class="text-secondary mb-0 small">Seluruh perubahan status laporan dicatat secara permanen untuk menjaga akuntabilitas rekonsiliasi barang.</p>
   </div>
 </div>
 
-<div class="card reveal-fade-up" style="padding: 1.5rem;">
-  <div class="table-wrapper">
-    <table class="data-table">
+<div class="card mb-4">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
       <thead>
         <tr>
           <th>Waktu Log</th>
@@ -23,19 +20,19 @@
       <tbody>
         <?php foreach ($activities as $act): ?>
           <tr>
-            <td style="font-family: var(--tt-font-mono); font-size: 0.78rem; white-space: nowrap;"><?= format_datetime($act['created_at']) ?></td>
+            <td class="font-monospace text-secondary small text-nowrap"><?= format_datetime($act['created_at']) ?></td>
             <td>
-              <a href="<?= url('/admin/report-detail.php?id=' . $act['report_id']) ?>" style="text-decoration: none; color: var(--tt-ink);">
-                <strong style="color: var(--tt-forest);">#<?= e($act['reference_code']) ?></strong> - <?= e($act['report_title']) ?>
+              <a href="<?= url('/admin/report-detail.php?id=' . $act['report_id']) ?>" class="text-decoration-none text-dark fw-semibold">
+                <span class="text-primary font-monospace">#<?= e($act['reference_code']) ?></span> - <?= e($act['report_title']) ?>
               </a>
             </td>
             <td>
-              <span style="font-size: 0.8rem; font-family: var(--tt-font-mono); font-weight: 700; color: var(--tt-ink);">
+              <span class="font-monospace fw-bold small text-dark">
                 <?= e($act['old_status']) ?> &rarr; <?= e($act['new_status']) ?>
               </span>
             </td>
-            <td style="font-size: 0.85rem; color: var(--tt-ink);"><?= e($act['note'] ?: '-') ?></td>
-            <td style="font-size: 0.85rem;"><?= e($act['actor_name']) ?></td>
+            <td class="small text-secondary"><?= e($act['note'] ?: '-') ?></td>
+            <td class="small fw-semibold text-dark"><?= e($act['actor_name']) ?></td>
           </tr>
         <?php endforeach; ?>
       </tbody>

@@ -1,67 +1,74 @@
-<div style="margin-bottom: 2rem;">
-  <span style="font-family: var(--tt-font-mono); font-size: 0.78rem; text-transform: uppercase; color: var(--tt-forest); font-weight: 700; letter-spacing: 0.05em;">Master Referensi</span>
-  <h1 class="font-display" style="font-size: clamp(1.85rem, 3vw, 2.4rem); color: var(--tt-ink); margin-top: 0.25rem;">Kelola Kategori Barang</h1>
-  <p style="color: var(--tt-ink-light); font-size: 0.94rem; margin-top: 0.4rem;">
-    Kategori membantu penataan indeks arsip barang hilang dan temuan di kampus.
-  </p>
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h1 class="h3 fw-bold text-dark mb-1">Kelola Kategori Barang</h1>
+    <p class="text-secondary mb-0 small">Kategori membantu penataan indeks arsip barang hilang dan temuan di kampus.</p>
+  </div>
 </div>
 
-<div class="admin-dual-grid">
+<div class="row g-4">
   <!-- Categories List -->
-  <div class="card reveal-fade-up" style="padding: 1.5rem;">
-    <h3 style="font-size: 1.18rem; margin-bottom: 1.25rem; color: var(--tt-ink);">Daftar Kategori Aktif</h3>
-
-    <div class="table-wrapper">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Nama Kategori</th>
-            <th>Deskripsi</th>
-            <th style="text-align: right;">Aksi</th>
-          </tr>
-        </thead>
-        <tbody>
-          <?php foreach ($categories as $cat): ?>
+  <div class="col-12 col-lg-7">
+    <div class="card mb-4">
+      <div class="card-header">
+        Daftar Kategori Aktif
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
             <tr>
-              <td>
-                <strong style="color: var(--tt-ink);"><?= e($cat['name']) ?></strong>
-                <div style="font-family: var(--tt-font-mono); font-size: 0.72rem; color: var(--tt-muted);"><?= e($cat['slug']) ?></div>
-              </td>
-              <td style="font-size: 0.84rem; color: var(--tt-ink-light);"><?= e($cat['description'] ?: '-') ?></td>
-              <td style="text-align: right; white-space: nowrap;">
-                <form action="<?= url('/admin/categories.php') ?>" method="POST" onsubmit="return confirm('Hapus kategori ini?');" style="display: inline;">
-                  <?= csrf_field() ?>
-                  <input type="hidden" name="action" value="delete">
-                  <input type="hidden" name="id" value="<?= $cat['id'] ?>">
-                  <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
-                </form>
-              </td>
+              <th>Nama Kategori</th>
+              <th>Deskripsi</th>
+              <th class="text-end">Aksi</th>
             </tr>
-          <?php endforeach; ?>
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            <?php foreach ($categories as $cat): ?>
+              <tr>
+                <td>
+                  <strong class="text-dark"><?= e($cat['name']) ?></strong>
+                  <div class="font-monospace text-secondary" style="font-size: 0.72rem;"><?= e($cat['slug']) ?></div>
+                </td>
+                <td class="small text-secondary"><?= e($cat['description'] ?: '-') ?></td>
+                <td class="text-end text-nowrap">
+                  <form action="<?= url('/admin/categories.php') ?>" method="POST" onsubmit="return confirm('Hapus kategori ini?');" class="d-inline">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="action" value="delete">
+                    <input type="hidden" name="id" value="<?= $cat['id'] ?>">
+                    <button type="submit" class="btn btn-sm btn-outline-danger py-1 px-2" style="font-size: 0.78rem;">Hapus</button>
+                  </form>
+                </td>
+              </tr>
+            <?php endforeach; ?>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 
   <!-- Add Category Form -->
-  <div class="card reveal-fade-up" style="padding: clamp(1.25rem, 3vw, 1.75rem); height: fit-content; position: sticky; top: calc(var(--tt-header-height) + 1.5rem);">
-    <h3 style="font-size: 1.18rem; margin-bottom: 1.25rem; color: var(--tt-ink);">Tambah Kategori Baru</h3>
-
-    <form action="<?= url('/admin/categories.php') ?>" method="POST">
-      <?= csrf_field() ?>
-      <input type="hidden" name="action" value="create">
-
-      <div class="form-group">
-        <label class="form-label" for="cat-name">Nama Kategori *</label>
-        <input type="text" id="cat-name" name="name" placeholder="Misal: Perlengkapan Medis Pribadi" class="form-control" required>
+  <div class="col-12 col-lg-5">
+    <div class="card sticky-top" style="top: 80px;">
+      <div class="card-header">
+        Tambah Kategori Baru
       </div>
+      <div class="card-body p-3">
+        <form action="<?= url('/admin/categories.php') ?>" method="POST">
+          <?= csrf_field() ?>
+          <input type="hidden" name="action" value="create">
 
-      <div class="form-group">
-        <label class="form-label" for="cat-desc">Deskripsi Kategori</label>
-        <textarea id="cat-desc" name="description" placeholder="Penjelasan barang apa saja yang termasuk dalam kategori ini..." class="form-control" style="min-height: 80px;"></textarea>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold text-dark" for="cat-name">Nama Kategori *</label>
+            <input type="text" id="cat-name" name="name" placeholder="Misal: Perlengkapan Medis Pribadi" class="form-control form-control-sm" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold text-dark" for="cat-desc">Deskripsi Kategori</label>
+            <textarea id="cat-desc" name="description" placeholder="Penjelasan barang yang termasuk dalam kategori ini..." class="form-control form-control-sm" rows="3"></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-sm w-100 fw-semibold py-2">Tambah Kategori</button>
+        </form>
       </div>
-
-      <button type="submit" class="btn btn-primary btn-block">Tambah Kategori</button>
-    </form>
+    </div>
   </div>
 </div>

@@ -1,16 +1,19 @@
-# TitikTemu 2.0 — UI Design System Specification
-## Organic Editorial Interface (Campus Archive Evolution)
+# TitikTemu — UI Design System Specification
+## CoreUI Dashboard-First Architecture & Design Tokens
 
 ---
 
-## 1. Filosofi & Prinsip Desain
-TitikTemu 2.0 mengadopsi konsep **Organic Editorial Interface**, perpaduan antara disiplin arsip akademis, kehangatan tipografi editorial (*editorial typography*), kelembutan permukaan taktil (*tactile digital surfaces*), dan animasi halus yang bermakna (*purposeful motion design*).
+## 1. Filosofi & Pendekatan Desain
+TitikTemu mengadopsi pendekatan **Dashboard-First Application Interface**, didasarkan langsung pada **CoreUI Free Bootstrap Admin Template** (v5.6.0, MIT License) dengan Bootstrap 5. Pendekatan ini mengeliminasi elemen landing page berorientasi pemasaran (seperti hero banner raksasa, slogan promosi berlebihan, atau panel dekoratif pasif) dan menggantikannya dengan antarmuka perangkat lunak manajemen operasional yang sesungguhnya.
 
 ### Pilar Desain Utama:
-1. **Anti-AI-Slop:** Menghindari pola antarmuka generik buatan AI (gradien ungu neon berlebihan, kartu dekoratif mengambang tanpa fungsi, dan tombol dengan sudut membulat berlebihan).
-2. **Karakter Editorial Berkontras:** Mengombinasikan font serif elegan (*Instrument Serif*) untuk judul utama dan font sans-serif presisi (*Manrope*) untuk elemen antarmuka, serta monospace (*JetBrains Mono*) untuk data kode referensi.
-3. **Respon Multi-Perangkat (Mobile-First Responsiveness):** Setiap layout dirancang agar tampil optimal dari layar terkecil (320px) hingga layar lebar (1920px), dengan transisi fluid menggunakan `clamp()`.
-4. **Motion yang Bernapas:** Animasi halus untuk transisi halaman (*page entrance*), pengungkapan saat digulir (*scroll reveal*), dan umpan balik mikro (*micro-interactions*), dengan dukungan penuh terhadap `prefers-reduced-motion`.
+1. **Utility-First Application Shell:** Aplikasi dibungkus dalam shell terpadu: **Sidebar** (fixed/sticky di desktop, collapsible off-canvas drawer di mobile) + **Topbar** (sidebar toggler, live search, breadcrumb navigasi, profil pengguna) + **Main Workspace** (widgets, data tables, filter toolbars, responsive forms).
+2. **Peran Ganda Responsif (Role-Based Navigation):** Tiga struktur navigasi independen dan dinamis:
+   - **Public Visitor:** Operational Overview, Cari Barang, Ajukan Laporan (Hilang/Temuan), Masuk/Daftar.
+   - **Mahasiswa (Student):** Dashboard Saya, Lapor Hilang/Temuan, Status Klaim, Profil Akun.
+   - **Administrator:** Pusat Kontrol, Manajemen Laporan, Verifikasi Klaim, Master Kategori, Master Lokasi, Pengguna, Audit Trail.
+3. **Data Asli & Metrik Operasional:** Halaman publik maupun admin menampilkan metrik operasional riil dari basis data MySQL (bukan angka dummy atau statistik hardcoded).
+4. **Zero Node Server at Runtime:** Seluruh aset vendor CoreUI (`coreui.min.css`, `coreui.bundle.min.js`) disimpan secara lokal di `public/assets/vendor/coreui/` dan dimuat mandiri tanpa memerlukan npm run dev / Vite / Node.js pada server produksi lokal.
 
 ---
 
@@ -18,75 +21,74 @@ TitikTemu 2.0 mengadopsi konsep **Organic Editorial Interface**, perpaduan antar
 
 ```css
 :root {
-  /* Color Palette */
-  --tt-bg: #f7f5ef;
-  --tt-surface: #fffefa;
-  --tt-ink: #202923;
-  --tt-ink-light: #3a4742;
-  --tt-forest: #244b3c;
-  --tt-forest-hover: #1b3a2f;
-  --tt-forest-light: #eaf1ed;
-  --tt-coral: #e47758;
-  --tt-coral-hover: #cf6648;
-  --tt-coral-light: #faece7;
-  --tt-sage: #aabba9;
-  --tt-muted: #737c74;
-  --tt-border: #e3ded2;
-  --tt-border-subtle: #eae6db;
-  --tt-white: #ffffff;
+  /* Brand Identity - Deep Academic Forest */
+  --tt-primary: #285b49;
+  --tt-primary-hover: #1e4537;
+  --tt-primary-subtle: #eaf1ed;
+  
+  /* Status Colors */
+  --tt-success: #23865a;
+  --tt-warning: #b27b10;
+  --tt-danger: #cc4c4c;
+  --tt-info: #4789c8;
+  
+  /* Neutral Surfaces */
+  --tt-background: #f5f6f8;
+  --tt-surface: #ffffff;
+  --tt-border: #e2e4e8;
+  --tt-border-subtle: #edeef1;
+  
+  /* Text & Contrast */
+  --tt-text-main: #1f2723;
+  --tt-text-muted: #6c757d;
+  --tt-sidebar-bg: #1c2e26;
+  --tt-sidebar-color: rgba(255, 255, 255, 0.85);
 
   /* Typography */
-  --tt-font-display: "Instrument Serif", Georgia, serif;
-  --tt-font-body: "Manrope", Inter, system-ui, sans-serif;
-  --tt-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-family-sans-serif: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-family-monospace: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 
-  /* Corner Radii */
-  --tt-radius-xs: 4px;
-  --tt-radius-sm: 6px;
-  --tt-radius-md: 12px;
-  --tt-radius-lg: 20px;
-  --tt-radius-xl: 28px;
-
-  /* Shadows */
-  --tt-shadow-subtle: 0 1px 3px rgba(32, 41, 35, 0.04);
-  --tt-shadow-soft: 0 8px 24px rgba(32, 41, 35, 0.06);
-  --tt-shadow-float: 0 20px 50px rgba(32, 41, 35, 0.1);
-
-  /* Transitions */
-  --tt-transition-fast: 0.18s cubic-bezier(0.16, 1, 0.3, 1);
-  --tt-transition-base: 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  --tt-transition-smooth: 0.5s cubic-bezier(0.25, 1, 0.5, 1);
-
-  /* Layout */
-  --tt-max-width: 1240px;
-  --tt-header-height: 72px;
+  /* Dimensions */
+  --tt-sidebar-width: 256px;
+  --tt-topbar-height: 60px;
 }
 ```
 
 ---
 
-## 3. Breakpoint Responsif Multi-Device
+## 3. Komponen Utama CoreUI
 
-| Breakpoint | Target Layar | Perilaku Layout |
-|---|---|---|
-| `< 480px` | Small / Standard Mobile (320px – 430px) | Single column, menu drawer hamburger, filter compact collapsible, tabel beralih ke cards |
-| `480px - 767px` | Large Mobile / Phablet | Penataan form 2 kolom proporsional, grid katalog 1-2 kolom |
-| `768px - 1023px` | Tablet Portrait (768px) | Sidebar ringkas, grid katalog 2-3 kolom, hero 2-kolom terpusat |
-| `1024px - 1279px` | Tablet Landscape / Laptop (1024px - 1280px) | Horizontal nav lengkap, sidebar operasional penuh |
-| `≥ 1280px` | Desktop & Wide Screen (1440px+) | Layout asimetris editorial lengkap, padding optimal |
+### 1. Dashboard Widget Stats (`.widget-stat`)
+Menampilkan kartu metrik dengan angka besar, label deskriptif, aksen warna vertikal, dan ikon SVG terintegrasi:
+```html
+<div class="widget-stat">
+  <div class="widget-stat-number">10</div>
+  <div class="widget-stat-label">Total Seluruh Laporan</div>
+  <svg class="widget-stat-icon text-primary">...</svg>
+</div>
+```
+
+### 2. Off-Canvas Sidebar
+Di desktop (>992px), sidebar bersifat sticky/fixed dengan lebar 256px. Di mobile (<992px), sidebar tersembunyi dan bertindak sebagai off-canvas drawer yang dapat dipicu melalui tombol hamburger di topbar via CoreUI API (`coreui.Sidebar.getOrCreateInstance()`).
+
+### 3. Data Tables & Filters
+Tabel bergaya Bootstrap 5 (`.table .table-hover .align-middle`) dengan pembungkus `.table-responsive` yang mencegah overflow horizontal dan mempertahankan pengalaman scrolling yang mulus.
+
+### 4. Secret Details Box (`.secret-details-box`)
+Kotak peringatan khusus dengan styling amber/emas untuk ciri khusus rahasia barang temuan, hanya terlihat oleh pemilik sah dan administrator saat proses moderasi.
 
 ---
 
-## 4. Sistem Motion & Micro-Interactions
+## 4. Breakpoint Responsif
 
-1. **Header & Hero Entrance:**
-   - Header muncul lembut dari atas (`opacity: 0` -> `1`, `translateY: -8px`).
-   - Headline editorial muncul dengan jeda halus (`stagger: 0.08s`).
-2. **Scroll Reveal:**
-   - Bagian statistik dan katalog muncul saat mencapai viewport menggunakan `IntersectionObserver` atau GSAP `ScrollTrigger`.
-3. **Item Cards:**
-   - Hover memicu elevasi halus (`transform: translateY(-4px)`), gambar membesar sedikit (`scale: 1.03`), bayangan beralih ke `--tt-shadow-soft`.
-4. **Mobile Drawer Navigation:**
-   - Drawer slide-in mulus dari sisi kanan/bawah dengan backdrop blur, penutupan dengan tombol ESC, pencegahan scroll body (`overflow: hidden`).
-5. **Reduced Motion:**
-   - Semua transisi dinonaktifkan secara otomatis bagi pengguna yang mengaktifkan preferensi `@media (prefers-reduced-motion: reduce)`.
+| Breakpoint | Target Layar | Perilaku Layout |
+|---|---|---|
+| `< 992px` | Mobile & Tablet Portrait | Sidebar off-canvas (drawer), hamburger di header, widgets 2 kolom, tabel scrollable |
+| `≥ 992px` | Laptop & Desktop (1280px - 1440px+) | Sidebar sticky permanen (256px), content fluid dengan margin-left, topbar sticky |
+
+---
+
+## 5. Dokumentasi Lisensi Pihak Ketiga
+Lihat `docs/THIRD_PARTY_NOTICES.md` untuk rincian lisensi MIT dari:
+- CoreUI Free Bootstrap Admin Template (v5.6.0 / @coreui/coreui 5.2.0)
+- Bootstrap 5 (v5.3.x)

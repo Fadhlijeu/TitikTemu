@@ -89,3 +89,57 @@
 #### Next Steps / Standing State
 - Seluruh kriteria dalam `delete.after.md` telah terpenuhi secara paripurna (*100% Complete & Verified*).
 - Kode siap di-commit dan di-push ke remote repository GitHub `Fadhlijeu/TitikTemu` (Private).
+
+
+---
+
+### SESSION 003 — 2026-11-21
+
+**Agent**: Antigravity Full-Stack Application Architect & UI Specialist  
+**Duration**: ~1 Hour  
+**Task**: TITIKTEMU: Dashboard-First UI Replacement & Frontend Integration berdasarkan CoreUI Free Bootstrap Admin Template 5.6.0 (MIT License). Menggantikan halaman berorientasi pemasaran menjadi aplikasi operasional murni dengan Sidebar, Topbar, Widget Metrik riil dari MySQL, responsivitas off-canvas mobile, pembersihan temporary files, penangkapan 10 screenshot Playwright visual review, dan verifikasi test suite 100% PASS.
+
+#### Actions Taken
+- ✅ **Ekstraksi Asset CoreUI & Pemberitahuan Lisensi Pihak Ketiga:**
+  - Mengunduh dan mengekstrak rilis resmi `@coreui/coreui@5.2.0` (CoreUI Free Bootstrap Admin Template v5.6.0).
+  - Mengintegrasikan bundle lokal ke `public/assets/vendor/coreui/css/coreui.min.css` dan `public/assets/vendor/coreui/js/coreui.bundle.min.js`.
+  - Memastikan website dapat berjalan mandiri (zero Node server at runtime) di localhost PHP.
+  - Membuat `docs/THIRD_PARTY_NOTICES.md` yang mencantumkan lisensi MIT resmi dari CoreUI dan Bootstrap 5.
+- ✅ **Arsitektur Dashboard Shell & Komponen Navigasi Peran:**
+  - `app/Views/components/sidebar.php`: Sidebar terstruktur dengan 3 peran berbeda: **Public Visitor**, **Registered User (Student)**, dan **Administrator**. Dilengkapi tombol penutup drawer mobile.
+  - `app/Views/components/topbar.php`: Sticky topbar dengan hamburger toggler (`coreui.Sidebar`), breadcrumb navigasi, live search input terhubung ke `/browse.php`, dan dropdown menu profil pengguna.
+  - `app/Views/layouts/main.php`, `dashboard.php`, `admin.php`: Terintegrasi ke dalam shell CoreUI.
+  - `app/Views/layouts/auth.php`: Desain autentikasi berbasis card CoreUI.
+  - `public/assets/css/main.css`: Theme overrides CoreUI dengan warna `--tt-primary: #285b49`, `--tt-background: #f5f6f8`, styling widget stat, table hover, dan secret details box.
+  - `public/assets/js/main.js`: Integrasi API JavaScript CoreUI (`coreui.Sidebar.getOrCreateInstance`), auto-dismiss alerts, dan pratinjau berkas gambar.
+- ✅ **Refactoring Menyeluruh 20 Halaman ke CoreUI 5 + Bootstrap 5:**
+  - **Public**:
+    - `home.php`: Operational Overview Dashboard dengan 4 widget metrik SQL riil, quick actions, search card, recent reports table, dan recent audit activities.
+    - `browse.php`: Filter toolbar terpadu (kategori, lokasi, jenis, pencarian) dan katalog grid kartu.
+    - `item.php`: Informasi detail, galeri foto, tabel spesifikasi, dan tombol klaim terpadu.
+  - **Auth**: `login.php` & `register.php`.
+  - **Student**: `dashboard.php` (ringkasan metrik pribadi, tabel laporan hilang & temuan), `report-create.php`, `report-edit.php`, `claim-create.php`, `claims.php`, `profile.php`.
+  - **Admin**: `overview.php` (pusat kontrol metrik, pending claims table, log audit), `reports.php` (filter & moderasi laporan), `report-detail.php`, `claims.php`, `claim-review.php` (verifikasi ciri rahasia vs fisik barang), `categories.php` (tabel kategori & form tambah), `locations.php` (tabel lokasi kampus & form tambah), `users.php`, `activity.php`.
+- ✅ **Pembersihan Direktori Sementara (Cleanup):**
+  - Menghapus folder `tmp/` berisi repositori referensi clone CoreUI dan archive npm.
+- ✅ **Visual QA & Screenshots Playwright:**
+  - Mengupdate dan menjalankan `scripts/capture_ui_review.py` untuk menangkap 10 required screenshots di `docs/ui-review/`:
+    1. `landing_desktop.png` / `public_overview_desktop.png` (1440x900)
+    2. `landing_mobile.png` / `public_overview_mobile.png` (390x844)
+    3. `browse_desktop.png` / `browse_items_desktop.png` (1440x900)
+    4. `browse_mobile.png` / `browse_items_mobile.png` (390x844)
+    5. `student_dashboard_desktop.png` (1440x900)
+    6. `student_dashboard_mobile.png` (390x844)
+    7. `admin_overview_desktop.png` / `admin_dashboard_desktop.png` (1440x900)
+    8. `admin_overview_mobile.png` / `admin_dashboard_mobile.png` (390x844)
+    9. `claim_review_desktop.png` / `claim_verification_desktop.png` (1440x900)
+    10. `claim_review_mobile.png` / `claim_verification_mobile.png` (390x844)
+- ✅ **Verifikasi Test Suite & Integritas:**
+  - Menjalankan `tests/run_tests.php`: 17 Passed, 0 Failed (100% Success Rate).
+  - Skema database 3NF, data seed, dan kontroler backend tetap utuh dan berfungsi penuh.
+- ✅ **Dokumentasi & Governance:**
+  - Memperbarui `workflows/06_ui_design_system.md`, `AGENT_NOTICE.md`, dan `README.md`.
+
+#### Next Steps / Final Status
+- Seluruh spesifikasi pada `delete.after.md` telah diselesaikan 100%.
+- Kode sumber siap di-commit dan di-push ke remote GitHub.

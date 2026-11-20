@@ -1,16 +1,13 @@
-<div class="page-header-actions">
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
   <div>
-    <span style="font-family: var(--tt-font-mono); font-size: 0.78rem; text-transform: uppercase; color: var(--tt-forest); font-weight: 700; letter-spacing: 0.05em;">Keamanan & Otorisasi</span>
-    <h1 class="font-display" style="font-size: clamp(1.85rem, 3vw, 2.4rem); color: var(--tt-ink); margin-top: 0.25rem;">Pengguna Sistem</h1>
-    <p style="color: var(--tt-ink-light); font-size: 0.94rem; margin-top: 0.4rem;">
-      Daftar sivitas akademika dan administrator yang memiliki hak akses di sistem TitikTemu.
-    </p>
+    <h1 class="h3 fw-bold text-dark mb-1">Pengguna Sistem</h1>
+    <p class="text-secondary mb-0 small">Daftar sivitas akademika dan administrator yang memiliki hak akses di sistem TitikTemu.</p>
   </div>
 </div>
 
-<div class="card reveal-fade-up" style="padding: 1.5rem;">
-  <div class="table-wrapper">
-    <table class="data-table">
+<div class="card mb-4">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
       <thead>
         <tr>
           <th>ID</th>
@@ -25,21 +22,21 @@
       <tbody>
         <?php foreach ($users as $u): ?>
           <tr>
-            <td style="font-family: var(--tt-font-mono); font-weight: 700;">#<?= $u['id'] ?></td>
-            <td><strong style="color: var(--tt-ink);"><?= e($u['full_name']) ?></strong></td>
-            <td><?= e($u['email']) ?></td>
+            <td class="font-monospace fw-bold text-secondary">#<?= $u['id'] ?></td>
+            <td><strong class="text-dark"><?= e($u['full_name']) ?></strong></td>
+            <td class="small text-secondary"><?= e($u['email']) ?></td>
             <td>
-              <span class="status-badge <?= $u['role'] === 'admin' ? 'badge-published' : 'badge-neutral' ?>">
+              <span class="badge <?= $u['role'] === 'admin' ? 'bg-primary' : 'bg-secondary' ?>">
                 <?= strtoupper($u['role']) ?>
               </span>
             </td>
-            <td><?= e($u['phone'] ?: '-') ?></td>
+            <td class="small text-secondary"><?= e($u['phone'] ?: '-') ?></td>
             <td>
-              <span style="color: <?= $u['is_active'] ? '#137333' : '#c5221f' ?>; font-weight: 700; font-size: 0.8rem;">
+              <span class="badge <?= $u['is_active'] ? 'bg-success' : 'bg-danger' ?>">
                 <?= $u['is_active'] ? 'AKTIF' : 'NONAKTIF' ?>
               </span>
             </td>
-            <td style="white-space: nowrap;"><?= format_date($u['created_at']) ?></td>
+            <td class="small text-secondary text-nowrap"><?= format_date($u['created_at']) ?></td>
           </tr>
         <?php endforeach; ?>
       </tbody>

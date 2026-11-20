@@ -5,20 +5,23 @@ namespace App\Controllers;
 use App\Core\View;
 use App\Models\Category;
 use App\Models\Report;
+use App\Models\StatusHistory;
 
 class HomeController
 {
     public function index(): void
     {
         $stats = Report::getStats();
-        $recentReports = Report::getRecent(6);
+        $recentReports = Report::getRecent(8);
         $categories = Category::getAll();
+        $recentActivities = StatusHistory::getRecent(5);
 
         echo View::render('public.home', [
-            'stats'         => $stats,
-            'recentReports' => $recentReports,
-            'categories'    => $categories,
-            'pageTitle'     => 'Temukan Barang Hilang, Kembalikan Barang Temuan Kampus',
+            'stats'            => $stats,
+            'recentReports'    => $recentReports,
+            'categories'       => $categories,
+            'recentActivities' => $recentActivities,
+            'pageTitle'        => 'Overview — Ringkasan Laporan Kampus',
         ]);
     }
 }

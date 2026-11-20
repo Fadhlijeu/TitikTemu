@@ -1,56 +1,58 @@
-<div class="page-header-actions">
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
   <div>
-    <span style="font-family: var(--tt-font-mono); font-size: 0.78rem; text-transform: uppercase; color: var(--tt-forest); font-weight: 700; letter-spacing: 0.05em;">Verifikasi Kepemilikan</span>
-    <h1 class="font-display" style="font-size: clamp(1.85rem, 3vw, 2.4rem); color: var(--tt-ink); margin-top: 0.25rem;">Daftar Seluruh Pengajuan Klaim</h1>
+    <h1 class="h3 fw-bold text-dark mb-1">Daftar Pengajuan Klaim</h1>
+    <p class="text-secondary mb-0 small">Verifikasi bukti kepemilikan barang temuan yang diajukan mahasiswa.</p>
   </div>
-  <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-    <a href="?status=" class="btn <?= empty($selectedStatus) ? 'btn-primary' : 'btn-secondary' ?> btn-sm">Semua</a>
-    <a href="?status=pending" class="btn <?= $selectedStatus === 'pending' ? 'btn-primary' : 'btn-secondary' ?> btn-sm">Menunggu (Pending)</a>
-    <a href="?status=approved" class="btn <?= $selectedStatus === 'approved' ? 'btn-primary' : 'btn-secondary' ?> btn-sm">Disetujui</a>
-    <a href="?status=rejected" class="btn <?= $selectedStatus === 'rejected' ? 'btn-primary' : 'btn-secondary' ?> btn-sm">Ditolak</a>
+  <div class="btn-group btn-group-sm">
+    <a href="?status=" class="btn <?= empty($selectedStatus) ? 'btn-primary' : 'btn-outline-secondary' ?>">Semua</a>
+    <a href="?status=pending" class="btn <?= $selectedStatus === 'pending' ? 'btn-primary' : 'btn-outline-secondary' ?>">Menunggu</a>
+    <a href="?status=approved" class="btn <?= $selectedStatus === 'approved' ? 'btn-primary' : 'btn-outline-secondary' ?>">Disetujui</a>
+    <a href="?status=rejected" class="btn <?= $selectedStatus === 'rejected' ? 'btn-primary' : 'btn-outline-secondary' ?>">Ditolak</a>
   </div>
 </div>
 
-<div class="card reveal-fade-up" style="padding: 1.5rem;">
-  <?php if (!empty($claims)): ?>
-    <div class="table-wrapper">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Barang Temuan Terkait</th>
-            <th>Pemohon Klaim</th>
-            <th>Tanggal Klaim</th>
-            <th>Status</th>
-            <th style="text-align: right;">Aksi</th>
-          </tr>
-        </thead>
-        <tbody>
+<div class="card mb-4">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Barang Temuan Terkait</th>
+          <th>Pemohon Klaim</th>
+          <th>Tanggal Klaim</th>
+          <th>Status</th>
+          <th class="text-end">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <?php if (!empty($claims)): ?>
           <?php foreach ($claims as $c): ?>
             <tr>
-              <td style="font-family: var(--tt-font-mono); font-weight: 700;">#<?= $c['id'] ?></td>
+              <td class="font-monospace fw-bold text-secondary">#<?= $c['id'] ?></td>
               <td>
-                <a href="<?= url('/admin/report-detail.php?id=' . $c['report_id']) ?>" style="text-decoration: none; color: var(--tt-ink);">
-                  <strong style="color: var(--tt-forest);">#<?= e($c['reference_code']) ?></strong> - <?= e($c['report_title']) ?>
+                <a href="<?= url('/admin/report-detail.php?id=' . $c['report_id']) ?>" class="fw-semibold text-dark text-decoration-none">
+                  #<?= e($c['reference_code']) ?> <?= e($c['report_title']) ?>
                 </a>
               </td>
               <td>
-                <strong style="color: var(--tt-ink);"><?= e($c['claimant_name']) ?></strong>
-                <div style="font-size: 0.75rem; color: var(--tt-muted);"><?= e($c['claimant_email']) ?></div>
+                <div class="fw-semibold text-dark"><?= e($c['claimant_name']) ?></div>
+                <div class="text-secondary small"><?= e($c['claimant_email']) ?></div>
               </td>
-              <td style="white-space: nowrap;"><?= format_datetime($c['created_at']) ?></td>
+              <td class="small text-secondary text-nowrap"><?= format_datetime($c['created_at']) ?></td>
               <td><?= status_badge($c['status']) ?></td>
-              <td style="text-align: right; white-space: nowrap;">
-                <a href="<?= url('/admin/claim-review.php?id=' . $c['id']) ?>" class="btn btn-secondary btn-sm">Verifikasi Detail &rarr;</a>
+              <td class="text-end text-nowrap">
+                <a href="<?= url('/admin/claim-review.php?id=' . $c['id']) ?>" class="btn btn-sm btn-outline-primary py-1 px-3 fw-semibold" style="font-size: 0.78rem;">
+                  Verifikasi Detail &rarr;
+                </a>
               </td>
             </tr>
           <?php endforeach; ?>
-        </tbody>
-      </table>
-    </div>
-  <?php else: ?>
-    <div style="padding: 3rem 1.5rem; text-align: center; color: var(--tt-muted); background: var(--tt-bg); border-radius: var(--tt-radius-sm); border: 1px dashed var(--tt-border);">
-      Tidak ada klaim kepemilikan yang ditemukan pada status ini.
-    </div>
-  <?php endif; ?>
+        <?php else: ?>
+          <tr>
+            <td colspan="6" class="text-center py-5 text-secondary small">Tidak ada data klaim pada filter ini.</td>
+          </tr>
+        <?php endif; ?>
+      </tbody>
+    </table>
+  </div>
 </div>

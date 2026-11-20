@@ -1,133 +1,152 @@
-<div style="margin-bottom: 2rem;">
-  <div style="font-size: 0.85rem; color: var(--tt-muted); margin-bottom: 0.5rem;">
-    <a href="<?= url('/admin/claims.php') ?>" style="color: var(--tt-forest); text-decoration: none; font-weight: 600;">&larr; Kembali ke Daftar Klaim</a>
-  </div>
-  <span style="font-family: var(--tt-font-mono); font-size: 0.78rem; text-transform: uppercase; color: var(--tt-forest); font-weight: 700; letter-spacing: 0.05em;">Panel Keputusan Verifikasi</span>
-  <h1 class="font-display" style="font-size: clamp(1.85rem, 3vw, 2.4rem); color: var(--tt-ink); margin-top: 0.25rem;">Verifikasi Klaim #<?= $claim['id'] ?></h1>
+<div class="mb-3">
+  <a href="<?= url('/admin/claims.php') ?>" class="text-decoration-none text-secondary small">&larr; Kembali ke Daftar Klaim</a>
 </div>
 
-<div class="claim-review-grid">
-  <!-- Left Column: Comparison & Evidence -->
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
   <div>
-    <!-- Item Info -->
-    <div class="card reveal-fade-up" style="padding: 1.5rem; margin-bottom: 1.5rem;">
-      <h3 style="font-size: 1.15rem; margin-bottom: 0.85rem; color: var(--tt-ink);">1. Data Fisik Barang Temuan di Kampus</h3>
-      <div style="display: flex; gap: 1rem; align-items: flex-start; flex-wrap: wrap;">
-        <img src="<?= asset($report['primary_image']) ?>" alt="Barang" style="width: 104px; height: 78px; object-fit: cover; border-radius: var(--tt-radius-sm); border: 1px solid var(--tt-border);">
-        <div style="font-size: 0.88rem; flex: 1; min-width: 200px;">
-          <div style="font-family: var(--tt-font-mono); font-size: 0.75rem; color: var(--tt-muted);">#<?= e($report['reference_code']) ?></div>
-          <h4 style="font-size: 1.1rem; margin: 0.2rem 0; color: var(--tt-ink);"><?= e($report['title']) ?></h4>
-          <div style="color: var(--tt-ink-light);">
-            Lokasi: <strong><?= e($report['location_name']) ?></strong> &bull; Ditemukan: <strong><?= format_date($report['event_date']) ?></strong>
-          </div>
-        </div>
-      </div>
+    <h1 class="h4 fw-bold text-dark mb-1">Verifikasi Bukti Klaim #<?= $claim['id'] ?></h1>
+    <p class="text-secondary small mb-0">Periksa kesesuaian ciri barang temuan dan bukti kepemilikan yang diajukan pemohon.</p>
+  </div>
+  <div>
+    <?= status_badge($claim['status']) ?>
+  </div>
+</div>
 
-      <?php if (!empty($report['private_details'])): ?>
-        <div class="secret-details-box" style="margin-top: 1rem; margin-bottom: 0;">
-          <div style="font-weight: 700; color: #925c04; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.35rem;">
-            Ciri Rahasia Tercatat oleh Penemu:
-          </div>
-          <div style="color: #633f00; font-size: 0.9rem; line-height: 1.5;">
-            <?= e($report['private_details']) ?>
+<div class="row g-4">
+  <!-- Left Column: Item vs Claimant Comparison -->
+  <div class="col-12 col-lg-7">
+    <!-- Item Details Card -->
+    <div class="card mb-4">
+      <div class="card-header">
+        1. Fisik Barang Temuan Kampus
+      </div>
+      <div class="card-body p-3">
+        <div class="d-flex gap-3 align-items-start mb-3">
+          <img src="<?= asset($report['primary_image']) ?>" alt="Barang" class="rounded border" style="width: 100px; height: 75px; object-fit: cover;">
+          <div>
+            <span class="font-monospace text-secondary small">#<?= e($report['reference_code']) ?></span>
+            <h6 class="fw-bold text-dark mb-1"><?= e($report['title']) ?></h6>
+            <div class="text-secondary small">
+              Lokasi: <strong><?= e($report['location_name']) ?></strong> &bull; <?= format_date($report['event_date']) ?>
+            </div>
           </div>
         </div>
-      <?php endif; ?>
+
+        <?php if (!empty($report['private_details'])): ?>
+          <div class="secret-details-box">
+            <div class="fw-bold small mb-1" style="color: #925c04;">Ciri Khusus Rahasia dari Penemu Barang:</div>
+            <div class="small" style="color: #633f00;"><?= e($report['private_details']) ?></div>
+          </div>
+        <?php endif; ?>
+      </div>
     </div>
 
-    <!-- Claimant & Message -->
-    <div class="card reveal-fade-up" style="padding: 1.5rem; margin-bottom: 1.5rem;">
-      <h3 style="font-size: 1.15rem; margin-bottom: 0.85rem; color: var(--tt-ink);">2. Penjelasan & Identitas Pemohon Klaim</h3>
-      <div style="background: var(--tt-bg); padding: 1rem; border-radius: var(--tt-radius-sm); font-size: 0.88rem; margin-bottom: 1.25rem; border: 1px solid var(--tt-border-subtle);">
-        <div style="margin-bottom: 0.3rem;"><strong style="color: var(--tt-ink);">Nama Mahasiswa:</strong> <?= e($claim['claimant_name']) ?></div>
-        <div style="margin-bottom: 0.3rem;"><strong style="color: var(--tt-ink);">Email Kampus:</strong> <?= e($claim['claimant_email']) ?></div>
-        <div style="margin-bottom: 0.3rem;"><strong style="color: var(--tt-ink);">Nomor WhatsApp:</strong> <?= e($claim['claimant_phone'] ?: '-') ?></div>
-        <div><strong style="color: var(--tt-ink);">Waktu Pengajuan:</strong> <?= format_datetime($claim['created_at']) ?></div>
+    <!-- Claimant Info & Message -->
+    <div class="card mb-4">
+      <div class="card-header">
+        2. Identitas &amp; Penjelasan Pemohon
       </div>
+      <div class="card-body p-3">
+        <div class="bg-light p-3 rounded mb-3 small">
+          <div class="row g-2">
+            <div class="col-sm-6"><strong>Nama:</strong> <?= e($claim['claimant_name']) ?></div>
+            <div class="col-sm-6"><strong>Email:</strong> <?= e($claim['claimant_email']) ?></div>
+            <div class="col-sm-6"><strong>Kontak:</strong> <?= e($claim['claimant_phone'] ?: '-') ?></div>
+            <div class="col-sm-6"><strong>Waktu Klaim:</strong> <?= format_datetime($claim['created_at']) ?></div>
+          </div>
+        </div>
 
-      <div style="font-size: 0.9rem; line-height: 1.6; color: var(--tt-ink);">
-        <strong style="display: block; margin-bottom: 0.4rem; color: var(--tt-ink);">Penjelasan Kepemilikan yang Diajukan:</strong>
-        <div style="padding: 1.15rem; background: var(--tt-surface); border: 1px solid var(--tt-border-subtle); border-radius: var(--tt-radius-sm); white-space: pre-line; color: var(--tt-ink-light);">
+        <h6 class="fw-bold mb-2 small text-secondary">Penjelasan Ciri Barang dari Pemohon:</h6>
+        <div class="p-3 bg-white border rounded small text-dark" style="white-space: pre-line; line-height: 1.6;">
           <?= e($claim['claim_message']) ?>
         </div>
       </div>
     </div>
 
-    <!-- Supporting Evidence -->
-    <div class="card reveal-fade-up" style="padding: 1.5rem;">
-      <h3 style="font-size: 1.15rem; margin-bottom: 0.85rem; color: var(--tt-ink);">3. Berkas Bukti Kepemilikan Fisik / Dokumen</h3>
-      <?php if (!empty($evidences)): ?>
-        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
-          <?php foreach ($evidences as $ev): ?>
-            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.85rem 1rem; background: var(--tt-bg); border-radius: var(--tt-radius-sm); border: 1px solid var(--tt-border-subtle); flex-wrap: wrap; gap: 0.5rem;">
-              <div>
-                <strong style="color: var(--tt-ink);"><?= e($ev['original_name']) ?></strong>
-                <div style="font-size: 0.75rem; color: var(--tt-muted);"><?= number_format($ev['size_bytes'] / 1024, 1) ?> KB &bull; <?= e($ev['mime_type']) ?></div>
+    <!-- Evidence Documents -->
+    <div class="card mb-4">
+      <div class="card-header">
+        3. Lampiran Dokumen Bukti
+      </div>
+      <div class="card-body p-3">
+        <?php if (!empty($evidences)): ?>
+          <div class="list-group list-group-flush small">
+            <?php foreach ($evidences as $ev): ?>
+              <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                <div>
+                  <div class="fw-bold text-dark"><?= e($ev['original_name']) ?></div>
+                  <div class="text-secondary small"><?= number_format($ev['size_bytes'] / 1024, 1) ?> KB &bull; <?= e($ev['mime_type']) ?></div>
+                </div>
+                <a href="<?= asset($ev['file_path']) ?>" target="_blank" class="btn btn-sm btn-outline-secondary">
+                  Buka Berkas &nearr;
+                </a>
               </div>
-              <a href="<?= asset($ev['file_path']) ?>" target="_blank" class="btn btn-secondary btn-sm">Lihat Berkas &nearr;</a>
-            </div>
-          <?php endforeach; ?>
-        </div>
-      <?php else: ?>
-        <p style="font-size: 0.88rem; color: var(--tt-muted); margin: 0;">Pemohon tidak melampirkan berkas dokumen digital tambahan.</p>
-      <?php endif; ?>
+            <?php endforeach; ?>
+          </div>
+        <?php else: ?>
+          <p class="text-secondary small mb-0">Pemohon tidak melampirkan berkas dokumen digital tambahan.</p>
+        <?php endif; ?>
+      </div>
     </div>
   </div>
 
   <!-- Right Column: Verification Action Form -->
-  <div>
-    <div class="card reveal-fade-up" style="padding: 1.75rem; position: sticky; top: calc(var(--tt-header-height) + 1.5rem);">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
-        <h3 style="font-size: 1.2rem; color: var(--tt-ink); margin: 0;">Keputusan Admin</h3>
-        <?= status_badge($claim['status']) ?>
+  <div class="col-12 col-lg-5">
+    <div class="card sticky-top" style="top: 80px;">
+      <div class="card-header bg-white">
+        Keputusan Administrator
       </div>
+      <div class="card-body p-4">
+        <?php if ($claim['status'] === 'pending'): ?>
+          <p class="text-secondary small mb-3">
+            Bandingkan penjelasan rahasia pelapor dengan ciri fisik barang temuan. Persetujuan akan mengubah status barang menjadi <strong>Dikembalikan</strong>.
+          </p>
 
-      <?php if ($claim['status'] === 'pending'): ?>
-        <p style="font-size: 0.88rem; color: var(--tt-ink-light); margin-bottom: 1.5rem; line-height: 1.5;">
-          Periksa apakah bukti dan ciri fisik yang disebutkan oleh pemohon cocok dengan barang temuan. Keputusan ini akan dieksekusi dalam transaksi database terpadu.
-        </p>
+          <!-- Approve Form -->
+          <form action="<?= url('/admin/claim-verify.php') ?>" method="POST" onsubmit="return confirm('Setujui klaim ini dan serahkan barang kepada pemohon?');" class="mb-4 pb-4 border-bottom">
+            <?= csrf_field() ?>
+            <input type="hidden" name="claim_id" value="<?= $claim['id'] ?>">
+            <input type="hidden" name="action" value="approve">
 
-        <!-- Approve Form -->
-        <form action="<?= url('/admin/claim-verify.php') ?>" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin MENYETUJUI klaim ini? Status barang akan otomatis dialihkan menjadi Dikembalikan.');" style="margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--tt-border-subtle);">
-          <?= csrf_field() ?>
-          <input type="hidden" name="claim_id" value="<?= $claim['id'] ?>">
-          <input type="hidden" name="action" value="approve">
+            <div class="mb-3">
+              <label class="form-label small fw-semibold text-secondary">Catatan Persetujuan (Opsional)</label>
+              <textarea name="note" rows="2" class="form-control form-control-sm" placeholder="Misal: Bukti STNK cocok dengan fisik barang di pos satpam..."></textarea>
+            </div>
 
-          <div class="form-group">
-            <label class="form-label" for="approve-note">Catatan Persetujuan (Opsional)</label>
-            <textarea id="approve-note" name="note" class="form-control" placeholder="Misal: Bukti STNK dan remote motor cocok dengan fisik barang di pos keamanan..." style="min-height: 80px;"></textarea>
+            <button type="submit" class="btn btn-success w-100 fw-semibold text-white">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="me-1"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              Setujui Klaim & Serahkan Barang
+            </button>
+          </form>
+
+          <!-- Reject Form -->
+          <form action="<?= url('/admin/claim-verify.php') ?>" method="POST" onsubmit="return confirm('Tolak pengajuan klaim ini?');">
+            <?= csrf_field() ?>
+            <input type="hidden" name="claim_id" value="<?= $claim['id'] ?>">
+            <input type="hidden" name="action" value="reject">
+
+            <div class="mb-3">
+              <label class="form-label small fw-semibold text-danger">Alasan Penolakan (Wajib Diisi) *</label>
+              <textarea name="note" rows="2" class="form-control form-control-sm" placeholder="Jelaskan alasan mengapa klaim tidak dapat diterima..." required></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-outline-danger w-100 fw-semibold">
+              Tolak Pengajuan Klaim
+            </button>
+          </form>
+        <?php else: ?>
+          <div class="p-3 bg-light rounded border text-center">
+            <h6 class="fw-bold mb-1">Klaim Selesai Diproses</h6>
+            <div class="mb-2">Status: <?= status_badge($claim['status']) ?></div>
+            <?php if (!empty($claim['review_note'])): ?>
+              <div class="small text-secondary text-start border-top pt-2 mt-2">
+                <strong>Catatan Admin:</strong><br>
+                <?= e($claim['review_note']) ?>
+              </div>
+            <?php endif; ?>
           </div>
-
-          <button type="submit" class="btn btn-primary btn-block">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-            Setujui Klaim & Serahkan Barang
-          </button>
-        </form>
-
-        <!-- Reject Form -->
-        <form action="<?= url('/admin/claim-verify.php') ?>" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin MENOLAK klaim ini?');">
-          <?= csrf_field() ?>
-          <input type="hidden" name="claim_id" value="<?= $claim['id'] ?>">
-          <input type="hidden" name="action" value="reject">
-
-          <div class="form-group">
-            <label class="form-label" for="reject-note" style="color: #c5221f;">Alasan Penolakan (Wajib Diisi) *</label>
-            <textarea id="reject-note" name="note" class="form-control" placeholder="Jelaskan alasan mengapa klaim tidak dapat diterima..." required style="min-height: 80px;"></textarea>
-          </div>
-
-          <button type="submit" class="btn btn-danger btn-block">
-            Tolak Pengajuan Klaim
-          </button>
-        </form>
-      <?php else: ?>
-        <div style="background: var(--tt-bg); padding: 1.25rem; border-radius: var(--tt-radius-sm); font-size: 0.9rem; border: 1px solid var(--tt-border);">
-          <div style="font-weight: 700; margin-bottom: 0.35rem; color: var(--tt-ink);">Klaim telah selesai diproses</div>
-          <div style="color: var(--tt-ink-light); margin-bottom: 0.5rem;">Status keputusan: <?= status_badge($claim['status']) ?></div>
-          <?php if (!empty($claim['review_note'])): ?>
-            <div style="font-size: 0.85rem; color: var(--tt-muted);"><strong>Catatan:</strong> <?= e($claim['review_note']) ?></div>
-          <?php endif; ?>
-        </div>
-      <?php endif; ?>
+        <?php endif; ?>
+      </div>
     </div>
   </div>
 </div>
