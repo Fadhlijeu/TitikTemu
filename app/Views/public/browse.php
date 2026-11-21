@@ -82,8 +82,10 @@
           </div>
 
           <div class="item-card-content">
-            <div class="d-flex align-items-center justify-content-between mb-1">
-              <span class="text-muted font-mono" style="font-size: 0.72rem;"><?= e($item['category_name']) ?></span>
+            <div class="d-flex align-items-center justify-content-between mb-2 gap-2">
+              <span class="badge bg-light text-muted border font-mono text-truncate" style="font-size: 0.68rem; max-width: 130px; padding: 0.2rem 0.5rem; letter-spacing: 0.02em;">
+                <?= e($item['category_name']) ?>
+              </span>
               <span class="status-chip chip-<?= e($item['status']) ?>" style="font-size: 0.68rem; padding: 0.15rem 0.5rem;">
                 <?= e(str_replace('_', ' ', $item['status'])) ?>
               </span>
@@ -93,11 +95,11 @@
             <p class="item-card-desc"><?= e($item['description']) ?></p>
 
             <div class="item-card-meta">
-              <span class="d-flex align-items-center gap-1 text-muted">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                <?= e($item['location_name']) ?>
-              </span>
-              <span class="font-mono text-muted"><?= format_date($item['event_date']) ?></span>
+              <span class="d-flex align-items-center gap-1 text-muted text-truncate me-2" style="font-size: 0.78rem;">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="flex-shrink-0"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                <span class="text-truncate"><?= e($item['location_name']) ?></span>
+              </div>
+              <span class="font-mono text-muted text-nowrap" style="font-size: 0.72rem;"><?= format_date($item['event_date']) ?></span>
             </div>
           </div>
         </a>

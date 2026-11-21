@@ -1,9 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="600" height="450" viewBox="0 0 600 450">
-  <rect width="100%" height="100%" fill="#2c3e50"/>
-  <rect x="30" y="30" width="540" height="390" rx="12" fill="none" stroke="#8e44ad" stroke-width="2" stroke-dasharray="6 6" opacity="0.4"/>
-  <circle cx="300" cy="180" r="56" fill="#8e44ad" opacity="0.2"/>
-  <text x="300" y="190" font-family="ui-monospace, monospace" font-size="42" fill="#8e44ad" text-anchor="middle" font-weight="bold">✦</text>
-  <text x="300" y="280" font-family="sans-serif" font-size="24" fill="#ffffff" font-weight="bold" text-anchor="middle" letter-spacing="0.05em">Tas Ransel</text>
-  <text x="300" y="315" font-family="monospace" font-size="15" fill="#dcd8cc" text-anchor="middle">Jansport Navy Pack</text>
-  <text x="300" y="380" font-family="monospace" font-size="12" fill="#a8b7a6" text-anchor="middle" letter-spacing="0.1em">TITIKTEMU &bull; CAMPUS LOST &amp; FOUND</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 375" width="600" height="375">
+  <defs>
+    <linearGradient id="bg-bp" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f0f3f7"/>
+      <stop offset="100%" stop-color="#e1e7f0"/>
+    </linearGradient>
+    <linearGradient id="bp-body" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#24344d"/>
+      <stop offset="100%" stop-color="#141f30"/>
+    </linearGradient>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#bg-bp)"/>
+  <circle cx="300" cy="187" r="105" fill="#ffffff" opacity="0.6"/>
+  <!-- Top Handle -->
+  <path d="M275 80 c0 -18 50 -18 50 0 v15 h-50 z" fill="#1b2536"/>
+  <!-- Main Body -->
+  <path d="M235 140 c0 -45 25 -65 65 -65 s65 20 65 65 v135 c0 15 -12 25 -25 25 h-80 c-13 0 -25 -10 -25 -25 z" fill="url(#bp-body)"/>
+  <!-- Front Zipper Pocket -->
+  <path d="M245 190 h110 c8 0 14 6 14 14 v65 c0 12 -10 20 -20 20 h-98 c-10 0 -20 -8 -20 -20 v-65 c0 -8 6 -14 14 -14 z" fill="#2d405e" stroke="#3d5478" stroke-width="1.5"/>
+  <!-- Leather Pull Tab -->
+  <rect x="290" y="225" width="20" height="15" rx="3" fill="#c47a3e"/>
+  <line x1="250" y1="188" x2="350" y2="188" stroke="#3d5478" stroke-width="2"/>
 </svg>

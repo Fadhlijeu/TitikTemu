@@ -18,6 +18,7 @@ def capture():
         page.goto(f"{BASE_URL}/", wait_until="networkidle")
         time.sleep(0.5)
         page.screenshot(path=os.path.join(OUTPUT_DIR, "landing_desktop.png"), full_page=False)
+        page.screenshot(path=os.path.join(OUTPUT_DIR, "landing_full_desktop.png"), full_page=True)
         page.screenshot(path=os.path.join(OUTPUT_DIR, "public_overview_desktop.png"), full_page=False)
         print("Captured: landing_desktop.png / public_overview_desktop.png")
 

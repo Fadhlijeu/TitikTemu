@@ -1,9 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="600" height="450" viewBox="0 0 600 450">
-  <rect width="100%" height="100%" fill="#1e3d59"/>
-  <rect x="30" y="30" width="540" height="390" rx="12" fill="none" stroke="#17b978" stroke-width="2" stroke-dasharray="6 6" opacity="0.4"/>
-  <circle cx="300" cy="180" r="56" fill="#17b978" opacity="0.2"/>
-  <text x="300" y="190" font-family="ui-monospace, monospace" font-size="42" fill="#17b978" text-anchor="middle" font-weight="bold">✦</text>
-  <text x="300" y="280" font-family="sans-serif" font-size="24" fill="#ffffff" font-weight="bold" text-anchor="middle" letter-spacing="0.05em">iPhone 13 Pro</text>
-  <text x="300" y="315" font-family="monospace" font-size="15" fill="#dcd8cc" text-anchor="middle">Sierra Blue 128GB</text>
-  <text x="300" y="380" font-family="monospace" font-size="12" fill="#a8b7a6" text-anchor="middle" letter-spacing="0.1em">TITIKTEMU &bull; CAMPUS LOST &amp; FOUND</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 375" width="600" height="375">
+  <defs>
+    <linearGradient id="bg-phone" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f0f5fa"/>
+      <stop offset="100%" stop-color="#e0ebf5"/>
+    </linearGradient>
+    <linearGradient id="phone-body" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#93b0c8"/>
+      <stop offset="100%" stop-color="#698ca8"/>
+    </linearGradient>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#bg-phone)"/>
+  <circle cx="300" cy="187" r="105" fill="#ffffff" opacity="0.6"/>
+  <!-- Phone Frame (Sierra Blue) -->
+  <rect x="250" y="80" width="100" height="215" rx="22" fill="url(#phone-body)" stroke="#4d6f8a" stroke-width="2.5"/>
+  <!-- Inner Glass Display -->
+  <rect x="254" y="84" width="92" height="207" rx="18" fill="#111827"/>
+  <!-- Dynamic Notch / Island -->
+  <rect x="285" y="90" width="30" height="8" rx="4" fill="#030712"/>
+  <!-- Camera lens dot -->
+  <circle cx="308" cy="94" r="2" fill="#1e293b"/>
+  <!-- Wallpaper Gradient on screen -->
+  <circle cx="300" cy="187" r="36" fill="#3b82f6" opacity="0.25"/>
+  <circle cx="288" cy="175" r="25" fill="#60a5fa" opacity="0.3"/>
+  <!-- Home Indicator Bar -->
+  <rect x="285" y="280" width="30" height="3" rx="1.5" fill="#ffffff" opacity="0.8"/>
 </svg>

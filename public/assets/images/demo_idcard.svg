@@ -1,9 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="600" height="450" viewBox="0 0 600 450">
-  <rect width="100%" height="100%" fill="#16a085"/>
-  <rect x="30" y="30" width="540" height="390" rx="12" fill="none" stroke="#2ecc71" stroke-width="2" stroke-dasharray="6 6" opacity="0.4"/>
-  <circle cx="300" cy="180" r="56" fill="#2ecc71" opacity="0.2"/>
-  <text x="300" y="190" font-family="ui-monospace, monospace" font-size="42" fill="#2ecc71" text-anchor="middle" font-weight="bold">✦</text>
-  <text x="300" y="280" font-family="sans-serif" font-size="24" fill="#ffffff" font-weight="bold" text-anchor="middle" letter-spacing="0.05em">Kartu Mahasiswa</text>
-  <text x="300" y="315" font-family="monospace" font-size="15" fill="#dcd8cc" text-anchor="middle">KTM Universitas</text>
-  <text x="300" y="380" font-family="monospace" font-size="12" fill="#a8b7a6" text-anchor="middle" letter-spacing="0.1em">TITIKTEMU &bull; CAMPUS LOST &amp; FOUND</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 375" width="600" height="375">
+  <defs>
+    <linearGradient id="bg-id" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f0f7f3"/>
+      <stop offset="100%" stop-color="#dfece4"/>
+    </linearGradient>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#bg-id)"/>
+  <circle cx="300" cy="187" r="105" fill="#ffffff" opacity="0.6"/>
+  <!-- Lanyard Ribbon -->
+  <path d="M300 40 l-30 65 h12 l18 -45 l18 45 h12 z" fill="#163629"/>
+  <!-- Metal Clip -->
+  <rect x="294" y="98" width="12" height="18" rx="3" fill="#94a3b8"/>
+  <!-- Card Case Plastic Badge -->
+  <rect x="230" y="112" width="140" height="195" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5" filter="drop-shadow(0 4px 6px rgba(0,0,0,0.06))"/>
+  <!-- Lanyard Slot Cutout -->
+  <rect x="285" y="118" width="30" height="6" rx="3" fill="#e2e8f0"/>
+  <!-- Campus Banner Header -->
+  <rect x="238" y="132" width="124" height="32" rx="4" fill="#163629"/>
+  <text x="300" y="152" font-family="'Plus Jakarta Sans', sans-serif" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="0.08em">KARTU MAHASISWA</text>
+  <!-- Photo Box -->
+  <rect x="246" y="174" width="36" height="46" rx="4" fill="#e2e8f0"/>
+  <circle cx="264" cy="190" r="9" fill="#94a3b8"/>
+  <path d="M250 216 c0 -8 7 -14 14 -14 s14 6 14 14 z" fill="#94a3b8"/>
+  <!-- Text lines (Student data simulation) -->
+  <rect x="292" y="176" width="60" height="6" rx="2" fill="#1e293b"/>
+  <rect x="292" y="188" width="45" height="5" rx="2" fill="#64748b"/>
+  <rect x="292" y="199" width="55" height="5" rx="2" fill="#64748b"/>
+  <!-- Barcode -->
+  <rect x="246" y="265" width="108" height="18" rx="2" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <line x1="254" y1="268" x2="254" y2="280" stroke="#0f172a" stroke-width="2"/>
+  <line x1="260" y1="268" x2="260" y2="280" stroke="#0f172a" stroke-width="1"/>
+  <line x1="265" y1="268" x2="265" y2="280" stroke="#0f172a" stroke-width="3"/>
+  <line x1="274" y1="268" x2="274" y2="280" stroke="#0f172a" stroke-width="1"/>
+  <line x1="280" y1="268" x2="280" y2="280" stroke="#0f172a" stroke-width="2"/>
+  <line x1="290" y1="268" x2="290" y2="280" stroke="#0f172a" stroke-width="3"/>
 </svg>
