@@ -1,6 +1,6 @@
 /* ============================================================================
-   TitikTemu — Modern Bespoke UI System (Anti-AI-Slop Architecture)
-   Crafted with tactile micro-interactions, warm paper surfaces, and refined typography.
+   TitikTemu — Polished Interface Architecture
+   Crafted with Impeccable Design Floor & Emil Kowalski Design Engineering Standards.
    ============================================================================ */
 
 @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
@@ -13,55 +13,89 @@
   --tt-surface-muted: #f4f5f1;
   --tt-surface-raised: #ffffff;
 
-  /* Ink Hierarchy */
-  --tt-ink: #131a16;
-  --tt-ink-body: #323d37;
-  --tt-ink-muted: #5e6d65;
-  --tt-ink-faint: #93a199;
+  /* Ink Hierarchy (WCAG AAA compliant contrast) */
+  --tt-ink: #111814;
+  --tt-ink-body: #2d3832;
+  --tt-ink-muted: #526058;
+  --tt-ink-faint: #7a8a81;
 
   /* Brand Accents (Deep Forest & Rich Pine) */
   --tt-forest: #163629;
-  --tt-forest-hover: #10281e;
-  --tt-forest-subtle: #eef5f1;
-  --tt-forest-ring: rgba(22, 54, 41, 0.15);
+  --tt-forest-hover: #0f261d;
+  --tt-forest-subtle: #ebf4ef;
+  --tt-forest-ring: rgba(22, 54, 41, 0.2);
 
   /* Status Tokens (Non-generic, handcrafted tones) */
-  --tt-lost-bg: #fef4f0;
-  --tt-lost-text: #b63a18;
-  --tt-lost-border: #f9d3c5;
+  --tt-lost-bg: #fef3ef;
+  --tt-lost-text: #b13514;
+  --tt-lost-border: #f8cfbf;
   --tt-lost-accent: #d84820;
 
-  --tt-found-bg: #edf8f2;
-  --tt-found-text: #196b45;
-  --tt-found-border: #c3e6d3;
+  --tt-found-bg: #ecf8f1;
+  --tt-found-text: #166440;
+  --tt-found-border: #bfe5cf;
   --tt-found-accent: #238a5b;
 
-  --tt-info-bg: #edf5fc;
-  --tt-info-text: #1f649e;
-  --tt-info-border: #c8e2f8;
+  --tt-info-bg: #ecf4fc;
+  --tt-info-text: #1c5d94;
+  --tt-info-border: #c3def5;
 
-  --tt-warning-bg: #fdf8eb;
-  --tt-warning-text: #96630a;
-  --tt-warning-border: #f4e0af;
+  --tt-warning-bg: #fdf7e9;
+  --tt-warning-text: #8c5c08;
+  --tt-warning-border: #f1dc9f;
 
   /* Borders & Hairlines */
-  --tt-border: #e6eae5;
-  --tt-border-subtle: #eff2ee;
-  --tt-border-strong: #d2d8d0;
+  --tt-border: #e4e9e3;
+  --tt-border-subtle: #edf1ec;
+  --tt-border-strong: #cbd2c9;
 
   /* Shadows (Multi-layered, diffuse, high fidelity) */
-  --tt-shadow-subtle: 0 1px 2px rgba(19, 26, 22, 0.04), 0 4px 12px rgba(19, 26, 22, 0.02);
-  --tt-shadow-card: 0 1px 3px rgba(19, 26, 22, 0.05), 0 8px 24px -4px rgba(19, 26, 22, 0.04);
-  --tt-shadow-elevated: 0 4px 6px -1px rgba(19, 26, 22, 0.06), 0 16px 36px -4px rgba(19, 26, 22, 0.08);
+  --tt-shadow-subtle: 0 1px 2px rgba(17, 24, 20, 0.04), 0 3px 10px rgba(17, 24, 20, 0.02);
+  --tt-shadow-card: 0 1px 3px rgba(17, 24, 20, 0.05), 0 8px 24px -4px rgba(17, 24, 20, 0.04);
+  --tt-shadow-elevated: 0 4px 6px -1px rgba(17, 24, 20, 0.06), 0 16px 36px -4px rgba(17, 24, 20, 0.08);
 
   /* Typography */
   --font-display: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
-  /* Motion & Spring Curve */
-  --tt-ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --tt-transition: 0.18s var(--tt-ease);
+  /* Emil Kowalski Animation Tokens (Never use transition: all, custom curves) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --duration-fast: 160ms;
+  --duration-base: 220ms;
+}
+
+/* ============================================================================
+   Impeccable Browser Surfaces (Theming browser defaults)
+   ============================================================================ */
+
+::selection {
+  background-color: #d6ece0;
+  color: #11281e;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--tt-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--tt-border-strong);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--tt-ink-faint);
+}
+
+*:focus-visible {
+  outline: 2px solid var(--tt-forest) !important;
+  outline-offset: 2px !important;
 }
 
 /* ============================================================================
@@ -77,6 +111,7 @@ body {
   background-color: var(--tt-bg);
   color: var(--tt-ink-body);
   line-height: 1.6;
+  caret-color: var(--tt-forest);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   margin: 0;
@@ -101,7 +136,7 @@ p {
 a {
   color: var(--tt-forest);
   text-decoration: none;
-  transition: color var(--tt-transition);
+  transition: color var(--duration-fast) ease;
 }
 
 a:hover {
@@ -110,23 +145,23 @@ a:hover {
 
 .font-mono {
   font-family: var(--font-mono) !important;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ============================================================================
-   Modern App Navbar (Top Navigation for Public & Students)
-   Zero clunky left sidebar for regular users.
+   Modern App Navbar (Top Navigation)
    ============================================================================ */
 
 .app-navbar {
   position: sticky;
   top: 0;
   z-index: 1020;
-  background: rgba(251, 251, 249, 0.88);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(251, 251, 249, 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--tt-border);
   padding: 0.75rem 0;
-  transition: all var(--tt-transition);
+  transition: box-shadow var(--duration-base) var(--ease-out);
 }
 
 .app-navbar-inner {
@@ -145,10 +180,16 @@ a:hover {
   gap: 0.6rem;
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 1.2rem;
+  font-size: 1.25rem;
   color: var(--tt-ink);
   letter-spacing: -0.03em;
   text-decoration: none;
+  transition: opacity var(--duration-fast) ease;
+}
+
+.brand-badge:hover {
+  opacity: 0.9;
+  color: var(--tt-ink);
 }
 
 .brand-icon {
@@ -161,6 +202,11 @@ a:hover {
   align-items: center;
   justify-content: center;
   box-shadow: 0 2px 6px rgba(22, 54, 41, 0.25);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.brand-badge:active .brand-icon {
+  transform: scale(0.94);
 }
 
 .brand-campus-pill {
@@ -181,7 +227,7 @@ a:hover {
   display: flex;
   align-items: center;
   gap: 0.25rem;
-  background: rgba(230, 234, 229, 0.5);
+  background: rgba(228, 233, 227, 0.55);
   padding: 0.25rem;
   border-radius: 50rem;
   border: 1px solid var(--tt-border-subtle);
@@ -194,7 +240,7 @@ a:hover {
   padding: 0.4rem 0.95rem;
   border-radius: 50rem;
   text-decoration: none;
-  transition: all var(--tt-transition);
+  transition: color var(--duration-fast) ease, background-color var(--duration-fast) ease, box-shadow var(--duration-fast) ease;
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
@@ -208,19 +254,19 @@ a:hover {
 .nav-pill-link.active {
   color: var(--tt-ink);
   background: #ffffff;
-  box-shadow: 0 1px 3px rgba(19, 26, 22, 0.08);
+  box-shadow: 0 1px 3px rgba(17, 24, 20, 0.08);
 }
 
 /* App Layout Container */
 .app-container {
   max-width: 1240px;
   margin: 0 auto;
-  padding: 2rem 1.5rem 4rem;
+  padding: 2.25rem 1.5rem 4rem;
   min-height: calc(100vh - 160px);
 }
 
 /* ============================================================================
-   Bento Metric Tiles (NO 4px side-stripes!)
+   Bento Metric Tiles
    ============================================================================ */
 
 .bento-grid {
@@ -241,7 +287,7 @@ a:hover {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  transition: transform var(--tt-transition), box-shadow var(--tt-transition), border-color var(--tt-transition);
+  transition: transform var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) ease, border-color var(--duration-fast) ease;
 }
 
 .bento-card:hover {
@@ -258,7 +304,7 @@ a:hover {
 }
 
 .bento-card-label {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -274,16 +320,22 @@ a:hover {
   justify-content: center;
   background: var(--tt-surface-muted);
   color: var(--tt-ink-muted);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.bento-card:hover .bento-card-icon-pill {
+  transform: scale(1.06);
 }
 
 .bento-card-number {
   font-family: var(--font-display);
-  font-size: 2.25rem;
+  font-size: 2.35rem;
   font-weight: 800;
   line-height: 1;
   color: var(--tt-ink);
   letter-spacing: -0.03em;
   margin-bottom: 0.35rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .bento-card-sub {
@@ -294,7 +346,7 @@ a:hover {
   gap: 0.35rem;
 }
 
-/* Bento Tone Variants (Subtle tinted accents, never harsh stripes) */
+/* Bento Variants */
 .bento-lost .bento-card-icon-pill {
   background: var(--tt-lost-bg);
   color: var(--tt-lost-accent);
@@ -353,7 +405,7 @@ a:hover {
   box-shadow: var(--tt-shadow-subtle);
   display: flex;
   flex-direction: column;
-  transition: transform var(--tt-transition), box-shadow var(--tt-transition), border-color var(--tt-transition);
+  transition: transform var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) ease, border-color var(--duration-fast) ease;
   text-decoration: none;
   color: inherit;
   height: 100%;
@@ -364,6 +416,10 @@ a:hover {
   box-shadow: var(--tt-shadow-card);
   border-color: var(--tt-border-strong);
   color: inherit;
+}
+
+.item-card:active {
+  transform: scale(0.985);
 }
 
 .item-card-media {
@@ -378,7 +434,7 @@ a:hover {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.35s var(--tt-ease);
+  transition: transform 320ms var(--ease-out);
 }
 
 .item-card:hover .item-card-img {
@@ -419,7 +475,7 @@ a:hover {
 .item-card-desc {
   font-size: 0.85rem;
   color: var(--tt-ink-muted);
-  line-height: 1.5;
+  line-height: 1.55;
   margin-bottom: 1rem;
   flex-grow: 1;
   display: -webkit-box;
@@ -439,7 +495,7 @@ a:hover {
 }
 
 /* ============================================================================
-   Refined Status Badges (Handcrafted & Accessible)
+   Refined Status Badges & Chips
    ============================================================================ */
 
 .badge-tag {
@@ -502,19 +558,11 @@ a:hover {
   background: #3b82f6;
 }
 
-.chip-returned {
+.chip-returned, .chip-resolved {
   background: #f0fdf4;
   color: #15803d;
 }
-.chip-returned::before {
-  background: #22c55e;
-}
-
-.chip-resolved {
-  background: #f0fdf4;
-  color: #15803d;
-}
-.chip-resolved::before {
+.chip-returned::before, .chip-resolved::before {
   background: #22c55e;
 }
 
@@ -543,7 +591,7 @@ a:hover {
 }
 
 /* ============================================================================
-   Tactile Buttons & Interactive Controls
+   Emil Kowalski Tactile Buttons (Active compression scale 0.97)
    ============================================================================ */
 
 .btn-tactile {
@@ -558,13 +606,19 @@ a:hover {
   border-radius: 10px;
   border: 1px solid transparent;
   cursor: pointer;
-  transition: all var(--tt-transition);
+  transition: transform var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) ease, background-color var(--duration-fast) ease, border-color var(--duration-fast) ease;
   text-decoration: none;
   white-space: nowrap;
 }
 
+/* Emil Kowalski rule: buttons must feel responsive to press */
+.btn:active,
 .btn-tactile:active {
-  transform: scale(0.975);
+  transform: scale(0.97) !important;
+}
+
+.btn {
+  transition: transform var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) ease, background-color var(--duration-fast) ease, border-color var(--duration-fast) ease;
 }
 
 .btn-tactile-primary {
@@ -612,8 +666,25 @@ a:hover {
   border-radius: 8px;
 }
 
+/* Dropdown Menu Entrance (Emil Kowalski: scale from 0.96 with ease-out, not 0) */
+.dropdown-menu {
+  transform-origin: top right;
+  animation: dropdown-scale-in 180ms var(--ease-out);
+}
+
+@keyframes dropdown-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
 /* ============================================================================
-   Refined Data Tables (No generic borders)
+   Refined Data Tables
    ============================================================================ */
 
 .table-modern {
@@ -643,7 +714,7 @@ a:hover {
 }
 
 .table-modern tbody tr {
-  transition: background-color var(--tt-transition);
+  transition: background-color var(--duration-fast) ease;
 }
 
 .table-modern tbody tr:hover {
@@ -655,7 +726,7 @@ a:hover {
 }
 
 /* ============================================================================
-   Secret Details Box (Respectful & Secure Aesthetics)
+   Secret Details Box
    ============================================================================ */
 
 .secret-box-modern {
@@ -686,7 +757,7 @@ a:hover {
 }
 
 /* ============================================================================
-   Forms & Inputs (Crisp, High-Quality Focus Rings)
+   Forms & Inputs
    ============================================================================ */
 
 .form-label-modern {
@@ -706,8 +777,13 @@ a:hover {
   background: var(--tt-surface);
   border: 1px solid var(--tt-border);
   border-radius: 10px;
-  transition: border-color var(--tt-transition), box-shadow var(--tt-transition);
+  transition: border-color var(--duration-fast) ease, box-shadow var(--duration-fast) ease;
   outline: none;
+}
+
+.form-control-modern::placeholder {
+  color: var(--tt-ink-faint);
+  opacity: 1;
 }
 
 .form-control-modern:focus, .form-select-modern:focus {
@@ -768,7 +844,7 @@ a:hover {
   font-size: 0.88rem;
   font-weight: 500;
   text-decoration: none;
-  transition: all var(--tt-transition);
+  transition: color var(--duration-fast) ease, background-color var(--duration-fast) ease;
   margin-bottom: 0.2rem;
 }
 

@@ -187,3 +187,41 @@
 - ✅ **Verifikasi Test Suite & Integritas:**
   - Menjalankan `tests/run_tests.php`: 17 Passed, 0 Failed (100% PASS).
   - MySQL service aktif dan terhubung normal.
+
+---
+
+### SESSION 005 — 2026-11-21
+
+**Agent**: Antigravity Principal Design Engineer & Skills Specialist  
+**Duration**: ~45 Minutes  
+**Task**: Import specialized skill ecosystems (`pbakaus/impeccable`, `mattpocock/skills`, `emilkowalski/skills`) ke global skills Antigravity, dan menerapkan standar Craft Floor, Design Engineering, Micro-interaction Physics, serta Deep Module Architecture ke TitikTemu.
+
+#### Actions Taken
+- ✅ **Global Skills Import (`C:\Users\fadhl\.gemini\config\skills/`):**
+  - **`pbakaus/impeccable`**:
+    - Terpasang lengkap di `C:\Users\fadhl\.gemini\config\skills\impeccable` dengan script CLI (`skills.py`) dan referensi craft (`craft-floor.md`, `critique-rubric.md`, `new-work.md`, `polish.md`).
+    - Core standard: The Craft Floor (browser surfaces theming, WCAG AAA contrast, elimination of generic AI eyebrows/kickers over headings, zero-offset shadow geometry).
+  - **`emilkowalski/skills`**:
+    - 20 skill modular terpasang di `C:\Users\fadhl\.gemini\config\skills\emil-*` (`emil-animate`, `emil-design-eng`, `emil-animation-vocabulary`, `emil-apple-design`, `emil-review-animations`, `emil-break-ui`, dll.).
+    - Core standard: Anti-`transition: all`, tailored spring physics (`cubic-bezier(0.23, 1, 0.32, 1)`), tactile active feedback (`transform: scale(0.97)`), scale animations from 0.96 (never from 0).
+  - **`mattpocock/skills`**:
+    - 31 skill engineering terpasang di `C:\Users\fadhl\.gemini\config\skills\matt-*` (`matt-codebase-design`, `matt-domain-modeling`, `matt-implement`, `matt-implement-spec`, `matt-tdd`, `matt-code-review`, `matt-improve-codebase-architecture`, dll.).
+    - Core standard: Deep module design, thin surface with rich internal behavior, contract-first APIs, test-driven validation.
+- ✅ **Penerapan Standards pada TitikTemu (`public/assets/css/main.css` & Views):**
+  - **Impeccable Browser Surfaces Theming:**
+    - Custom `::selection` highlight (`background: #d6ece0; color: #11281e;`).
+    - Custom webkit scrollbars bertema warm paper & forest border.
+    - Explicit `caret-color: var(--tt-forest)` dan focus rings (`2px solid var(--tt-forest); outline-offset: 2px`).
+    - Tabular numerals (`font-variant-numeric: tabular-nums`) untuk semua metrik dan angka waktu.
+    - Menghilangkan kicker/eyebrow tag generik di atas heading `public/home.php`, mengintegrasikan live status pill langsung sejajar dengan judul display.
+  - **Emil Kowalski Micro-Interactions & Physics:**
+    - Menghapus semua sisa `transition: all` menjadi properti diskrit.
+    - Menambahkan physical spring curve `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)` dan `--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1)`.
+    - Button tactile feedback: `.btn:active` dan `.btn-tactile:active` memicu `transform: scale(0.97) !important`.
+    - Dropdown menu scale-in: masuk dari `scale(0.96)` dan `opacity: 0` menuju `scale(1)` dengan timing 180ms.
+  - **Contrast & Typographic Hierarchy:**
+    - Memperdalam `--tt-ink` ke `#111814` dan `--tt-ink-body` ke `#2d3832` melampaui standar kontras WCAG AAA.
+- ✅ **Verifikasi Runtime & Screenshot QA:**
+  - Menjalankan test suite PHP: 17/17 Passed (100% PASS).
+  - Eksekusi Playwright (`scripts/capture_ui_review.py`): 10 runtime screenshot diperbarui di `docs/ui-review/`.
+

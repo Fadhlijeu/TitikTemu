@@ -1,11 +1,10 @@
 <!-- Top Operational Hub Header -->
 <div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-3">
   <div>
-    <div class="d-inline-flex align-items-center gap-2 mb-2 px-2 py-1 rounded-pill bg-white border" style="font-size: 0.78rem;">
-      <span class="rounded-circle bg-success d-inline-block" style="width: 7px; height: 7px; box-shadow: 0 0 0 2px rgba(35, 138, 91, 0.2);"></span>
-      <span class="fw-semibold font-mono text-muted">SISTEM AKTIF &bull; DATABASE KAMPUS</span>
+    <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+      <h1 class="h3 fw-bold text-dark mb-0 font-display">Overview Laporan Barang Kampus</h1>
+      <span class="status-chip chip-published font-mono" style="font-size: 0.68rem; padding: 0.15rem 0.55rem;">DATABASE AKTIF</span>
     </div>
-    <h1 class="h3 fw-bold text-dark mb-1 font-display">Overview Laporan Barang Kampus</h1>
     <p class="text-muted mb-0" style="font-size: 0.92rem;">
       Pusat rekonsiliasi digital laporan barang hilang dan penemuan barang tercecer di lingkungan sivitas akademika.
     </p>
