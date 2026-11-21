@@ -8,20 +8,14 @@
   <link rel="stylesheet" href="<?= asset('css/main.css') ?>">
 </head>
 <body>
-  <?php require dirname(__DIR__) . '/components/sidebar.php'; ?>
+  <?php require dirname(__DIR__) . '/components/navbar.php'; ?>
 
-  <div class="wrapper d-flex flex-column min-vh-100 bg-body-tertiary">
-    <?php require dirname(__DIR__) . '/components/topbar.php'; ?>
+  <main class="app-container">
+    <?php require dirname(__DIR__) . '/components/alert.php'; ?>
+    <?= $content ?>
+  </main>
 
-    <main class="body flex-grow-1 px-3 px-lg-4 mb-4">
-      <div class="container-fluid">
-        <?php require dirname(__DIR__) . '/components/alert.php'; ?>
-        <?= $content ?>
-      </div>
-    </main>
-
-    <?php require dirname(__DIR__) . '/components/footer.php'; ?>
-  </div>
+  <?php require dirname(__DIR__) . '/components/footer.php'; ?>
 
   <script src="<?= asset('vendor/coreui/js/coreui.bundle.min.js') ?>"></script>
   <script src="<?= asset('js/main.js') ?>"></script>

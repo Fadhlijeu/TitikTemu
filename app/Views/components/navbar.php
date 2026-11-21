@@ -1,85 +1,98 @@
-<header class="site-header">
-  <div class="container header-inner">
-    <div style="display: flex; align-items: center; gap: 1rem;">
-      <a href="<?= url('/') ?>" class="brand-logo">
-        TitikTemu
-        <span class="brand-badge">Kampus</span>
+<?php
+$currentUri = $_SERVER['REQUEST_URI'] ?? '/';
+$user = \App\Core\Auth::user();
+$isLoggedIn = \App\Core\Auth::check();
+$isAdmin = ($user['role'] ?? '') === 'admin';
+$query = isset($_GET['q']) ? e($_GET['q']) : '';
+?>
+<nav class="app-navbar">
+  <div class="app-navbar-inner">
+    <!-- Brand -->
+    <a href="<?= url('/') ?>" class="brand-badge">
+      <span class="brand-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="m4.93 4.93 4.24 4.24"></path>
+          <path d="m14.83 9.17 4.24-4.24"></path>
+          <path d="m14.83 14.83 4.24 4.24"></path>
+          <path d="m9.17 14.83-4.24 4.24"></path>
+          <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+      </span>
+      <span>TitikTemu</span>
+      <span class="brand-campus-pill d-none d-sm-inline-block">KAMPUS</span>
+    </a>
+
+    <!-- Center Nav Pills (Desktop) -->
+    <div class="nav-pill-group d-none d-lg-flex">
+      <a href="<?= url('/') ?>" class="nav-pill-link <?= ($currentUri === '/' || $currentUri === '/index.php') ? 'active' : '' ?>">
+        Overview
       </a>
-    </div>
-
-    <!-- Desktop Navigation Links -->
-    <nav aria-label="Navigasi Utama">
-      <ul class="nav-links">
-        <li><a href="<?= url('/') ?>" class="nav-link">Beranda</a></li>
-        <li><a href="<?= url('/browse.php') ?>" class="nav-link">Katalog Arsip</a></li>
-        <li><a href="<?= url('/browse.php?type=lost') ?>" class="nav-link">Barang Hilang</a></li>
-        <li><a href="<?= url('/browse.php?type=found') ?>" class="nav-link">Barang Temuan</a></li>
-      </ul>
-    </nav>
-
-    <!-- Desktop Actions -->
-    <div class="nav-actions">
-      <?php if (\App\Core\Auth::check()): ?>
-        <a href="<?= url('/report-create.php') ?>" class="btn btn-accent btn-sm">+ Lapor Barang</a>
-        <?php if (\App\Core\Auth::isAdmin()): ?>
-          <a href="<?= url('/admin/index.php') ?>" class="btn btn-primary btn-sm">Admin</a>
-        <?php else: ?>
-          <a href="<?= url('/dashboard.php') ?>" class="btn btn-secondary btn-sm">Dashboard</a>
-        <?php endif; ?>
-        <a href="<?= url('/logout.php') ?>" class="btn btn-ghost btn-sm" style="color: #c5221f;">Keluar</a>
-      <?php else: ?>
-        <a href="<?= url('/login.php') ?>" class="btn btn-ghost btn-sm">Masuk</a>
-        <a href="<?= url('/register.php') ?>" class="btn btn-primary btn-sm">Daftar Akun</a>
+      <a href="<?= url('/browse.php') ?>" class="nav-pill-link <?= strpos($currentUri, '/browse.php') !== false ? 'active' : '' ?>">
+        Katalog Barang
+      </a>
+      <a href="<?= url('/report-create.php?type=lost') ?>" class="nav-pill-link <?= strpos($currentUri, 'type=lost') !== false ? 'active' : '' ?>" style="color: var(--tt-lost-text);">
+        + Lapor Hilang
+      </a>
+      <a href="<?= url('/report-create.php?type=found') ?>" class="nav-pill-link <?= strpos($currentUri, 'type=found') !== false ? 'active' : '' ?>" style="color: var(--tt-found-text);">
+        + Lapor Temuan
+      </a>
+      <?php if ($isLoggedIn && !$isAdmin): ?>
+        <a href="<?= url('/dashboard.php') ?>" class="nav-pill-link <?= strpos($currentUri, '/dashboard.php') !== false ? 'active' : '' ?>">
+          Dashboard Saya
+        </a>
       <?php endif; ?>
-
-      <!-- Hamburger Button (Visible on screens < 900px) -->
-      <button type="button" class="hamburger-btn" id="hamburger-toggle" aria-label="Buka Menu Navigasi" aria-expanded="false" aria-controls="mobile-drawer">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-      </button>
     </div>
-  </div>
-</header>
 
-<!-- Mobile Drawer Backdrop -->
-<div class="mobile-drawer-backdrop" id="drawer-backdrop" aria-hidden="true"></div>
+    <!-- Right Actions -->
+    <div class="d-flex align-items-center gap-2">
+      <!-- Search Trigger -->
+      <form action="<?= url('/browse.php') ?>" method="GET" class="d-none d-md-flex align-items-center position-relative">
+        <input type="text" name="q" value="<?= $query ?>" placeholder="Cari barang / ref..." class="form-control-modern form-control-sm pe-4 py-1" style="width: 200px; font-size: 0.8rem; border-radius: 50rem;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="position-absolute end-0 me-3 text-muted pointer-events-none">
+          <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </form>
 
-<!-- Mobile Off-Canvas Drawer -->
-<div class="mobile-drawer" id="mobile-drawer" role="dialog" aria-modal="true" aria-label="Menu Navigasi Mobile">
-  <div class="drawer-header">
-    <div class="brand-logo" style="font-size: 1.4rem;">
-      TitikTemu
-      <span class="brand-badge">Kampus</span>
-    </div>
-    <button type="button" class="drawer-close-btn" id="drawer-close" aria-label="Tutup Menu">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-    </button>
-  </div>
-
-  <ul class="drawer-nav-list">
-    <li><a href="<?= url('/') ?>" class="drawer-nav-link">Beranda</a></li>
-    <li><a href="<?= url('/browse.php') ?>" class="drawer-nav-link">Katalog Arsip</a></li>
-    <li><a href="<?= url('/browse.php?type=lost') ?>" class="drawer-nav-link">Barang Hilang</a></li>
-    <li><a href="<?= url('/browse.php?type=found') ?>" class="drawer-nav-link">Barang Temuan</a></li>
-    <?php if (\App\Core\Auth::check()): ?>
-      <li style="margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--tt-border-subtle);">
-        <?php if (\App\Core\Auth::isAdmin()): ?>
-          <a href="<?= url('/admin/index.php') ?>" class="drawer-nav-link" style="color: var(--tt-forest);">Portal Administrator</a>
-        <?php else: ?>
-          <a href="<?= url('/dashboard.php') ?>" class="drawer-nav-link" style="color: var(--tt-forest);">Dashboard Mahasiswa</a>
-          <a href="<?= url('/claims.php') ?>" class="drawer-nav-link">Klaim Saya</a>
-          <a href="<?= url('/profile.php') ?>" class="drawer-nav-link">Profil Akun</a>
+      <?php if ($isLoggedIn): ?>
+        <?php if ($isAdmin): ?>
+          <a href="<?= url('/admin/index.php') ?>" class="btn-tactile btn-tactile-sm btn-tactile-primary d-none d-sm-inline-flex" style="background: #112019;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+            Panel Admin
+          </a>
         <?php endif; ?>
-      </li>
-    <?php endif; ?>
-  </ul>
 
-  <div class="drawer-footer">
-    <?php if (\App\Core\Auth::check()): ?>
-      <a href="<?= url('/report-create.php') ?>" class="btn btn-accent btn-block">+ Lapor Barang</a>
-      <a href="<?= url('/logout.php') ?>" class="btn btn-secondary btn-block" style="color: #c5221f;">Keluar</a>
-    <?php else: ?>
-      <a href="<?= url('/login.php') ?>" class="btn btn-secondary btn-block">Masuk Akun</a>
-      <a href="<?= url('/register.php') ?>" class="btn btn-primary btn-block">Daftar Akun Mahasiswa</a>
-    <?php endif; ?>
+        <div class="dropdown">
+          <button class="btn btn-sm btn-tactile-secondary rounded-pill py-1 px-2 d-flex align-items-center gap-2 dropdown-toggle" type="button" data-coreui-toggle="dropdown" aria-expanded="false">
+            <span class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold" style="width: 26px; height: 26px; font-size: 0.75rem; background: var(--tt-forest);">
+              <?= strtoupper(substr($user['full_name'], 0, 1)) ?>
+            </span>
+            <span class="d-none d-sm-inline font-display fw-semibold text-dark" style="font-size: 0.84rem; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+              <?= e($user['full_name']) ?>
+            </span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0" style="font-size: 0.86rem; border-radius: 12px; margin-top: 0.5rem; border: 1px solid var(--tt-border) !important;">
+            <li class="px-3 py-2 border-bottom">
+              <div class="fw-bold text-dark font-display"><?= e($user['full_name']) ?></div>
+              <div class="text-muted small"><?= e($user['email']) ?></div>
+              <span class="badge bg-light text-dark border mt-1 font-mono" style="font-size: 0.68rem;"><?= strtoupper($user['role']) ?></span>
+            </li>
+            <?php if ($isAdmin): ?>
+              <li><a class="dropdown-item py-2" href="<?= url('/admin/index.php') ?>">Pusat Kontrol Administrator</a></li>
+              <li><a class="dropdown-item py-2" href="<?= url('/admin/reports.php') ?>">Moderasi Seluruh Laporan</a></li>
+            <?php else: ?>
+              <li><a class="dropdown-item py-2" href="<?= url('/dashboard.php') ?>">Dashboard Mahasiswa</a></li>
+              <li><a class="dropdown-item py-2" href="<?= url('/claims.php') ?>">Riwayat Klaim Saya</a></li>
+              <li><a class="dropdown-item py-2" href="<?= url('/profile.php') ?>">Pengaturan Profil</a></li>
+            <?php endif; ?>
+            <li><hr class="dropdown-divider my-1"></li>
+            <li><a class="dropdown-item py-2 text-danger" href="<?= url('/logout.php') ?>">Keluar (Logout)</a></li>
+          </ul>
+        </div>
+      <?php else: ?>
+        <a href="<?= url('/login.php') ?>" class="btn-tactile btn-tactile-sm btn-tactile-secondary">Masuk</a>
+        <a href="<?= url('/register.php') ?>" class="btn-tactile btn-tactile-sm btn-tactile-primary d-none d-sm-inline-flex">Daftar Mahasiswa</a>
+      <?php endif; ?>
+    </div>
   </div>
-</div>
+</nav>

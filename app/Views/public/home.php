@@ -1,105 +1,134 @@
-<!-- Page Header -->
-<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+<!-- Top Operational Hub Header -->
+<div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-3">
   <div>
-    <h1 class="h3 fw-bold text-dark mb-1">Overview</h1>
-    <p class="text-secondary mb-0 small">Ringkasan laporan barang hilang dan temuan di lingkungan kampus.</p>
+    <div class="d-inline-flex align-items-center gap-2 mb-2 px-2 py-1 rounded-pill bg-white border" style="font-size: 0.78rem;">
+      <span class="rounded-circle bg-success d-inline-block" style="width: 7px; height: 7px; box-shadow: 0 0 0 2px rgba(35, 138, 91, 0.2);"></span>
+      <span class="fw-semibold font-mono text-muted">SISTEM AKTIF &bull; DATABASE KAMPUS</span>
+    </div>
+    <h1 class="h3 fw-bold text-dark mb-1 font-display">Overview Laporan Barang Kampus</h1>
+    <p class="text-muted mb-0" style="font-size: 0.92rem;">
+      Pusat rekonsiliasi digital laporan barang hilang dan penemuan barang tercecer di lingkungan sivitas akademika.
+    </p>
   </div>
-  <div class="d-flex gap-2 flex-wrap">
-    <a href="<?= url('/report-create.php?type=lost') ?>" class="btn btn-warning text-dark fw-semibold btn-sm">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="me-1"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
-      Lapor Barang Hilang
+
+  <div class="d-flex align-items-center gap-2 flex-wrap">
+    <a href="<?= url('/report-create.php?type=lost') ?>" class="btn-tactile btn-tactile-lost">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+      Lapor Kehilangan
     </a>
-    <a href="<?= url('/report-create.php?type=found') ?>" class="btn btn-success text-white fw-semibold btn-sm">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="me-1"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
-      Lapor Barang Temuan
+    <a href="<?= url('/report-create.php?type=found') ?>" class="btn-tactile btn-tactile-primary">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+      Lapor Penemuan
     </a>
-    <a href="<?= url('/browse.php') ?>" class="btn btn-outline-secondary fw-semibold btn-sm">
-      Jelajah Katalog &rarr;
+    <a href="<?= url('/browse.php') ?>" class="btn-tactile btn-tactile-secondary">
+      Katalog Lengkap &rarr;
     </a>
   </div>
 </div>
 
-<!-- Statistics Widgets (Actual SQL values) -->
-<div class="row g-3 mb-4">
-  <div class="col-6 col-lg-3">
-    <div class="widget-stat">
-      <div class="widget-stat-number"><?= $stats['total'] ?></div>
-      <div class="widget-stat-label">Total Laporan</div>
-      <svg class="widget-stat-icon text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+<!-- Bento Metric Cards (No side-stripes, pure typography and tactile depth) -->
+<div class="bento-grid">
+  <div class="bento-card">
+    <div class="bento-card-header">
+      <span class="bento-card-label">Total Laporan</span>
+      <div class="bento-card-icon-pill">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+      </div>
     </div>
+    <div class="bento-card-number"><?= $stats['total'] ?></div>
+    <div class="bento-card-sub font-mono">Arsip terindeks di sistem</div>
   </div>
-  <div class="col-6 col-lg-3">
-    <div class="widget-stat" style="border-left: 4px solid #d99a32;">
-      <div class="widget-stat-number" style="color: #b06000;"><?= $stats['lost'] ?></div>
-      <div class="widget-stat-label">Barang Hilang</div>
-      <svg class="widget-stat-icon text-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+
+  <div class="bento-card bento-lost">
+    <div class="bento-card-header">
+      <span class="bento-card-label" style="color: var(--tt-lost-text);">Barang Hilang</span>
+      <div class="bento-card-icon-pill">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+      </div>
     </div>
+    <div class="bento-card-number" style="color: var(--tt-lost-accent);"><?= $stats['lost'] ?></div>
+    <div class="bento-card-sub font-mono text-muted">Dicari oleh sivitas akademika</div>
   </div>
-  <div class="col-6 col-lg-3">
-    <div class="widget-stat" style="border-left: 4px solid #285b49;">
-      <div class="widget-stat-number" style="color: #285b49;"><?= $stats['found'] ?></div>
-      <div class="widget-stat-label">Barang Temuan</div>
-      <svg class="widget-stat-icon text-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+
+  <div class="bento-card bento-found">
+    <div class="bento-card-header">
+      <span class="bento-card-label" style="color: var(--tt-found-text);">Barang Temuan</span>
+      <div class="bento-card-icon-pill">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+      </div>
     </div>
+    <div class="bento-card-number" style="color: var(--tt-found-accent);"><?= $stats['found'] ?></div>
+    <div class="bento-card-sub font-mono text-muted">Menunggu verifikasi pemilik</div>
   </div>
-  <div class="col-6 col-lg-3">
-    <div class="widget-stat" style="border-left: 4px solid #23865a;">
-      <div class="widget-stat-number" style="color: #23865a;"><?= $stats['returned'] ?></div>
-      <div class="widget-stat-label">Selesai Kembali</div>
-      <svg class="widget-stat-icon text-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+
+  <div class="bento-card bento-returned">
+    <div class="bento-card-header">
+      <span class="bento-card-label" style="color: var(--tt-forest);">Selesai Dikembalikan</span>
+      <div class="bento-card-icon-pill">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      </div>
     </div>
+    <div class="bento-card-number" style="color: var(--tt-forest);"><?= $stats['returned'] ?></div>
+    <div class="bento-card-sub font-mono text-muted">Rekonsiliasi tuntas 100%</div>
   </div>
 </div>
 
-<!-- Search Filter Card -->
-<div class="card mb-4">
-  <div class="card-body p-3">
-    <form action="<?= url('/browse.php') ?>" method="GET" class="row g-2 align-items-center">
-      <div class="col-12 col-md-5">
-        <div class="input-group input-group-sm">
-          <span class="input-group-text bg-light border-end-0">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-          </span>
-          <input type="text" name="q" class="form-control form-control-sm border-start-0 ps-0" placeholder="Cari nama barang, laptop, tumbler, kunci, eiger...">
-        </div>
+<!-- Streamlined Search Filter Bar -->
+<div class="surface-card p-3 mb-4">
+  <form action="<?= url('/browse.php') ?>" method="GET" class="row g-2 align-items-center">
+    <div class="col-12 col-md-5">
+      <div class="position-relative">
+        <input type="text" name="q" class="form-control-modern pe-4" placeholder="Cari nama barang, laptop, tumbler, eiger, kunci motor...">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="position-absolute end-0 top-50 translate-middle-y me-3 text-muted">
+          <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
       </div>
-      <div class="col-6 col-md-3">
-        <select name="type" class="form-select form-select-sm">
-          <option value="">Semua Jenis Laporan</option>
-          <option value="lost">Barang Hilang</option>
-          <option value="found">Barang Temuan</option>
-        </select>
-      </div>
-      <div class="col-6 col-md-2">
-        <select name="category" class="form-select form-select-sm">
-          <option value="">Semua Kategori</option>
-          <?php foreach ($categories as $cat): ?>
-            <option value="<?= $cat['id'] ?>"><?= e($cat['name']) ?></option>
-          <?php endforeach; ?>
-        </select>
-      </div>
-      <div class="col-12 col-md-2">
-        <button type="submit" class="btn btn-primary btn-sm w-100 fw-semibold">Cari Barang</button>
-      </div>
-    </form>
-  </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <select name="type" class="form-select-modern">
+        <option value="">Semua Jenis Laporan</option>
+        <option value="lost">Barang Hilang (Lost)</option>
+        <option value="found">Barang Temuan (Found)</option>
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <select name="category" class="form-select-modern">
+        <option value="">Semua Kategori</option>
+        <?php foreach ($categories as $cat): ?>
+          <option value="<?= $cat['id'] ?>"><?= e($cat['name']) ?></option>
+        <?php endforeach; ?>
+      </select>
+    </div>
+    <div class="col-12 col-md-2">
+      <button type="submit" class="btn-tactile btn-tactile-primary w-100 justify-content-center py-2">
+        Temukan Barang
+      </button>
+    </div>
+  </form>
 </div>
 
+<!-- Main Section: Recent Reports & Audit Stream -->
 <div class="row g-4">
-  <!-- Left: Recent Reports Table -->
+  <!-- Left: Recent Reports List -->
   <div class="col-12 col-lg-8">
-    <div class="card mb-4">
-      <div class="card-header d-flex justify-content-between align-items-center">
-        <span>Laporan Terbaru</span>
-        <a href="<?= url('/browse.php') ?>" class="text-decoration-none small text-primary fw-semibold">Lihat Semua &rarr;</a>
+    <div class="surface-card">
+      <div class="surface-card-header">
+        <h2 class="surface-card-title font-display">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="text-primary"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+          Laporan Barang Terbaru
+        </h2>
+        <a href="<?= url('/browse.php') ?>" class="text-decoration-none small text-primary fw-semibold">
+          Lihat Semua (<?= $stats['total'] ?>) &rarr;
+        </a>
       </div>
+
       <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+        <table class="table-modern">
           <thead>
             <tr>
               <th>Barang</th>
               <th>Jenis</th>
-              <th>Lokasi</th>
+              <th>Lokasi Kampus</th>
               <th>Tanggal</th>
               <th>Status</th>
               <th class="text-end">Aksi</th>
@@ -110,34 +139,40 @@
               <?php foreach ($recentReports as $rep): ?>
                 <tr>
                   <td>
-                    <div class="d-flex align-items-center gap-2">
-                      <img src="<?= asset($rep['primary_image']) ?>" alt="Thumbnail" class="rounded border" style="width: 44px; height: 34px; object-fit: cover;">
+                    <div class="d-flex align-items-center gap-3">
+                      <img src="<?= asset($rep['primary_image']) ?>" alt="Thumbnail" style="width: 46px; height: 38px; object-fit: cover; border-radius: 8px; border: 1px solid var(--tt-border);">
                       <div>
-                        <div class="fw-semibold text-dark">
-                          <a href="<?= url('/item.php?id=' . $rep['id']) ?>" class="text-decoration-none text-dark"><?= e($rep['title']) ?></a>
-                        </div>
-                        <span class="text-secondary font-monospace small" style="font-size: 0.72rem;">#<?= e($rep['reference_code']) ?></span>
+                        <a href="<?= url('/item.php?id=' . $rep['id']) ?>" class="fw-bold text-dark font-display text-decoration-none d-block mb-1">
+                          <?= e($rep['title']) ?>
+                        </a>
+                        <span class="font-mono text-muted" style="font-size: 0.72rem;">#<?= e($rep['reference_code']) ?></span>
                       </div>
                     </div>
                   </td>
                   <td>
-                    <span class="badge <?= $rep['report_type'] === 'lost' ? 'badge-lost' : 'badge-found' ?>">
+                    <span class="badge-tag <?= $rep['report_type'] === 'lost' ? 'badge-lost' : 'badge-found' ?>">
                       <?= strtoupper($rep['report_type']) ?>
                     </span>
                   </td>
-                  <td class="small text-secondary"><?= e($rep['location_name']) ?></td>
-                  <td class="small text-secondary text-nowrap"><?= format_date($rep['event_date']) ?></td>
-                  <td><?= status_badge($rep['status']) ?></td>
+                  <td class="small text-muted"><?= e($rep['location_name']) ?></td>
+                  <td class="small text-muted font-mono text-nowrap"><?= format_date($rep['event_date']) ?></td>
+                  <td>
+                    <span class="status-chip chip-<?= e($rep['status']) ?>">
+                      <?= e(str_replace('_', ' ', $rep['status'])) ?>
+                    </span>
+                  </td>
                   <td class="text-end text-nowrap">
-                    <a href="<?= url('/item.php?id=' . $rep['id']) ?>" class="btn btn-sm btn-outline-secondary py-1 px-2" style="font-size: 0.78rem;">
-                      Rincian
+                    <a href="<?= url('/item.php?id=' . $rep['id']) ?>" class="btn-tactile btn-tactile-secondary btn-tactile-sm">
+                      Detail &rarr;
                     </a>
                   </td>
                 </tr>
               <?php endforeach; ?>
             <?php else: ?>
               <tr>
-                <td colspan="6" class="text-center py-4 text-secondary small">Belum ada laporan barang di dalam sistem.</td>
+                <td colspan="6" class="text-center py-5 text-muted small">
+                  Belum ada laporan barang yang terdaftar di dalam sistem.
+                </td>
               </tr>
             <?php endif; ?>
           </tbody>
@@ -146,51 +181,59 @@
     </div>
   </div>
 
-  <!-- Right: Recent Activities / Audit Trail -->
+  <!-- Right: Activity Pulse & Support Card -->
   <div class="col-12 col-lg-4">
-    <div class="card mb-4">
-      <div class="card-header">
-        <span>Aktivitas Status Terakhir</span>
+    <div class="surface-card mb-4">
+      <div class="surface-card-header">
+        <h2 class="surface-card-title font-display">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="text-primary"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+          Aktivitas Terkini
+        </h2>
       </div>
-      <div class="card-body p-0">
+      <div class="p-0">
         <?php if (!empty($recentActivities)): ?>
-          <ul class="list-group list-group-flush small">
+          <div class="p-3">
             <?php foreach ($recentActivities as $act): ?>
-              <li class="list-group-item py-3">
-                <div class="d-flex justify-content-between align-items-start mb-1">
-                  <span class="font-monospace text-secondary" style="font-size: 0.72rem;"><?= format_datetime($act['created_at']) ?></span>
-                  <span class="badge bg-light text-dark border font-monospace" style="font-size: 0.68rem;">
+              <div class="py-2 border-bottom" style="last-child: {border: none;}">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <span class="font-mono text-muted" style="font-size: 0.72rem;"><?= format_datetime($act['created_at']) ?></span>
+                  <span class="status-chip chip-<?= e($act['new_status']) ?>" style="font-size: 0.68rem; padding: 0.15rem 0.5rem;">
                     <?= e($act['new_status']) ?>
                   </span>
                 </div>
-                <div class="fw-semibold text-dark">
-                  <a href="<?= url('/item.php?id=' . $act['report_id']) ?>" class="text-decoration-none text-dark">
-                    #<?= e($act['reference_code']) ?> <?= e($act['report_title']) ?>
+                <div class="small fw-semibold text-dark">
+                  <a href="<?= url('/item.php?id=' . $act['report_id']) ?>" class="text-dark text-decoration-none font-display">
+                    #<?= e($act['reference_code']) ?> &bull; <?= e($act['report_title']) ?>
                   </a>
                 </div>
                 <?php if (!empty($act['note'])): ?>
-                  <div class="text-secondary mt-1" style="font-size: 0.78rem;"><?= e($act['note']) ?></div>
+                  <div class="text-muted small mt-1" style="font-size: 0.78rem;"><?= e($act['note']) ?></div>
                 <?php endif; ?>
-              </li>
+              </div>
             <?php endforeach; ?>
-          </ul>
+          </div>
         <?php else: ?>
-          <div class="p-4 text-center text-secondary small">
-            Belum ada riwayat aktivitas status tercatat.
+          <div class="p-4 text-center text-muted small">
+            Belum ada log aktivitas status yang tercatat.
           </div>
         <?php endif; ?>
       </div>
     </div>
 
-    <!-- Quick Help Card -->
-    <div class="card bg-light border">
-      <div class="card-body p-3">
-        <h6 class="fw-bold mb-2">Pusat Bantuan Kampus</h6>
-        <p class="text-secondary small mb-2">
-          Barang temuan yang diserahkan ke pos keamanan atau fakultas akan diverifikasi terlebih dahulu sebelum dikembalikan kepada pemilik sah.
+    <!-- Campus Safe Return Info Card -->
+    <div class="surface-card" style="background: var(--tt-surface-muted);">
+      <div class="p-4">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <span class="brand-icon" style="width: 26px; height: 26px; border-radius: 7px; background: var(--tt-forest);">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          </span>
+          <h3 class="h6 fw-bold mb-0 text-dark font-display">Verifikasi Aman Kepemilikan</h3>
+        </div>
+        <p class="text-muted small mb-3">
+          Seluruh penyerahan barang temuan diwajibkan mencocokkan ciri khusus rahasia atau bukti pendukung untuk menjamin keamanan kepemilikan sivitas akademika.
         </p>
-        <div class="small">
-          <span class="fw-semibold">Kontak Keamanan:</span> Posko Terpadu Lt. 1 Rektorat
+        <div class="small text-muted font-mono" style="font-size: 0.76rem;">
+          Posko Terpadu: Ruang Satpam Lt. 1 Gedung Rektorat
         </div>
       </div>
     </div>

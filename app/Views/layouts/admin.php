@@ -8,19 +8,32 @@
   <link rel="stylesheet" href="<?= asset('css/main.css') ?>">
 </head>
 <body>
-  <?php require dirname(__DIR__) . '/components/sidebar.php'; ?>
+  <div class="admin-layout">
+    <?php require dirname(__DIR__) . '/components/sidebar.php'; ?>
 
-  <div class="wrapper d-flex flex-column min-vh-100 bg-body-tertiary">
-    <?php require dirname(__DIR__) . '/components/topbar.php'; ?>
+    <div class="admin-content-area">
+      <header class="admin-topbar">
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge bg-danger rounded-pill px-2 py-1 font-mono" style="font-size: 0.7rem;">WORKSPACE ADMIN</span>
+          <span class="text-muted small">&bull;</span>
+          <span class="fw-bold font-display text-dark"><?= e($pageTitle ?? 'Pusat Kontrol') ?></span>
+        </div>
 
-    <main class="body flex-grow-1 px-3 px-lg-4 mb-4">
-      <div class="container-fluid">
+        <div class="d-flex align-items-center gap-3">
+          <a href="<?= url('/') ?>" class="btn-tactile btn-tactile-sm btn-tactile-secondary" target="_blank">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+            Buka Portal Publik &nearr;
+          </a>
+          <span class="text-muted small">|</span>
+          <span class="small text-muted font-display"><?= e(\App\Core\Auth::user()['full_name'] ?? 'Admin') ?></span>
+        </div>
+      </header>
+
+      <div class="admin-body">
         <?php require dirname(__DIR__) . '/components/alert.php'; ?>
         <?= $content ?>
       </div>
-    </main>
-
-    <?php require dirname(__DIR__) . '/components/footer.php'; ?>
+    </div>
   </div>
 
   <script src="<?= asset('vendor/coreui/js/coreui.bundle.min.js') ?>"></script>
