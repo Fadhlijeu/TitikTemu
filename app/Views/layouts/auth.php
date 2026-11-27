@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><?= e($pageTitle ?? 'Autentikasi — TitikTemu') ?></title>
   <link rel="stylesheet" href="<?= asset('vendor/coreui/css/coreui.min.css') ?>">
-  <link rel="stylesheet" href="<?= asset('css/main.css') ?>">
+  <link rel="stylesheet" href="<?= asset('css/main.css') . '?v=' . (@filemtime(dirname(__DIR__, 3) . '/public/assets/css/main.css') ?: '1') ?>">
 </head>
 <body>
   <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
@@ -48,6 +48,6 @@
     </main>
   </div>
 
-  <script src="<?= asset('js/main.js') ?>"></script>
+  <script src="<?= asset('js/main.js') . '?v=' . (@filemtime(dirname(__DIR__, 3) . '/public/assets/js/main.js') ?: '1') ?>"></script>
 </body>
 </html>

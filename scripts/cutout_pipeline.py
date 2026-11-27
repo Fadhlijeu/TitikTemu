@@ -167,6 +167,7 @@ def process_cutout(
     rotate_deg: float = 0.0,
     flip_x: bool = False,
     flush_left: bool = False,
+    flush_right: bool = False,
     light_side: str = "right",
     max_dim: int = 760,
     warmth: float = 1.0,
@@ -196,8 +197,8 @@ def process_cutout(
     if rotate_deg:
         im = im.rotate(rotate_deg, resample=Image.Resampling.BICUBIC, expand=True)
 
-    if max(im.size) > 1200:
-        im.thumbnail((1200, 1200), Image.Resampling.LANCZOS)
+    if max(im.size) > max(1200, max_dim):
+        im.thumbnail((max(1200, max_dim), max(1200, max_dim)), Image.Resampling.LANCZOS)
 
     if mode == "rgba_existing" or mode == "psd_pixel":
         arr = np.array(im, dtype=np.uint8)
@@ -370,8 +371,9 @@ def process_cutout(
     if bbox:
         pad = 10
         x0, y0, x1, y1 = bbox
-        x_left = x0 if flush_left else max(0, x0 - pad)
-        pil = pil.crop((x_left, max(0, y0 - pad), min(pil.width, x1 + pad), min(pil.height, y1 + pad)))
+        x_left = 0 if flush_left else max(0, x0 - pad)
+        x_right = pil.width if flush_right else min(pil.width, x1 + pad)
+        pil = pil.crop((x_left, max(0, y0 - pad), x_right, min(pil.height, y1 + pad)))
 
     if max(pil.size) > max_dim:
         pil.thumbnail((max_dim, max_dim), Image.Resampling.LANCZOS)
@@ -596,9 +598,178 @@ def run_user_assets_refresh() -> None:
     print("USER AUDIT SHEET SAVED:", sheet_out)
 
 
+def run_images_zip_refresh() -> None:
+    """Process all 9 transparent RGBA PNGs from D:\\DOWNLOAD\\images.zip plus preserved laptop.png."""
+    import shutil
+
+    art = pathlib.Path(r"C:\Users\fadhl\.gemini\antigravity\brain\9504d467-fe68-4918-92f2-9a27857dbed3")
+    zip_dir = art / "scratch" / "images_zip"
+    scratch = art / "scratch"
+
+    # Remove old hand_key asset explicitly dropped per user instruction
+    old_hand_key = OUT_DIR / "hand_key.png"
+    if old_hand_key.exists():
+        old_hand_key.unlink()
+
+    laptop_dst = OUT_DIR / "laptop.png"
+    laptop_bak = scratch / "laptop_orig.png"
+    if not laptop_bak.exists() and laptop_dst.exists():
+        shutil.copy2(laptop_dst, laptop_bak)
+
+    jobs: list[tuple[str, pathlib.Path, dict[str, Any]]] = [
+        # Left side of `titiktemu` (light_side='right')
+        ("headphones", zip_dir / "Gemini_Generated_Image_v1lkxav1lkxav1lk 1-2.png", {"mode": "rgba_existing", "light_side": "right", "warmth": 1.12, "vibrance": 1.16, "rim_strength": 0.34}),
+        ("notebook", zip_dir / "Gemini_Generated_Image_gzx4zcgzx4zcgzx4 1-7.png", {"mode": "rgba_existing", "light_side": "right", "warmth": 1.08, "vibrance": 1.16, "rim_strength": 0.32}),
+        ("tumbler", zip_dir / "Gemini_Generated_Image_1mts9k1mts9k1mts 1-8.png", {"mode": "rgba_existing", "flip_x": True, "light_side": "right", "warmth": 1.12, "exposure": 1.08, "vibrance": 1.18, "rim_strength": 0.36}),
+        ("smartkeys", zip_dir / "Gemini_Generated_Image_pn1nfypn1nfypn1n 1-3.png", {"mode": "rgba_existing", "rotate_deg": 140.0, "light_side": "right", "warmth": 1.10, "exposure": 1.08, "vibrance": 1.16, "rim_strength": 0.36}),
+        # Right side of `titiktemu` (light_side='left')
+        ("laptop", laptop_bak, {"mode": "rgba_existing", "light_side": "left", "warmth": 1.12, "exposure": 1.04, "vibrance": 1.14, "rim_strength": 0.34}),
+        ("smartwatch", zip_dir / "Gemini_Generated_Image_6pha646pha646pha 1-4.png", {"mode": "rgba_existing", "light_side": "left", "warmth": 1.10, "exposure": 1.06, "vibrance": 1.16, "rim_strength": 0.34}),
+        ("ktm_lanyard", zip_dir / "Gemini_Generated_Image_bociyhbociyhboci 1-5.png", {"mode": "rgba_existing", "light_side": "left", "warmth": 1.08, "exposure": 1.04, "vibrance": 1.14, "rim_strength": 0.30}),
+        ("earbuds", zip_dir / "Gemini_Generated_Image_s05pa7s05pa7s05p 1-9.png", {"mode": "rgba_existing", "light_side": "left", "warmth": 1.10, "exposure": 1.05, "vibrance": 1.16, "rim_strength": 0.32}),
+        # Catalog & bridge extras
+        ("sunglasses", zip_dir / "Gemini_Generated_Image_la8r7gla8r7gla8r 1-6.png", {"mode": "rgba_existing", "light_side": "none", "exposure": 1.08, "vibrance": 1.12, "rim_strength": 0.28}),
+        ("handover_tumbler", zip_dir / "Gemini_Generated_Image_mfkrw8mfkrw8mfkr 1-1.png", {"mode": "rgba_existing", "flush_left": True, "flush_right": True, "light_side": "none", "max_dim": 2000, "warmth": 1.08, "exposure": 1.06, "vibrance": 1.14, "rim_strength": 0.22}),
+    ]
+
+    results = []
+    for name, src, kw in jobs:
+        dst = OUT_DIR / f"{name}.png"
+        sz = process_cutout(src, dst, **kw)
+        if name == "handover_tumbler":
+            # Clean chroma green specks on outer rim, and extend arms seamlessly with slope-following cosine mirror blend
+            im_h = Image.open(dst).convert("RGBA")
+            arr_h = np.array(im_h, dtype=np.float32)
+            g_excess = arr_h[:, :, 1] - np.maximum(arr_h[:, :, 0], arr_h[:, :, 2])
+            spill = (g_excess > 6.0) & (arr_h[:, :, 3] < 248)
+            arr_h[spill, 1] = np.maximum(arr_h[spill, 0], arr_h[spill, 2])
+            arr_h[(g_excess > 18.0) & (arr_h[:, :, 3] < 210), 3] = 0
+
+            h_o, w_o = arr_h.shape[:2]
+            ext = 480
+            out_w = w_o + ext * 2
+            canvas_arr = np.zeros((h_o, out_w, 4), dtype=np.float32)
+            canvas_arr[:, ext : ext + w_o, :] = arr_h
+
+            def extend_arm(side: str) -> None:
+                # Clip outer 18px jagged edge of source arms cleanly so mirror seam matches contiguous opaque skin pixel-for-pixel
+                pad_edge = 18
+                if side == "left":
+                    xs_fit = np.arange(pad_edge, 170)
+                    canvas_arr[:, ext : ext + pad_edge, :] = 0.0
+                    join_col = ext + pad_edge
+                    src_seg = arr_h[:, pad_edge : pad_edge + 210, :]
+                else:
+                    xs_fit = np.arange(w_o - 170, w_o - pad_edge)
+                    canvas_arr[:, ext + w_o - pad_edge : ext + w_o, :] = 0.0
+                    join_col = ext + w_o - pad_edge
+                    src_seg = arr_h[:, w_o - pad_edge - 210 : w_o - pad_edge, :]
+
+                tops, bots, valid_xs = [], [], []
+                for x in xs_fit:
+                    ys = np.where(arr_h[:, x, 3] > 80)[0]
+                    if len(ys) > 10:
+                        valid_xs.append(x)
+                        tops.append(float(ys[0]))
+                        bots.append(float(ys[-1]))
+                if len(valid_xs) < 10:
+                    return
+                m_top, c_top = np.polyfit(valid_xs, tops, 1)
+                m_bot, c_bot = np.polyfit(valid_xs, bots, 1)
+                anchor_x = float(pad_edge) if side == "left" else float(w_o - 1 - pad_edge)
+                anchor_ys = np.where(arr_h[:, int(anchor_x), 3] > 40)[0]
+                anchor_top = float(anchor_ys[0]) if len(anchor_ys) else (m_top * anchor_x + c_top)
+                anchor_bot = float(anchor_ys[-1]) if len(anchor_ys) else (m_bot * anchor_x + c_bot)
+                anchor_mid = 0.5 * (anchor_top + anchor_bot)
+                anchor_span = max(20.0, anchor_bot - anchor_top)
+
+                # Seamless mirrored skin block: on left, src_seg[:, 0] starts AT join_col, so src_seg[:, ::-1] matches end-to-start -> Wait:
+                # For left side extending leftwards: index 0 of pong must equal src_seg[:, 0] (adjacent pixels!) -> use [src_seg, flip(src_seg)]!
+                if side == "left":
+                    pong = np.concatenate([src_seg, src_seg[:, ::-1, :]], axis=1)
+                else:
+                    pong = np.concatenate([src_seg[:, ::-1, :], src_seg], axis=1)
+                pong_w = pong.shape[1]
+
+                ext_len = join_col if side == "left" else (out_w - join_col)
+                for step_i in range(ext_len):
+                    cx = (join_col - 1 - step_i) if side == "left" else (join_col + step_i)
+                    wx = (anchor_x - 1 - step_i) if side == "left" else (anchor_x + 1 + step_i)
+
+                    d_top = (m_top * (wx - anchor_x))
+                    d_bot = (m_bot * (wx - anchor_x))
+                    d_mid = 0.5 * (d_top + d_bot)
+                    taper = 0.62 if step_i > 120 else 0.85
+                    t_mid = anchor_mid + d_mid * taper
+                    d_span = (d_bot - d_top) * 0.25
+                    t_span = np.clip(anchor_span + d_span, anchor_span * 0.90, anchor_span * 1.12)
+                    y_start = int(round(t_mid - t_span * 0.5))
+                    y_end = int(round(t_mid + t_span * 0.5))
+                    if y_end - y_start < 10:
+                        continue
+
+                    p_idx = step_i % pong_w
+                    col = pong[:, p_idx, :]
+                    ys_col = np.where(col[:, 3] > 30)[0]
+                    if len(ys_col) < 10:
+                        continue
+                    col_slice = col[ys_col[0] : ys_col[-1] + 1, :][:, None, :]
+                    patch = cv2.resize(col_slice, (1, y_end - y_start), interpolation=cv2.INTER_LINEAR)[:, 0, :]
+                    sy0 = max(0, y_start)
+                    sy1 = min(h_o, y_end)
+                    py0 = sy0 - y_start
+                    py1 = py0 + (sy1 - sy0)
+                    if sy1 > sy0:
+                        canvas_arr[sy0:sy1, cx, :] = patch[py0:py1, :]
+
+                x_a, x_b = max(0, join_col - 14), min(out_w, join_col + 14)
+                strip = canvas_arr[:, x_a:x_b, :].copy()
+                blurred = cv2.GaussianBlur(strip, (17, 3), 5.0)
+                xx_w = 1.0 - np.abs(np.linspace(-1.0, 1.0, x_b - x_a, dtype=np.float32))[None, :, None]
+                canvas_arr[:, x_a:x_b, :] = strip * (1.0 - xx_w * 0.8) + blurred * (xx_w * 0.8)
+
+            extend_arm("left")
+            extend_arm("right")
+
+            canvas = Image.fromarray(np.clip(canvas_arr, 0, 255).astype(np.uint8), mode="RGBA")
+            bbox_c = canvas.getbbox()
+            if bbox_c:
+                canvas = canvas.crop((0, bbox_c[1], canvas.width, bbox_c[3]))
+            canvas.thumbnail((2400, 520), Image.Resampling.LANCZOS)
+            canvas.save(dst, "PNG", optimize=True)
+            sz = canvas.size
+        results.append((name, dst, sz))
+        print(f"ZIP CUTOUT OK: {name}.png -> {sz}")
+
+    cols, rows, tw, th = 5, 2, 320, 260
+    sheet = Image.new("RGB", (cols * tw, rows * th), (240, 244, 248))
+    for idx, (name, pth, sz) in enumerate(results):
+        x0, y0 = (idx % cols) * tw, (idx // cols) * th
+        cell = Image.new("RGB", (tw, th), (255, 255, 255))
+        cd = ImageDraw.Draw(cell)
+        for cy in range(28, th, 16):
+            for cx in range(0, tw, 16):
+                if ((cx // 16) + (cy // 16)) % 2 == 0:
+                    cd.rectangle([cx, cy, cx + 15, cy + 15], fill=(224, 229, 236))
+        im = Image.open(pth).convert("RGBA")
+        im_fit = ImageOps.contain(im, (tw - 20, th - 46))
+        px = (tw - im_fit.width) // 2
+        py = 28 + (th - 34 - im_fit.height) // 2
+        cell.paste(im_fit, (px, py), im_fit)
+        cd.rectangle([0, 0, tw, 26], fill=(11, 24, 56))
+        cd.text((8, 7), f"{name} ({sz[0]}x{sz[1]})", fill=(250, 204, 21))
+        sheet.paste(cell, (x0, y0))
+
+    sheet_out = art / "cutout_audit_sheet.png"
+    sheet.save(sheet_out)
+    print("ZIP AUDIT SHEET SAVED:", sheet_out)
+
+
 if __name__ == "__main__":
     import sys
-    if "--user-refresh" in sys.argv:
+    if "--images-zip" in sys.argv:
+        run_images_zip_refresh()
+    elif "--user-refresh" in sys.argv:
         run_user_assets_refresh()
     else:
         main()

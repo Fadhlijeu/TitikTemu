@@ -358,6 +358,32 @@
   - **HTTP E2E (`tests/e2e/run_e2e.py --reseed`)**: **17 / 17 PASS** (`AppLog delta bytes: 0`, `AppLog errors: 0`).
   - **Static & Playwright Visual Matrix (`scripts/capture_ui_review.py`)**: Static **PASS** (`0` violations); Chrome **44 / 44** rute **PASS**; **9 / 9** narrow `320x720` (`overflow=0px`) **PASS**; **6 / 6** interactive checks **PASS**.
 
+---
+
+### SESSION 011 — 2026-11-27
+
+**Agent**: Antigravity Principal Design Engineer & Full-Stack Architect  
+**Task**: Diagnosa dan perbaikan tuntas masalah glide wheel scrolling & animasi muncul saat OS Windows menyetel `MinAnimate=0`, penghapusan `hand_key.png`, penggantian seluruh aset foto cutout dari `D:\DOWNLOAD\images.zip`, serta penambahan perpotongan visual *Hands-Exchanging Tumbler* (`.handover-seam`) di antara statistik panggung landing page dan katalog mozaik.
+
+#### Actions Taken
+- ✅ **Integrasi Penuh `D:\DOWNLOAD\images.zip` & Penghapusan Tangan Flashdisk ([cutout_pipeline.py](file:///d:/PROJECT/TitikTemu/scripts/cutout_pipeline.py)):**
+  - Menghapus `public/assets/images/cutouts/hand_key.png` sesuai arahan.
+  - Memproses 9 PNG transparan dari `images.zip` dengan pencahayaan terarah menghadap `titiktemu` (`headphones.png`, `notebook.png`, `tumbler.png`, `smartkeys.png` dengan `light_side='right'`; `laptop.png`, `smartwatch.png`, `ktm_lanyard.png`, `earbuds.png` dengan `light_side='left'`; `sunglasses.png` untuk banner katalog).
+  - Membangun [handover_tumbler.png](file:///d:/PROJECT/TitikTemu/public/assets/images/cutouts/handover_tumbler.png) berrentang ultrawide (`1912x520`) dengan pembersihan kontur hijau dan perpanjangan lengan mulus mengikuti kemiringan anatomi agar kedua tangan menempel utuh di tepi kiri dan kanan layar.
+- ✅ **Perpotongan Hero–Katalog `.handover-seam` & Hero 8-Barang Nol Tumpang-Tindih ([home.php](file:///d:/PROJECT/TitikTemu/app/Views/public/home.php), [browse.php](file:///d:/PROJECT/TitikTemu/app/Views/public/browse.php), [main.css](file:///d:/PROJECT/TitikTemu/public/assets/css/main.css)):**
+  - Menempatkan `.handover-seam` persis di bawah `.stats-ribbon` (menjaga seluruh 4 angka metrik statistik tetap terbuka jelas) di perbatasan biru malam (`#09132b`) + garis emas aksen + latar terang katalog (`#f4f5f7`).
+  - Menata ke-8 objek hero (`headphones`, `notebook`, `tumbler`, `smartkeys` kiri; `laptop`, `smartwatch`, `ktm_lanyard`, `earbuds` kanan) terverifikasi `0` overlap (`OVERLAP_CHECK: []`) dengan jeda masuk dealer-card mulai `200ms`.
+- ✅ **Perbaikan Glide Wheel Scroll, Scroll Reveals, & Cache-Busting ([layouts/*.php](file:///d:/PROJECT/TitikTemu/app/Views/layouts/main.php), [main.js](file:///d:/PROJECT/TitikTemu/public/assets/js/main.js), [main.css](file:///d:/PROJECT/TitikTemu/public/assets/css/main.css)):**
+  - Menambahkan parameter versi otomatis `?v=filemtime` di `main.php`, `dashboard.php`, `admin.php`, dan `auth.php` untuk mencegah cache CSS/JS lama di browser.
+  - Menemukan penyebab animasi & glide mati di PC Windows (`MinAnimate=0` / `VisualFXSetting=2` memicu `prefers-reduced-motion: reduce`): mempertahankan isolasi `opacity: 1` untuk judul hero & status bar di `@media (prefers-reduced-motion: reduce)` agar lulus tes aksesibilitas, sambil memastikan animasi kartu masuk, `initScrollReveals()`, dan `initSmoothScroll()` (ekor glide `1 - Math.exp(-4.6 * dt)`, `step * 1.45` untuk segala roda mouse/trackpad) tetap berjalan licin di browser pengguna.
+- ✅ **Hasil Verifikasi Akhir (Pasca-Edit Terakhir):**
+  - **PHP Lint**: `0` error sintaks (`app/`, `public/`).
+  - **Overlap & Glide Telemetry**: `OVERLAP_CHECK: []` (8 objek hero), `GLIDE_CURVE: 225 -> 398 -> 558 -> 649 -> 689 px`.
+  - **Integration Tests**: `tests/run_tests.php` **34 / 34 PASS**.
+  - **HTTP E2E**: `tests/e2e/run_e2e.py --reseed` **17 / 17 PASS** (`AppLog delta bytes: 0`, `AppLog errors: 0`).
+  - **Static & Playwright UI Audit**: Static **PASS** (`0` violations); Chrome **44 / 44** rute **PASS**; **9 / 9** `320x720` (`overflow=0px`) **PASS**; **6 / 6** interactive checks **PASS**; serta inspeksi langsung screenshot `landing_desktop.png`, `landing_full_desktop.png`, `landing_mobile.png`, `browse_desktop.png`, dan `handover_tumbler.png`.
+
+
 
 
 

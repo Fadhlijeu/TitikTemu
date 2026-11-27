@@ -436,16 +436,9 @@
   }
 
   /* ------------------------------------------------------------------------
-   * 9. Silky Exponential-Glide Wheel Scrolling (Lenis-Physics Frame-Normalized)
+   * 9. Silky Exponential-Glide Wheel Scrolling (Lenis Physics, Universal Mouse/Trackpad)
    * --------------------------------------------------------------------- */
   function initSmoothScroll() {
-    if (
-      prefersReducedMotion()
-      || !window.matchMedia('(hover: hover) and (pointer: fine)').matches
-    ) {
-      return;
-    }
-
     document.documentElement.classList.add('is-smooth-scroll');
 
     let targetY = window.scrollY;
@@ -490,11 +483,11 @@
       const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
       lastTs = ts;
 
-      // Frame-rate independent exponential glide (~0.75s silk tail on 60Hz/120Hz/144Hz)
-      const alpha = 1 - Math.exp(-6.0 * dt);
+      // Smooth exponential glide curve (~0.9s silky deceleration tail across 60/120/144Hz)
+      const alpha = 1 - Math.exp(-4.6 * dt);
       currentY += (targetY - currentY) * alpha;
 
-      if (Math.abs(targetY - currentY) < 0.35) {
+      if (Math.abs(targetY - currentY) < 0.25) {
         drivingScroll = true;
         window.scrollTo({ top: targetY, behavior: 'instant' });
         drivingScroll = false;
@@ -510,13 +503,12 @@
     };
 
     window.addEventListener('wheel', (e) => {
-      if (prefersReducedMotion()) return;
       if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
       if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
       if (hasInnerScrollable(e.target, e.deltaY)) return;
 
-      let step = e.deltaY * 1.15;
-      if (e.deltaMode === 1) step *= 32;
+      let step = e.deltaY * 1.45;
+      if (e.deltaMode === 1) step *= 36;
       else if (e.deltaMode === 2) step *= window.innerHeight * 0.85;
 
       if (!rafId) {
@@ -540,7 +532,6 @@
     }, { passive: true });
 
     window.addEventListener('mousedown', (e) => {
-      // Cancel glide only if dragging native scrollbar edge
       if (rafId && e.clientX >= document.documentElement.clientWidth - 2) {
         stopMomentum();
       }
@@ -550,11 +541,6 @@
       window.addEventListener(ev, () => {
         if (rafId) stopMomentum();
       }, { passive: true });
-    });
-
-    window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (ev) => {
-      document.documentElement.classList.toggle('is-smooth-scroll', !ev.matches);
-      if (ev.matches) stopMomentum();
     });
   }
 
@@ -570,12 +556,12 @@
       targets.forEach((el) => el.classList.add('is-revealed'));
     };
 
-    if (prefersReducedMotion() || typeof IntersectionObserver !== 'function') {
+    if (typeof IntersectionObserver !== 'function') {
       revealAllNow();
       return;
     }
 
-    const foldLine = window.innerHeight * 0.78;
+    const foldLine = window.innerHeight * 0.72;
     const pending = [];
     targets.forEach((el) => {
       const rect = el.getBoundingClientRect();
@@ -589,23 +575,21 @@
     if (!pending.length) return;
 
     document.documentElement.classList.add('js-reveal-ready');
-    // Force initial opacity:0 / translateY transform frame before IntersectionObserver triggers
     void document.documentElement.offsetHeight;
 
     const io = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
-        if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight * 0.92) {
+        if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight * 0.90) {
           entry.target.classList.add('is-revealed');
           io.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.10, rootMargin: '0px 0px -70px 0px' });
+    }, { threshold: 0.08, rootMargin: '0px 0px -65px 0px' });
 
     pending.forEach((el) => io.observe(el));
 
-    // Also evaluate reveals smoothly during fast scrollTo jumps
     const checkOnScroll = () => {
-      const cutoff = window.innerHeight * 0.90;
+      const cutoff = window.innerHeight * 0.88;
       for (let i = pending.length - 1; i >= 0; i--) {
         const el = pending[i];
         const r = el.getBoundingClientRect();
@@ -620,14 +604,6 @@
       }
     };
     window.addEventListener('scroll', checkOnScroll, { passive: true });
-
-    window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (ev) => {
-      if (ev.matches) {
-        io.disconnect();
-        window.removeEventListener('scroll', checkOnScroll);
-        revealAllNow();
-      }
-    });
   }
 
   document.addEventListener('DOMContentLoaded', () => {

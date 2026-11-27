@@ -1372,59 +1372,111 @@ textarea.form-control-modern {
 }
 
 .collage-obj-slot--behind-tumbler {
-  width: clamp(64px, 5.4vw, 80px);
+  width: clamp(64px, 5.2vw, 78px);
   bottom: 248px;
-  left: clamp(14%, 15vw, 17%);
+  left: clamp(14%, 15.2vw, 17.5%);
   --tt-rot: 10deg;
-  animation: tt-deal-left-valley 760ms cubic-bezier(0.18, 1.0, 0.28, 1) 240ms both;
+  animation: tt-deal-left-valley 860ms cubic-bezier(0.18, 1.0, 0.28, 1) 420ms both;
 }
 
 .collage-obj-slot--behind-watch {
-  width: clamp(92px, 8.2vw, 118px);
-  bottom: 316px;
-  right: clamp(19%, 21vw, 23%);
+  width: clamp(88px, 7.8vw, 114px);
+  bottom: 314px;
+  right: clamp(18.5%, 20.5vw, 22.5%);
   --tt-rot: -8deg;
-  animation: tt-deal-right-valley 780ms cubic-bezier(0.18, 1.0, 0.28, 1) 340ms both;
+  animation: tt-deal-right-valley 880ms cubic-bezier(0.18, 1.0, 0.28, 1) 500ms both;
 }
 
 .collage-obj-slot--headphones {
-  width: clamp(104px, 9.2vw, 134px);
+  width: clamp(102px, 9vw, 132px);
   top: 86px;
   left: clamp(2%, 2.8vw, 3.6%);
   --tt-rot: -8deg;
-  animation: tt-deal-left-arc 700ms cubic-bezier(0.18, 1.0, 0.28, 1) 80ms both;
+  animation: tt-deal-left-arc 840ms cubic-bezier(0.18, 1.0, 0.28, 1) 200ms both;
 }
 
-.collage-obj-slot--laptop {
-  width: clamp(128px, 11.2vw, 166px);
-  top: 86px;
-  right: clamp(2%, 2.8vw, 3.6%);
-  --tt-rot: -6deg;
-  animation: tt-deal-right-arc 720ms cubic-bezier(0.18, 1.0, 0.28, 1) 170ms both;
-}
-
-.collage-obj-slot--hand-key {
-  width: clamp(134px, 12vw, 176px);
-  top: 286px;
-  left: 0;
-  --tt-rot: 6deg;
-  animation: tt-deal-left-slide 740ms cubic-bezier(0.18, 1.0, 0.28, 1) 300ms both;
+.collage-obj-slot--notebook {
+  width: clamp(104px, 9.4vw, 136px);
+  top: 266px;
+  left: clamp(1.2%, 2vw, 2.8%);
+  --tt-rot: -12deg;
+  animation: tt-deal-left-slide 860ms cubic-bezier(0.18, 1.0, 0.28, 1) 340ms both;
 }
 
 .collage-obj-slot--keys {
-  width: clamp(86px, 7.4vw, 110px);
-  bottom: 98px;
-  left: clamp(3.5%, 4.8vw, 6%);
-  --tt-rot: -10deg;
-  animation: tt-deal-left-card 760ms cubic-bezier(0.18, 1.0, 0.28, 1) 430ms both;
+  width: clamp(102px, 9.2vw, 134px);
+  bottom: 104px;
+  left: clamp(3.5%, 4.8vw, 6.2%);
+  --tt-rot: 8deg;
+  animation: tt-deal-left-card 880ms cubic-bezier(0.18, 1.0, 0.28, 1) 600ms both;
 }
 
-.collage-obj-slot--wallet {
-  width: clamp(102px, 8.8vw, 128px);
-  bottom: 108px;
-  right: clamp(2.8%, 3.8vw, 4.8%);
-  --tt-rot: 8deg;
-  animation: tt-deal-right-card 760ms cubic-bezier(0.18, 1.0, 0.28, 1) 520ms both;
+.collage-obj-slot--laptop {
+  width: clamp(128px, 11vw, 162px);
+  top: 86px;
+  right: clamp(2%, 2.8vw, 3.6%);
+  --tt-rot: -6deg;
+  animation: tt-deal-right-arc 840ms cubic-bezier(0.18, 1.0, 0.28, 1) 280ms both;
+}
+
+.collage-obj-slot--ktm {
+  width: clamp(114px, 10.4vw, 148px);
+  top: 262px;
+  right: clamp(1.2%, 2vw, 2.8%);
+  --tt-rot: -9deg;
+  animation: tt-deal-right-arc 860ms cubic-bezier(0.18, 1.0, 0.28, 1) 460ms both;
+}
+
+.collage-obj-slot--earbuds {
+  width: clamp(92px, 8.2vw, 118px);
+  bottom: 106px;
+  right: clamp(3.2%, 4.6vw, 6%);
+  --tt-rot: 10deg;
+  animation: tt-deal-right-card 880ms cubic-bezier(0.18, 1.0, 0.28, 1) 660ms both;
+}
+
+/* Hands-Exchanging Tumbler Seam between Stats Ribbon & Mosaic Grid */
+.handover-seam {
+  position: relative;
+  width: 100%;
+  overflow: clip;
+  isolation: isolate;
+}
+
+.handover-seam-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.handover-seam-top {
+  flex: 1 1 46%;
+  background: linear-gradient(180deg, #09132b 0%, #0d1c40 100%);
+}
+
+.handover-seam-bottom {
+  flex: 1 1 54%;
+  background: linear-gradient(180deg, #e8edf5 0%, var(--tt-bg) 100%);
+  border-top: 2px solid var(--tt-collage-sun);
+}
+
+.handover-seam-stage {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.handover-seam-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 16px 24px rgba(6, 20, 56, 0.28));
 }
 
 /* Hero Action Deck + Integrated Quick Search */
@@ -2243,10 +2295,10 @@ textarea.form-control-modern {
 }
 
 .catalog-hero-cutout--b {
-  right: 452px;
-  bottom: -16px;
-  width: 56px;
-  transform: rotate(12deg);
+  right: 446px;
+  bottom: -10px;
+  width: 96px;
+  transform: rotate(10deg);
 }
 
 .catalog-hero-content {
@@ -3507,12 +3559,17 @@ textarea.form-control-modern {
 
 @media (max-width: 1199.98px) {
   .collage-action-deck {
-    max-width: min(680px, 64vw);
+    max-width: min(680px, 60vw);
   }
 
-  .collage-obj-slot--hand-key {
-    width: clamp(110px, 11vw, 144px);
-    top: 295px;
+  .collage-obj-slot--notebook {
+    width: clamp(86px, 8.5vw, 112px);
+    top: 274px;
+  }
+
+  .collage-obj-slot--ktm {
+    width: clamp(96px, 9vw, 124px);
+    top: 274px;
   }
 
   .collage-obj-slot--behind-tumbler {
@@ -3643,11 +3700,12 @@ textarea.form-control-modern {
     height: auto;
   }
 
-  .collage-obj-slot--hand-key,
+  .collage-obj-slot--notebook,
   .collage-obj-slot--behind-tumbler,
   .collage-obj-slot--behind-watch,
   .collage-obj-slot--keys,
-  .collage-obj-slot--wallet {
+  .collage-obj-slot--ktm,
+  .collage-obj-slot--earbuds {
     display: none;
   }
 
@@ -3757,22 +3815,16 @@ textarea.form-control-modern {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
   }
 
   .collage-wordmark.hero-title,
   .collage-lead.hero-lead,
   .collage-action-deck,
-  .collage-obj-slot,
-  .stats-ribbon,
-  .js-reveal-ready [data-reveal],
-  [data-reveal] {
+  .stats-ribbon {
     opacity: 1 !important;
     transform: none !important;
-    transition-delay: 0ms !important;
+    animation: none !important;
   }
 }
 

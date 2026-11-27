@@ -48,13 +48,13 @@ $activityList = $recentActivities ?? [];
         data-base-rotate="-8deg"
       >
     </figure>
-    <figure class="collage-obj-slot collage-obj-slot--hand-key">
+    <figure class="collage-obj-slot collage-obj-slot--notebook">
       <img
-        src="<?= asset('images/cutouts/hand_key.png') ?>"
+        src="<?= asset('images/cutouts/notebook.png') ?>"
         alt=""
         class="collage-obj"
         data-parallax-depth="-14"
-        data-base-rotate="6deg"
+        data-base-rotate="-12deg"
       >
     </figure>
     <figure class="collage-obj-slot collage-obj-slot--keys">
@@ -63,7 +63,7 @@ $activityList = $recentActivities ?? [];
         alt=""
         class="collage-obj"
         data-parallax-depth="-16"
-        data-base-rotate="-10deg"
+        data-base-rotate="8deg"
       >
     </figure>
     <figure class="collage-obj-slot collage-obj-slot--laptop">
@@ -75,13 +75,22 @@ $activityList = $recentActivities ?? [];
         data-base-rotate="-6deg"
       >
     </figure>
-    <figure class="collage-obj-slot collage-obj-slot--wallet">
+    <figure class="collage-obj-slot collage-obj-slot--ktm">
       <img
-        src="<?= asset('images/cutouts/wallet.png') ?>"
+        src="<?= asset('images/cutouts/ktm_lanyard.png') ?>"
+        alt=""
+        class="collage-obj"
+        data-parallax-depth="-15"
+        data-base-rotate="-9deg"
+      >
+    </figure>
+    <figure class="collage-obj-slot collage-obj-slot--earbuds">
+      <img
+        src="<?= asset('images/cutouts/earbuds.png') ?>"
         alt=""
         class="collage-obj"
         data-parallax-depth="-20"
-        data-base-rotate="8deg"
+        data-base-rotate="10deg"
       >
     </figure>
   </div>
@@ -168,6 +177,21 @@ $activityList = $recentActivities ?? [];
         </div>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- Handover Bridge Seam: Two Hands Exchanging Tumbler between Hero/Stats & Catalog Mosaic -->
+<section class="handover-seam" aria-label="Serah Terima Lost and Claim Kampus">
+  <div class="handover-seam-backdrop" aria-hidden="true">
+    <div class="handover-seam-top"></div>
+    <div class="handover-seam-bottom"></div>
+  </div>
+  <div class="handover-seam-stage" data-reveal="scale">
+    <img
+      src="<?= asset('images/cutouts/handover_tumbler.png') ?>"
+      alt="Dua tangan menyerahkan dan menerima tumbler sebagai simbol rekonsiliasi Lost and Found TitikTemu"
+      class="handover-seam-img"
+    >
   </div>
 </section>
 

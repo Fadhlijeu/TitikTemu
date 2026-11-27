@@ -45,7 +45,7 @@ if (!empty($filters['date_to'])) {
 <section class="catalog-hero-banner" aria-label="Tajuk Katalog Barang Kampus" data-reveal="up">
   <img src="<?= asset('images/collage/campus-horizon.png') ?>" alt="" class="catalog-hero-horizon" aria-hidden="true">
   <img src="<?= asset('images/cutouts/headphones.png') ?>" alt="" class="catalog-hero-cutout catalog-hero-cutout--a" aria-hidden="true">
-  <img src="<?= asset('images/cutouts/tumbler.png') ?>" alt="" class="catalog-hero-cutout catalog-hero-cutout--b" aria-hidden="true">
+  <img src="<?= asset('images/cutouts/sunglasses.png') ?>" alt="" class="catalog-hero-cutout catalog-hero-cutout--b" aria-hidden="true">
 
   <div class="catalog-hero-content">
     <span class="evidence-desk-stamp mb-2 d-inline-block">Arsip Katalog Posko Kampus</span>
