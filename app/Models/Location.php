@@ -20,6 +20,36 @@ class Location
         return $row ?: null;
     }
 
+    public static function findByName(string $name, ?int $excludeId = null): ?array
+    {
+        $sql = 'SELECT * FROM locations WHERE LOWER(name) = LOWER(?)';
+        $params = [trim($name)];
+
+        if ($excludeId !== null) {
+            $sql .= ' AND id != ?';
+            $params[] = $excludeId;
+        }
+
+        $sql .= ' LIMIT 1';
+        $stmt = Database::getConnection()->prepare($sql);
+        $stmt->execute($params);
+        $row = $stmt->fetch();
+        return $row ?: null;
+    }
+
+    public static function getDistinctBuildings(): array
+    {
+        $stmt = Database::getConnection()->query("SELECT DISTINCT building FROM locations WHERE building != '' ORDER BY building ASC");
+        return $stmt->fetchAll(\PDO::FETCH_COLUMN);
+    }
+
+    public static function exists(int $id): bool
+    {
+        $stmt = Database::getConnection()->prepare('SELECT 1 FROM locations WHERE id = ? LIMIT 1');
+        $stmt->execute([$id]);
+        return $stmt->fetchColumn() !== false;
+    }
+
     public static function create(array $data): int
     {
         $db = Database::getConnection();

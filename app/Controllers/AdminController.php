@@ -6,15 +6,16 @@ use App\Core\Auth;
 use App\Core\CSRF;
 use App\Core\Request;
 use App\Core\Session;
-use App\Core\Validator;
 use App\Core\View;
 use App\Models\Category;
 use App\Models\Claim;
 use App\Models\ClaimEvidence;
 use App\Models\Location;
+use App\Models\Notification;
 use App\Models\Report;
 use App\Models\StatusHistory;
 use App\Models\User;
+use App\Services\ItemMatcher;
 
 class AdminController
 {
@@ -44,11 +45,12 @@ class AdminController
         Auth::requireAdmin();
 
         $filters = [
-            'q'           => Request::get('q', ''),
-            'type'        => Request::get('type', ''),
-            'category_id' => Request::get('category', ''),
-            'status'      => Request::get('status', ''),
-            'sort'        => Request::get('sort', 'latest'),
+            'scope'       => 'admin',
+            'q'           => trim((string)Request::get('q', '')),
+            'type'        => trim((string)Request::get('type', '')),
+            'category_id' => trim((string)Request::get('category', '')),
+            'status'      => trim((string)Request::get('status', '')),
+            'sort'        => trim((string)Request::get('sort', 'latest')),
         ];
 
         $page = max(1, (int)Request::get('page', 1));
@@ -56,6 +58,8 @@ class AdminController
         $categories = Category::getAll();
 
         echo View::render('admin.reports', [
+            'reports'    => $results['items'],
+            'pagination' => $results,
             'results'    => $results,
             'filters'    => $filters,
             'categories' => $categories,
@@ -77,11 +81,13 @@ class AdminController
 
         $claims = Claim::getByReportId($id);
         $statusHistories = StatusHistory::getByReportId($id);
+        $similarMatches = ItemMatcher::findMatchesForReport($report, 4);
 
         echo View::render('admin.report-detail', [
             'report'          => $report,
             'claims'          => $claims,
             'statusHistories' => $statusHistories,
+            'similarMatches'  => $similarMatches,
             'pageTitle'       => 'Detail Moderasi Laporan #' . $report['reference_code'],
         ], 'layouts.admin');
     }
@@ -90,19 +96,45 @@ class AdminController
     {
         Auth::requireAdmin();
 
-        if (!CSRF::validate(Request::post('_token'))) {
+        if (!Request::isPost()) {
+            redirect(url('/admin/reports.php'));
+        }
+
+        if (!CSRF::validate((string)Request::post('_token', ''))) {
             Session::flash('error', 'Token sesi kedaluwarsa.');
             redirect(url('/admin/reports.php'));
         }
 
         $id = (int)Request::post('id', 0);
-        $newStatus = Request::post('status');
-        $note = trim((string)Request::post('note', 'Perubahan status oleh administrator'));
+        $newStatus = trim((string)Request::post('status', ''));
+        $noteInput = trim((string)Request::post('note', ''));
+        $note = $noteInput !== '' ? $noteInput : 'Perubahan status oleh administrator';
 
-        $allowed = ['pending_review', 'published', 'claim_pending', 'returned', 'resolved', 'rejected', 'archived'];
-        if (in_array($newStatus, $allowed, true)) {
-            Report::updateStatus($id, $newStatus, Auth::id(), $note);
+        $report = Report::findById($id, true);
+        if (!$report) {
+            Session::flash('error', 'Laporan tidak ditemukan.');
+            redirect(url('/admin/reports.php'));
+        }
+
+        if (!in_array($newStatus, Report::ALL_STATUSES, true)) {
+            Session::flash('error', 'Status laporan yang dipilih tidak valid.');
+            redirect(url('/admin/report-detail.php?id=' . $id));
+        }
+
+        if (Report::updateStatus($id, $newStatus, (int)Auth::id(), $note)) {
+            if ((int)$report['user_id'] !== (int)Auth::id()) {
+                Notification::createForUser(
+                    (int)$report['user_id'],
+                    'report_status_updated',
+                    'Pembaruan Status Laporan',
+                    'Status laporan "' . $report['title'] . '" diperbarui menjadi "' . $newStatus . '".',
+                    '/item.php?id=' . $id,
+                    $id
+                );
+            }
             Session::flash('success', 'Status laporan berhasil diperbarui.');
+        } else {
+            Session::flash('error', 'Gagal memperbarui status laporan.');
         }
 
         redirect(url('/admin/report-detail.php?id=' . $id));
@@ -112,8 +144,9 @@ class AdminController
     {
         Auth::requireAdmin();
 
-        $status = Request::get('status', '');
-        $claims = Claim::getAll($status ?: null);
+        $statusRaw = trim((string)Request::get('status', ''));
+        $status = in_array($statusRaw, ['pending', 'approved', 'rejected', 'cancelled'], true) ? $statusRaw : '';
+        $claims = Claim::getAll($status !== '' ? $status : null);
 
         echo View::render('admin.claims', [
             'claims'         => $claims,
@@ -135,13 +168,19 @@ class AdminController
         }
 
         $evidences = ClaimEvidence::getByClaimId($id);
-        $report = Report::findById($claim['report_id'], true);
+        $report = Report::findById((int)$claim['report_id'], true);
+        $relatedLostReport = !empty($claim['related_lost_report_id'])
+            ? Report::findById((int)$claim['related_lost_report_id'], true)
+            : null;
+        $competingPendingCount = Claim::countPendingByReport((int)$claim['report_id'], (int)$claim['id']);
 
         echo View::render('admin.claim-review', [
-            'claim'     => $claim,
-            'report'    => $report,
-            'evidences' => $evidences,
-            'pageTitle' => 'Verifikasi Klaim Kepemilikan #' . $id,
+            'claim'                 => $claim,
+            'report'                => $report,
+            'evidences'             => $evidences,
+            'relatedLostReport'     => $relatedLostReport,
+            'competingPendingCount' => $competingPendingCount,
+            'pageTitle'             => 'Verifikasi Klaim Kepemilikan #' . $id,
         ], 'layouts.admin');
     }
 
@@ -149,31 +188,37 @@ class AdminController
     {
         Auth::requireAdmin();
 
-        if (!CSRF::validate(Request::post('_token'))) {
+        if (!Request::isPost()) {
+            redirect(url('/admin/claims.php'));
+        }
+
+        if (!CSRF::validate((string)Request::post('_token', ''))) {
             Session::flash('error', 'Token sesi kedaluwarsa.');
             redirect(url('/admin/claims.php'));
         }
 
         $claimId = (int)Request::post('claim_id', 0);
-        $action = Request::post('action'); // 'approve' or 'reject'
+        $action = trim((string)Request::post('action', ''));
         $note = trim((string)Request::post('note', ''));
 
         if ($action === 'approve') {
-            if (Claim::approve($claimId, Auth::id(), $note)) {
+            if (Claim::approve($claimId, (int)Auth::id(), $note)) {
                 Session::flash('success', 'Klaim kepemilikan berhasil disetujui! Status barang otomatis dialihkan ke Sudah Dikembalikan.');
             } else {
-                Session::flash('error', 'Gagal memproses persetujuan klaim.');
+                Session::flash('error', 'Gagal memproses persetujuan klaim (pastikan klaim masih berstatus pending).');
             }
         } elseif ($action === 'reject') {
-            if (empty($note)) {
+            if ($note === '') {
                 Session::flash('error', 'Alasan penolakan wajib dicantumkan.');
                 redirect(url('/admin/claim-review.php?id=' . $claimId));
             }
-            if (Claim::reject($claimId, Auth::id(), $note)) {
-                Session::flash('success', 'Klaim telah ditolak.');
+            if (Claim::reject($claimId, (int)Auth::id(), $note)) {
+                Session::flash('success', 'Klaim telah ditolak dan pengaju telah diberi notifikasi.');
             } else {
-                Session::flash('error', 'Gagal memproses penolakan klaim.');
+                Session::flash('error', 'Gagal memproses penolakan klaim (pastikan klaim masih berstatus pending).');
             }
+        } else {
+            Session::flash('error', 'Aksi verifikasi klaim tidak dikenali.');
         }
 
         redirect(url('/admin/claim-review.php?id=' . $claimId));
@@ -184,20 +229,65 @@ class AdminController
         Auth::requireAdmin();
 
         if (Request::isPost()) {
-            if (!CSRF::validate(Request::post('_token'))) {
-                Session::flash('error', 'Token kedaluwarsa.');
+            if (!CSRF::validate((string)Request::post('_token', ''))) {
+                Session::flash('error', 'Token keamanan sesi kedaluwarsa.');
                 redirect(url('/admin/categories.php'));
             }
 
-            $action = Request::post('action');
+            $action = trim((string)Request::post('action', ''));
             if ($action === 'create') {
-                $name = trim((string)Request::post('name'));
-                $desc = trim((string)Request::post('description'));
+                $name = trim((string)Request::post('name', ''));
+                $desc = trim((string)Request::post('description', ''));
                 $icon = trim((string)Request::post('icon', 'package'));
 
-                if (!empty($name)) {
-                    Category::create(['name' => $name, 'description' => $desc, 'icon' => $icon]);
-                    Session::flash('success', 'Kategori baru berhasil ditambahkan.');
+                if ($name === '' || mb_strlen($name, 'UTF-8') > 80) {
+                    Session::flash('error', 'Nama kategori wajib diisi (maksimal 80 karakter).');
+                } else {
+                    $slug = Category::generateSlug($name);
+                    if (Category::findByNameOrSlug($name, $slug)) {
+                        Session::flash('error', 'Kategori dengan nama atau slug serupa sudah ada.');
+                    } else {
+                        try {
+                            Category::create([
+                                'name'        => $name,
+                                'slug'        => $slug,
+                                'description' => $desc !== '' ? $desc : null,
+                                'icon'        => $icon !== '' ? $icon : 'package',
+                            ]);
+                            Session::flash('success', 'Kategori baru berhasil ditambahkan.');
+                        } catch (\PDOException $e) {
+                            Session::flash('error', 'Gagal menambahkan kategori: kemungkinan nama sudah terdaftar.');
+                        }
+                    }
+                }
+            } elseif ($action === 'update') {
+                $id = (int)Request::post('id', 0);
+                $existing = $id > 0 ? Category::findById($id) : null;
+                $name = trim((string)Request::post('name', ''));
+                $desc = trim((string)Request::post('description', ''));
+                $icon = trim((string)Request::post('icon', 'package'));
+
+                if (!$existing) {
+                    Session::flash('error', 'Kategori tidak ditemukan.');
+                } elseif ($name === '' || mb_strlen($name, 'UTF-8') > 80) {
+                    Session::flash('error', 'Nama kategori wajib diisi (maksimal 80 karakter).');
+                } else {
+                    $slug = Category::generateSlug($name);
+                    if (Category::findByNameOrSlug($name, $slug, $id)) {
+                        Session::flash('error', 'Kategori lain dengan nama atau slug tersebut sudah terdaftar.');
+                    } else {
+                        try {
+                            Category::update($id, [
+                                'name'        => $name,
+                                'slug'        => $slug,
+                                'description' => $desc !== '' ? $desc : null,
+                                'icon'        => $icon !== '' ? $icon : ($existing['icon'] ?? 'package'),
+                            ]);
+                            Session::flash('success', 'Kategori "' . $name . '" berhasil diperbarui.');
+                        } catch (\PDOException $e) {
+                            Session::flash('error', 'Gagal memperbarui kategori karena bentrok data.');
+                        }
+                    }
                 }
             } elseif ($action === 'delete') {
                 $id = (int)Request::post('id', 0);
@@ -223,20 +313,57 @@ class AdminController
         Auth::requireAdmin();
 
         if (Request::isPost()) {
-            if (!CSRF::validate(Request::post('_token'))) {
-                Session::flash('error', 'Token kedaluwarsa.');
+            if (!CSRF::validate((string)Request::post('_token', ''))) {
+                Session::flash('error', 'Token keamanan sesi kedaluwarsa.');
                 redirect(url('/admin/locations.php'));
             }
 
-            $action = Request::post('action');
+            $action = trim((string)Request::post('action', ''));
             if ($action === 'create') {
-                $name = trim((string)Request::post('name'));
-                $building = trim((string)Request::post('building'));
-                $desc = trim((string)Request::post('description'));
+                $name = trim((string)Request::post('name', ''));
+                $building = trim((string)Request::post('building', ''));
+                $desc = trim((string)Request::post('description', ''));
 
-                if (!empty($name) && !empty($building)) {
-                    Location::create(['name' => $name, 'building' => $building, 'description' => $desc]);
-                    Session::flash('success', 'Lokasi kampus baru berhasil ditambahkan.');
+                if ($name === '' || $building === '') {
+                    Session::flash('error', 'Nama lokasi dan gedung wajib diisi.');
+                } elseif (Location::findByName($name)) {
+                    Session::flash('error', 'Lokasi dengan nama tersebut sudah terdaftar.');
+                } else {
+                    try {
+                        Location::create([
+                            'name'        => $name,
+                            'building'    => $building,
+                            'description' => $desc !== '' ? $desc : null,
+                        ]);
+                        Session::flash('success', 'Lokasi kampus baru berhasil ditambahkan.');
+                    } catch (\PDOException $e) {
+                        Session::flash('error', 'Gagal menambahkan lokasi: nama lokasi sudah terdaftar.');
+                    }
+                }
+            } elseif ($action === 'update') {
+                $id = (int)Request::post('id', 0);
+                $existing = $id > 0 ? Location::findById($id) : null;
+                $name = trim((string)Request::post('name', ''));
+                $building = trim((string)Request::post('building', ''));
+                $desc = trim((string)Request::post('description', ''));
+
+                if (!$existing) {
+                    Session::flash('error', 'Lokasi tidak ditemukan.');
+                } elseif ($name === '' || $building === '') {
+                    Session::flash('error', 'Nama lokasi dan gedung wajib diisi.');
+                } elseif (Location::findByName($name, $id)) {
+                    Session::flash('error', 'Lokasi lain dengan nama tersebut sudah terdaftar.');
+                } else {
+                    try {
+                        Location::update($id, [
+                            'name'        => $name,
+                            'building'    => $building,
+                            'description' => $desc !== '' ? $desc : null,
+                        ]);
+                        Session::flash('success', 'Lokasi "' . $name . '" berhasil diperbarui.');
+                    } catch (\PDOException $e) {
+                        Session::flash('error', 'Gagal memperbarui lokasi karena bentrok nama.');
+                    }
                 }
             } elseif ($action === 'delete') {
                 $id = (int)Request::post('id', 0);
@@ -261,6 +388,26 @@ class AdminController
     {
         Auth::requireAdmin();
 
+        if (Request::isPost()) {
+            if (!CSRF::validate((string)Request::post('_token', ''))) {
+                Session::flash('error', 'Token keamanan sesi kedaluwarsa.');
+                redirect(url('/admin/users.php'));
+            }
+
+            $action = trim((string)Request::post('action', ''));
+            if ($action === 'toggle_active') {
+                $targetId = (int)Request::post('user_id', Request::post('id', 0));
+                $res = User::toggleActive($targetId, (int)Auth::id());
+                if ($res['ok']) {
+                    $label = $res['is_active'] === 1 ? 'diaktifkan kembali' : 'dinonaktifkan';
+                    Session::flash('success', "Status akun pengguna berhasil {$label}.");
+                } else {
+                    Session::flash('error', $res['error'] ?? 'Gagal mengubah status pengguna.');
+                }
+            }
+            redirect(url('/admin/users.php'));
+        }
+
         $users = User::getAll();
 
         echo View::render('admin.users', [
@@ -273,10 +420,20 @@ class AdminController
     {
         Auth::requireAdmin();
 
-        $activities = StatusHistory::getRecent(50);
+        $filters = [
+            'status'   => trim((string)Request::get('status', '')),
+            'q'        => trim((string)Request::get('q', '')),
+            'actor_id' => trim((string)Request::get('actor_id', '')),
+        ];
+        $page = max(1, (int)Request::get('page', 1));
+
+        $result = StatusHistory::getFiltered($filters, $page, 20);
 
         echo View::render('admin.activity', [
-            'activities' => $activities,
+            'histories'  => $result['items'],
+            'activities' => $result['items'],
+            'pagination' => $result,
+            'filters'    => $filters,
             'pageTitle'  => 'Audit Log & Riwayat Aktivitas Sistem',
         ], 'layouts.admin');
     }

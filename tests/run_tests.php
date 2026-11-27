@@ -16,14 +16,20 @@ use App\Core\Auth;
 use App\Core\CSRF;
 use App\Core\Database;
 use App\Core\Session;
+use App\Core\UploadStorage;
 use App\Core\Validator;
+use App\Core\View;
 use App\Models\Category;
 use App\Models\Claim;
+use App\Models\ClaimEvidence;
 use App\Models\Location;
+use App\Models\Notification;
 use App\Models\Report;
+use App\Models\ReportImage;
 use App\Models\SearchSynonym;
 use App\Models\StatusHistory;
 use App\Models\User;
+use App\Services\ItemMatcher;
 
 class TestSuite
 {
@@ -148,6 +154,19 @@ class TestSuite
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 canonical_term TEXT NOT NULL,
                 alias_term TEXT NOT NULL
+            );
+
+            CREATE TABLE notifications (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                type TEXT NOT NULL,
+                title TEXT NOT NULL,
+                message TEXT NOT NULL,
+                link_url TEXT,
+                related_report_id INTEGER,
+                related_claim_id INTEGER,
+                is_read INTEGER NOT NULL DEFAULT 0,
+                created_at DATETIME DEFAULT CURRENT_TIMESTAMP
             );
         ");
     }
@@ -280,10 +299,21 @@ class TestSuite
             'password'  => 'claimant123',
             'role'      => 'student',
         ]);
+        $claimantLostId = Report::create([
+            'user_id'     => $claimantId,
+            'category_id' => $catId,
+            'location_id' => $locId,
+            'report_type' => 'lost',
+            'title'       => 'Laptop ASUS VivoBook 14 Hilang',
+            'description' => 'Laptop tertinggal di ruang kuliah setelah kelas selesai.',
+            'brand'       => 'ASUS',
+            'color'       => 'Silver',
+            'event_date'  => '2026-11-20',
+        ]);
         $claimId = Claim::create([
             'report_id'              => $foundId,
             'claimant_id'            => $claimantId,
-            'related_lost_report_id' => $lostId,
+            'related_lost_report_id' => $claimantLostId,
             'claim_message'          => 'Laptop ini milik saya yang tertinggal saat kuliah selesai.',
         ]);
         $this->assert('TC-11', 'Submit ownership claim on found item', $claimId > 0, 'Claim created with pending status', "Claim ID: {$claimId}");
@@ -296,7 +326,7 @@ class TestSuite
         $approveOk = Claim::approve($claimId, $adminId, 'Bukti fisik serial number cocok');
         $approvedClaim = Claim::findById($claimId);
         $foundRepAfter = Report::findById($foundId, true);
-        $lostRepAfter = Report::findById($lostId, true);
+        $lostRepAfter = Report::findById($claimantLostId, true);
         $this->assert('TC-13', 'Approve claim marks found item returned & related lost report resolved', 
             $approveOk && $approvedClaim['status'] === 'approved' && $foundRepAfter['status'] === 'returned' && $lostRepAfter['status'] === 'resolved',
             'Status transitioned to returned and resolved',
@@ -324,11 +354,666 @@ class TestSuite
         $delCatOk = Category::delete($catId);
         $this->assert('TC-17', 'Category delete restricted when reports are attached', $delCatOk === false, 'Delete prevented', 'Delete returned: false');
 
+        // ------------------------------------------------------------
+        // Slice 2: Core & Helpers Hardening (TC-18 .. TC-21)
+        // ------------------------------------------------------------
+
+        // TC-18: Auth enforces is_active === 1 and invalidates deactivated user session while preserving flashes
+        $deactUserId = User::create([
+            'full_name' => 'Deactivated User',
+            'email'     => 'deact@titiktemu.test',
+            'password'  => 'pass1234',
+            'role'      => 'student',
+        ]);
+        Auth::attempt('deact@titiktemu.test', 'pass1234');
+        Session::flash('notice_keep', 'tetap-ada');
+        User::update($deactUserId, ['is_active' => 0]);
+        Auth::clearCache();
+        $deactCheck = Auth::check();
+        $deactUser = Auth::user();
+        $deactId = Auth::id();
+        $deactRole = Auth::role();
+        $flashSurvived = Session::flash('notice_keep') === 'tetap-ada';
+        $this->assert(
+            'TC-18',
+            'Auth invalidates deactivated user session while preserving flashes',
+            $deactCheck === false && $deactUser === null && $deactId === null && $deactRole === 'guest' && $flashSurvived,
+            'Session invalidated, role=guest, flash preserved',
+            'check=' . ($deactCheck ? 'true' : 'false') . ', role=' . $deactRole . ', flash=' . ($flashSurvived ? 'ok' : 'lost')
+        );
+
+        // TC-19: View::render() uses EXTR_SKIP and isolates sections/buffers
+        $viewHtml = View::render('auth.login', [
+            'pageTitle' => 'Login Test',
+            'viewPath'  => '/tmp/hijack.php',
+            'layout'    => 'nonexistent',
+        ], 'layouts.auth');
+        $missingViewThrew = false;
+        $obBefore = ob_get_level();
+        try {
+            View::render('public.does-not-exist-xyz', [], null);
+        } catch (\RuntimeException $e) {
+            $missingViewThrew = true;
+        }
+        $obAfter = ob_get_level();
+        $this->assert(
+            'TC-19',
+            'View::render uses EXTR_SKIP and preserves buffer levels on errors',
+            str_contains($viewHtml, 'Login Test') && $missingViewThrew && $obBefore === $obAfter,
+            'Rendered safely with EXTR_SKIP, exception thrown cleanly',
+            'len=' . strlen($viewHtml) . ', threw=' . ($missingViewThrew ? 'yes' : 'no') . ', obMatch=' . ($obBefore === $obAfter ? 'yes' : 'no')
+        );
+
+        // TC-20: helpers old(), asset(), and status_badge()
+        Session::flash('old', ['title' => 'Dompet Biru', 'brand' => 'Eiger']);
+        $old1 = old('title');
+        $old2 = old('title');
+        $oldBrand = old('brand');
+        Session::flash('old', ['title' => 'Kunci Motor']);
+        $oldRefreshed = old('title');
+        $assetUpload = asset('uploads/reports/sample.jpg');
+        $assetAsset = asset('assets/images/placeholder.svg');
+        $badgeReturned = status_badge('returned');
+        $badgePending = status_badge('pending');
+        $this->assert(
+            'TC-20',
+            'Helpers old() caches flash across calls, asset() keeps uploads/, status_badge() uses status-chip',
+            $old1 === 'Dompet Biru' && $old2 === 'Dompet Biru' && $oldBrand === 'Eiger'
+                && $oldRefreshed === 'Kunci Motor'
+                && str_ends_with($assetUpload, '/uploads/reports/sample.jpg') && !str_contains($assetUpload, '/assets/uploads/')
+                && str_ends_with($assetAsset, '/assets/images/placeholder.svg')
+                && str_contains($badgeReturned, 'status-chip chip-returned')
+                && str_contains($badgePending, 'status-chip chip-pending'),
+            'old() repeatable, uploads/ intact, status-chip classes emitted',
+            "old1={$old1}, old2={$old2}, refreshed={$oldRefreshed}, upload={$assetUpload}"
+        );
+
+        // TC-21: Validator strict rules (0/'0', mb_strlen, positive_int, date_format, time_format, exists)
+        $vPass = Validator::make([
+            'zero_str'    => '0',
+            'title'       => 'Éclair', // 6 chars in UTF-8, 7 bytes
+            'category_id' => $catId,
+            'event_date'  => '2026-11-26',
+            'event_time'  => '14:30',
+        ], [
+            'zero_str'    => 'required|in:0,1',
+            'title'       => 'required|min:6|max:6',
+            'category_id' => 'required|positive_int|exists:categories,id',
+            'event_date'  => 'required|date_format:Y-m-d',
+            'event_time'  => 'time_format:H:i,H:i:s',
+        ]);
+        $vFail = Validator::make([
+            'category_id' => '0',
+            'location_id' => '999999',
+            'event_date'  => '2026-02-31',
+            'event_time'  => '25:99',
+            'title'       => 'Abc',
+        ], [
+            'category_id' => 'required|positive_int',
+            'location_id' => 'required|positive_int|exists:locations,id',
+            'event_date'  => 'required|date_format:Y-m-d',
+            'event_time'  => 'time_format:H:i,H:i:s',
+            'title'       => 'required|min:4',
+        ]);
+        $this->assert(
+            'TC-21',
+            'Validator enforces positive_int, strict date/time formats, UTF-8 mb_strlen, zero values, and exists',
+            $vPass->passes() && $vFail->fails() && count($vFail->errors()) === 5 && Validator::exists('categories', 'id', $catId) && !Validator::exists('categories', 'id', 999999),
+            'vPass passes; vFail reports 5 errors',
+            'vPass=' . ($vPass->passes() ? 'pass' : json_encode($vPass->errors())) . ', vFailCount=' . count($vFail->errors())
+        );
+
+        // ------------------------------------------------------------
+        // Slice 3: UploadStorage Security & ReportImage (TC-22 .. TC-24)
+        // ------------------------------------------------------------
+        $scratchBase = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'storage' . DIRECTORY_SEPARATOR . 'upload_test_' . bin2hex(random_bytes(4));
+        $tmpPublic = $scratchBase . DIRECTORY_SEPARATOR . 'public';
+        $tmpSources = $scratchBase . DIRECTORY_SEPARATOR . 'src';
+        mkdir($tmpPublic . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'images', 0755, true);
+        mkdir($tmpPublic . DIRECTORY_SEPARATOR . 'uploads', 0755, true);
+        mkdir($tmpSources, 0755, true);
+        file_put_contents($tmpPublic . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'images' . DIRECTORY_SEPARATOR . 'demo_iphone13.svg', '<svg></svg>');
+
+        UploadStorage::setPublicRoot($tmpPublic);
+        UploadStorage::setMoveHandler(static fn(string $src, string $dest): bool => copy($src, $dest));
+
+        try {
+            // Prepare test fixture files
+            $svgPath = $tmpSources . DIRECTORY_SEPARATOR . 'xss.svg';
+            file_put_contents($svgPath, '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
+
+            $fakeJpgPath = $tmpSources . DIRECTORY_SEPARATOR . 'fake.jpg';
+            file_put_contents($fakeJpgPath, "\xFF\xD8\xFF\xE0not-really-an-image");
+
+            $fakePdfPath = $tmpSources . DIRECTORY_SEPARATOR . 'fake.pdf';
+            file_put_contents($fakePdfPath, 'NOT_A_PDF_HEADER');
+
+            $pngBytes = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
+            $validPng1 = $tmpSources . DIRECTORY_SEPARATOR . 'valid1.png';
+            $validPng2 = $tmpSources . DIRECTORY_SEPARATOR . 'valid2.png';
+            $validPng3 = $tmpSources . DIRECTORY_SEPARATOR . 'valid3.png';
+            file_put_contents($validPng1, $pngBytes);
+            file_put_contents($validPng2, $pngBytes);
+            file_put_contents($validPng3, $pngBytes);
+
+            $validPdfPath = $tmpSources . DIRECTORY_SEPARATOR . 'evidence.pdf';
+            file_put_contents($validPdfPath, "%PDF-1.4\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF");
+
+            // TC-22: Reject SVG XSS, fake image header, oversize file, and fake PDF
+            $svgReject = UploadStorage::storeReportImages($foundId, [
+                'name'     => ['xss.svg', 'fake.jpg', 'big.png'],
+                'type'     => ['image/svg+xml', 'image/jpeg', 'image/png'],
+                'tmp_name' => [$svgPath, $fakeJpgPath, $validPng1],
+                'error'    => [UPLOAD_ERR_OK, UPLOAD_ERR_OK, UPLOAD_ERR_OK],
+                'size'     => [filesize($svgPath), filesize($fakeJpgPath), 6 * 1024 * 1024],
+            ], 5);
+            $fakePdfReject = UploadStorage::storeClaimEvidence($claimId, [
+                'name'     => 'fake.pdf',
+                'type'     => 'application/pdf',
+                'tmp_name' => $fakePdfPath,
+                'error'    => UPLOAD_ERR_OK,
+                'size'     => filesize($fakePdfPath),
+            ]);
+            $svgEvidenceReject = UploadStorage::storeClaimEvidence($claimId, [
+                'name'     => 'xss.svg',
+                'type'     => 'image/svg+xml',
+                'tmp_name' => $svgPath,
+                'error'    => UPLOAD_ERR_OK,
+                'size'     => filesize($svgPath),
+            ]);
+            $this->assert(
+                'TC-22',
+                'UploadStorage blocks SVG XSS, corrupt images, oversize files, and invalid PDFs',
+                empty($svgReject['stored']) && count($svgReject['errors']) === 3
+                    && $fakePdfReject['stored'] === null && !empty($fakePdfReject['errors'])
+                    && $svgEvidenceReject['stored'] === null && !empty($svgEvidenceReject['errors']),
+                'All malicious/invalid uploads rejected with errors',
+                'reportErrors=' . count($svgReject['errors']) . ', fakePdfErr=' . count($fakePdfReject['errors'])
+            );
+
+            // TC-23: Store valid PNG report images up to maxTotal & valid PDF claim evidence
+            $repUpload = UploadStorage::storeReportImages($foundId, [
+                'name'     => ['p1.png', 'p2.png', 'p3.png'],
+                'type'     => ['image/png', 'image/png', 'image/png'],
+                'tmp_name' => [$validPng1, $validPng2, $validPng3],
+                'error'    => [UPLOAD_ERR_OK, UPLOAD_ERR_OK, UPLOAD_ERR_OK],
+                'size'     => [strlen($pngBytes), strlen($pngBytes), strlen($pngBytes)],
+            ], 2);
+            $dbImages = ReportImage::getByReportId($foundId);
+            $evUpload = UploadStorage::storeClaimEvidence($claimId, [
+                'name'     => 'receipt.pdf',
+                'type'     => 'application/pdf',
+                'tmp_name' => $validPdfPath,
+                'error'    => UPLOAD_ERR_OK,
+                'size'     => filesize($validPdfPath),
+            ]);
+            $dbEvidences = ClaimEvidence::getByClaimId($claimId);
+            $this->assert(
+                'TC-23',
+                'UploadStorage stores valid PNGs (enforcing maxTotal) and valid PDF evidence',
+                count($repUpload['stored']) === 2 && count($repUpload['errors']) === 1 && count($dbImages) === 2
+                    && $evUpload['stored'] !== null && empty($evUpload['errors']) && count($dbEvidences) === 1
+                    && file_exists($tmpPublic . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $evUpload['stored'])),
+                '2 images stored (3rd rejected), 1 PDF stored',
+                'imgs=' . count($repUpload['stored']) . ', errs=' . count($repUpload['errors']) . ', ev=' . ($evUpload['stored'] ?? 'null')
+            );
+
+            // TC-24: deleteStoredFile path traversal guard & ReportImage::delete physical cleanup
+            $traversal1 = UploadStorage::deleteStoredFile('uploads/../assets/images/demo_iphone13.svg');
+            $traversal2 = UploadStorage::deleteStoredFile('assets/images/demo_iphone13.svg');
+            $demoStillExists = file_exists($tmpPublic . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'images' . DIRECTORY_SEPARATOR . 'demo_iphone13.svg');
+            $firstImg = $dbImages[0];
+            $firstImgFullPath = $tmpPublic . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $firstImg['image_path']);
+            $imgDelOk = ReportImage::delete((int)$firstImg['id']);
+            $this->assert(
+                'TC-24',
+                'UploadStorage::deleteStoredFile prevents traversal/demo deletion and ReportImage::delete cleans disk',
+                $traversal1 === false && $traversal2 === false && $demoStillExists
+                    && $imgDelOk && !file_exists($firstImgFullPath) && count(ReportImage::getByReportId($foundId)) === 1,
+                'Traversal & demo delete blocked; uploaded image deleted from disk & DB',
+                't1=' . ($traversal1 ? 'true' : 'false') . ', demoExists=' . ($demoStillExists ? 'yes' : 'no') . ', diskGone=' . (!file_exists($firstImgFullPath) ? 'yes' : 'no')
+            );
+        } finally {
+            UploadStorage::setMoveHandler(null);
+            UploadStorage::setPublicRoot(null);
+            // Clean up scratch upload test dir
+            $it = new \RecursiveIteratorIterator(
+                new \RecursiveDirectoryIterator($scratchBase, \FilesystemIterator::SKIP_DOTS),
+                \RecursiveIteratorIterator::CHILD_FIRST
+            );
+            foreach ($it as $fileInfo) {
+                $fileInfo->isDir() ? @rmdir($fileInfo->getPathname()) : @unlink($fileInfo->getPathname());
+            }
+            @rmdir($scratchBase);
+        }
+
+        // ------------------------------------------------------------
+        // Slice 4: Notification, User, Category, Location (TC-25 .. TC-26)
+        // ------------------------------------------------------------
+
+        // TC-25: Notification CRUD & cross-user markRead guard
+        $baselineUnread = Notification::unreadCount($userId);
+        $notif1 = Notification::createForUser(
+            $userId,
+            'claim_submitted',
+            'Klaim Baru Masuk',
+            'Ada pengajuan klaim baru untuk barang temuan Anda.',
+            '/item.php?id=' . $foundId,
+            $foundId,
+            $claimId
+        );
+        $notif2 = Notification::createForUser(
+            $userId,
+            'info',
+            'Laporan Terbit',
+            'Laporan Anda telah dipublikasikan.'
+        );
+        $unreadBefore = Notification::unreadCount($userId);
+        $listForUser = Notification::getForUser($userId, 1);
+        $idorMark = Notification::markRead($notif1, $claimantId);
+        $ownerMark = Notification::markRead($notif1, $userId);
+        $alreadyReadMark = Notification::markRead($notif1, $userId);
+        $unreadMid = Notification::unreadCount($userId);
+        $markAllOk = Notification::markAllRead($userId);
+        $unreadAfter = Notification::unreadCount($userId);
+        $this->assert(
+            'TC-25',
+            'Notification CRUD enforces ownership on markRead and handles already-read rows',
+            $notif1 > 0 && $notif2 > 0 && $unreadBefore === ($baselineUnread + 2) && count($listForUser) === 1
+                && $idorMark === false && $ownerMark === true && $alreadyReadMark === true
+                && $unreadMid === ($baselineUnread + 1) && $markAllOk === true && $unreadAfter === 0,
+            'unread +2 -> +1 -> 0, cross-user markRead=false, repeat markRead=true',
+            "base={$baselineUnread}, before={$unreadBefore}, mid={$unreadMid}, after={$unreadAfter}, idor=" . ($idorMark ? 'true' : 'false')
+        );
+
+        // TC-26: User null phone & toggleActive guards, Category & Location helpers
+        User::update($userId, ['phone' => '08123456789']);
+        User::update($userId, ['phone' => null]);
+        $userAfterPhoneClear = User::findById($userId);
+        $selfToggle = User::toggleActive($adminId, $adminId);
+        $lastAdminToggle = User::toggleActive($adminId, null);
+        $studentToggleOff = User::toggleActive($claimantId, $adminId);
+        $studentToggleOn = User::toggleActive($claimantId, $adminId);
+
+        $slugTest = Category::generateSlug('  Elektronik & Gadget!  ');
+        $foundCat = Category::findByNameOrSlug('Elektronik Test', 'other-slug');
+        $foundCatExcluded = Category::findByNameOrSlug('Elektronik Test', 'elektronik-test', $catId);
+        $catExists = Category::exists($catId) && !Category::exists(999999);
+
+        $loc2Id = Location::create(['name' => 'GKB Ruang 101', 'building' => 'Gedung B']);
+        $foundLoc = Location::findByName('Perpustakaan Test');
+        $buildings = Location::getDistinctBuildings();
+        $locExists = Location::exists($loc2Id) && !Location::exists(999999);
+        $this->assert(
+            'TC-26',
+            'User phone nulling & toggleActive guards; Category & Location lookup/existence helpers',
+            $userAfterPhoneClear['phone'] === null
+                && $selfToggle['ok'] === false && $lastAdminToggle['ok'] === false
+                && $studentToggleOff['ok'] === true && $studentToggleOff['is_active'] === 0
+                && $studentToggleOn['ok'] === true && $studentToggleOn['is_active'] === 1
+                && $slugTest === 'elektronik-gadget' && $foundCat !== null && $foundCatExcluded === null && $catExists
+                && $foundLoc !== null && count($buildings) >= 2 && $locExists,
+            'Phone cleared, admin self/last guard works, slug/lookup/exists work',
+            "phone=" . var_export($userAfterPhoneClear['phone'], true) . ", slug={$slugTest}, buildings=" . count($buildings)
+        );
+
+        // ------------------------------------------------------------
+        // Slice 5: Report, StatusHistory & Claim Hardening (TC-27 .. TC-32)
+        // ------------------------------------------------------------
+
+        // TC-27: Report::search public scope blocks non-public statuses, supports building/date/sort, and admin scope sees all
+        $hiddenPendingId = Report::create([
+            'user_id'         => $userId,
+            'category_id'     => $catId,
+            'location_id'     => $loc2Id,
+            'report_type'     => 'found',
+            'title'           => 'Rahasia Pending Review Item',
+            'description'     => 'Barang temuan menunggu moderasi admin.',
+            'brand'           => '',
+            'color'           => '',
+            'private_details' => '',
+            'event_date'      => '2026-11-22',
+            'event_time'      => '',
+            'status'          => 'pending_review',
+        ]);
+        $publicLeakAttempt = Report::search(['status' => 'pending_review']);
+        $publicLeakIds = array_column($publicLeakAttempt['items'], 'id');
+        $adminSearch = Report::search(['scope' => 'admin', 'status' => 'pending_review', 'building' => 'Gedung B', 'date_from' => 'bad-date']);
+        $adminIds = array_column($adminSearch['items'], 'id');
+        $buildingFilter = Report::search(['building' => 'Gedung A', 'sort' => 'title_asc', 'date_from' => '2026-11-19', 'date_to' => '2026-11-21']);
+        $this->assert(
+            'TC-27',
+            'Report::search enforces public scope, supports building/date/sort, and admin scope accesses pending_review',
+            !in_array($hiddenPendingId, array_map('intval', $publicLeakIds), true)
+                && in_array($hiddenPendingId, array_map('intval', $adminIds), true)
+                && $buildingFilter['total'] >= 1,
+            'pending_review blocked in public scope, visible in admin scope, building/date filters work',
+            'pubCount=' . count($publicLeakIds) . ', adminCount=' . count($adminIds) . ', bldTotal=' . $buildingFilter['total']
+        );
+
+        // TC-28: Report::create/update normalize empty strings to null & getByUser includes location_building
+        $createdHidden = Report::findById($hiddenPendingId, true);
+        Report::update($hiddenPendingId, [
+            'category_id'     => $catId,
+            'location_id'     => $loc2Id,
+            'title'           => 'Rahasia Pending Review Item',
+            'description'     => 'Deskripsi diperbarui.',
+            'brand'           => '',
+            'color'           => '   ',
+            'private_details' => '',
+            'event_date'      => '2026-11-22',
+            'event_time'      => '',
+        ]);
+        $updatedHidden = Report::findById($hiddenPendingId, true);
+        $userReports = Report::getByUser($userId);
+        $this->assert(
+            'TC-28',
+            'Report::create/update normalize empty optional strings to null & getByUser returns location_building',
+            $createdHidden['event_time'] === null && $createdHidden['brand'] === null
+                && $updatedHidden['event_time'] === null && $updatedHidden['color'] === null && $updatedHidden['private_details'] === null
+                && !empty($userReports) && array_key_exists('location_building', $userReports[0]) && !empty($userReports[0]['primary_image']),
+            'Optional empty fields stored as NULL; getByUser has location_building & primary_image',
+            'time=' . var_export($updatedHidden['event_time'], true) . ', bld=' . ($userReports[0]['location_building'] ?? 'missing')
+        );
+
+        // TC-29: StatusHistory::getRecentPublic omits non-public reports & getFiltered paginates
+        $recentPub = StatusHistory::getRecentPublic(20);
+        $recentPubReportIds = array_map('intval', array_column($recentPub, 'report_id'));
+        $filteredHistory = StatusHistory::getFiltered(['status' => 'pending_review'], 1, 10);
+        $this->assert(
+            'TC-29',
+            'StatusHistory::getRecentPublic omits pending_review reports and getFiltered supports filtering/pagination',
+            !in_array($hiddenPendingId, $recentPubReportIds, true)
+                && $filteredHistory['total'] >= 1 && $filteredHistory['items'][0]['new_status'] === 'pending_review',
+            'pending_review excluded from getRecentPublic, included in getFiltered',
+            'pubHistCount=' . count($recentPub) . ', filteredTotal=' . $filteredHistory['total']
+        );
+
+        // TC-30: Claim::submit guards (self-claim, lost target, closed, duplicate, IDOR related_lost_report_id) & atomic success
+        $claimTargetId = Report::create([
+            'user_id'     => $userId,
+            'category_id' => $catId,
+            'location_id' => $locId,
+            'report_type' => 'found',
+            'title'       => 'Tumbler Corkcicle Hitam',
+            'description' => 'Ditemukan di meja perpustakaan lantai 2.',
+            'brand'       => 'Corkcicle',
+            'color'       => 'Hitam',
+            'event_date'  => '2026-11-23',
+            'status'      => 'published',
+        ]);
+        $thirdUserId = User::create([
+            'full_name' => 'Siti Third',
+            'email'     => 'siti_third@titiktemu.test',
+            'password'  => 'siti1234',
+            'role'      => 'student',
+        ]);
+        $selfClaimRes = Claim::submit($claimTargetId, $userId, 'Ini barang saya sendiri yang saya laporkan ditemukan.');
+        $lostTargetRes = Claim::submit($lostId, $claimantId, 'Mencoba klaim laporan barang hilang bukan temuan.');
+        $closedTargetRes = Claim::submit($foundId, $thirdUserId, 'Mencoba klaim barang yang sudah dikembalikan.');
+        $idorLostRes = Claim::submit($claimTargetId, $claimantId, 'Mencoba menautkan laporan hilang milik user lain.', $lostId);
+
+        $unreadAdminBefore = Notification::unreadCount($adminId);
+        $unreadOwnerBefore = Notification::unreadCount($userId);
+
+        // Atomic submit with valid evidence PDF (no double ClaimEvidence)
+        $scratchClaim = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'storage' . DIRECTORY_SEPARATOR . 'claim_test_' . bin2hex(random_bytes(4));
+        $tmpClaimPub = $scratchClaim . DIRECTORY_SEPARATOR . 'public';
+        $tmpClaimSrc = $scratchClaim . DIRECTORY_SEPARATOR . 'src';
+        mkdir($tmpClaimPub . DIRECTORY_SEPARATOR . 'uploads', 0755, true);
+        mkdir($tmpClaimSrc, 0755, true);
+        $claimPdf = $tmpClaimSrc . DIRECTORY_SEPARATOR . 'bukti.pdf';
+        file_put_contents($claimPdf, "%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF");
+        $claimPng = $tmpClaimSrc . DIRECTORY_SEPARATOR . 'foto.png';
+        file_put_contents($claimPng, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='));
+
+        UploadStorage::setPublicRoot($tmpClaimPub);
+        UploadStorage::setMoveHandler(static fn(string $src, string $dest): bool => copy($src, $dest));
+
+        try {
+            $submitOkRes = Claim::submit(
+                $claimTargetId,
+                $claimantId,
+                'Tumbler ini milik saya ada stiker inisial B di bawah tutup.',
+                null,
+                [
+                    'name'     => 'bukti.pdf',
+                    'type'     => 'application/pdf',
+                    'tmp_name' => $claimPdf,
+                    'error'    => UPLOAD_ERR_OK,
+                    'size'     => filesize($claimPdf),
+                ]
+            );
+            $dupSubmitRes = Claim::submit($claimTargetId, $claimantId, 'Mengajukan klaim ganda untuk barang yang sama.');
+            $claimTargetAfter = Report::findById($claimTargetId, true);
+            $evRows = $submitOkRes['claim_id'] ? ClaimEvidence::getByClaimId($submitOkRes['claim_id']) : [];
+
+            $this->assert(
+                'TC-30',
+                'Claim::submit enforces eligibility/IDOR/duplicate guards, stores 1 evidence, transitions status, and notifies owner/admin',
+                $selfClaimRes['ok'] === false && $lostTargetRes['ok'] === false
+                    && $closedTargetRes['ok'] === false && $idorLostRes['ok'] === false
+                    && $submitOkRes['ok'] === true && $dupSubmitRes['ok'] === false
+                    && $claimTargetAfter['status'] === 'claim_pending' && count($evRows) === 1
+                    && Notification::unreadCount($adminId) > $unreadAdminBefore
+                    && Notification::unreadCount($userId) > $unreadOwnerBefore,
+                'Invalid claims blocked; valid claim persisted once with notifications',
+                'submitOk=' . ($submitOkRes['ok'] ? 'true' : ($submitOkRes['error'] ?? 'false')) . ', evCount=' . count($evRows)
+            );
+
+            // TC-31: Claim::cancelByClaimant & competing claims behavior + Report::deleteWithFiles cleanup
+            $competingRes = Claim::submit($claimTargetId, $thirdUserId, 'Ini juga mungkin tumbler saya warna hitam polos.');
+            $cancelWrongUser = Claim::cancelByClaimant((int)$submitOkRes['claim_id'], $thirdUserId);
+            $cancelFirst = Claim::cancelByClaimant((int)$submitOkRes['claim_id'], $claimantId);
+            $afterFirstCancel = Report::findById($claimTargetId, true);
+            $cancelSecond = Claim::cancelByClaimant((int)$competingRes['claim_id'], $thirdUserId);
+            $afterSecondCancel = Report::findById($claimTargetId, true);
+
+            // Attach image & test deleteWithFiles
+            $imgUp = UploadStorage::storeReportImages($claimTargetId, [
+                'name'     => 'foto.png',
+                'type'     => 'image/png',
+                'tmp_name' => $claimPng,
+                'error'    => UPLOAD_ERR_OK,
+                'size'     => filesize($claimPng),
+            ], 5);
+            $storedImgPath = $tmpClaimPub . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $imgUp['stored'][0]);
+            $storedEvPath = $tmpClaimPub . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $evRows[0]['file_path']);
+            $delReportOk = Report::deleteWithFiles($claimTargetId);
+
+            $this->assert(
+                'TC-31',
+                'Claim::cancelByClaimant reverts report only when 0 pending claims remain; Report::deleteWithFiles cleans disk',
+                $cancelWrongUser['ok'] === false && $cancelFirst['ok'] === true
+                    && $afterFirstCancel['status'] === 'claim_pending'
+                    && $cancelSecond['ok'] === true && $afterSecondCancel['status'] === 'published'
+                    && $delReportOk && Report::findById($claimTargetId, true) === null
+                    && !file_exists($storedImgPath) && !file_exists($storedEvPath),
+                'Status stays claim_pending while competing pending exists, reverts at 0, deleteWithFiles cleans files',
+                'after1=' . $afterFirstCancel['status'] . ', after2=' . $afterSecondCancel['status']
+            );
+        } finally {
+            UploadStorage::setMoveHandler(null);
+            UploadStorage::setPublicRoot(null);
+            $it = new \RecursiveIteratorIterator(
+                new \RecursiveDirectoryIterator($scratchClaim, \FilesystemIterator::SKIP_DOTS),
+                \RecursiveIteratorIterator::CHILD_FIRST
+            );
+            foreach ($it as $fileInfo) {
+                $fileInfo->isDir() ? @rmdir($fileInfo->getPathname()) : @unlink($fileInfo->getPathname());
+            }
+            @rmdir($scratchClaim);
+        }
+
+        // TC-32: Claim::approve() rejects competing claims, logs real old_status, verifies related_lost ownership, and reject() reverts status
+        $multiFoundId = Report::create([
+            'user_id'     => $userId,
+            'category_id' => $catId,
+            'location_id' => $locId,
+            'report_type' => 'found',
+            'title'       => 'Payung Lipat Navy',
+            'description' => 'Ditemukan di lobi gedung utama.',
+            'event_date'  => '2026-11-24',
+            'status'      => 'published',
+        ]);
+        $forgedLostId = Report::create([
+            'user_id'     => $thirdUserId,
+            'category_id' => $catId,
+            'location_id' => $locId,
+            'report_type' => 'lost',
+            'title'       => 'Payung Milik Orang Lain',
+            'description' => 'Laporan hilang milik Siti.',
+            'event_date'  => '2026-11-24',
+            'status'      => 'pending_review',
+        ]);
+        // Submit claim by claimantId & competing claim by thirdUserId
+        $c1 = Claim::submit($multiFoundId, $claimantId, 'Payung ini milik saya ada gagang kayu cokelat.');
+        $c2 = Claim::submit($multiFoundId, $thirdUserId, 'Payung lipat warna navy milik saya tertinggal.');
+        // Reject c2 first, verify report stays claim_pending
+        $rejectC2 = Claim::reject((int)$c2['claim_id'], $adminId, null);
+        $afterRejC2 = Report::findById($multiFoundId, true);
+        // Create another competing claim c3 and a forged-related-lost claim c4 via Claim::create to verify approve() defense-in-depth
+        $c3 = Claim::submit($multiFoundId, $thirdUserId, 'Saya ajukan ulang klaim payung lipat navy.');
+        // Link forgedLostId (owned by thirdUserId) on claimantId's claim in DB to test defense-in-depth in approve()
+        $this->pdo->prepare('UPDATE claims SET related_lost_report_id = ? WHERE id = ?')->execute([$forgedLostId, $c1['claim_id']]);
+        $unreadThirdBefore = Notification::unreadCount($thirdUserId);
+        $approveC1 = Claim::approve((int)$c1['claim_id'], $adminId, 'Cocok dengan ciri gagang kayu');
+        $c3After = Claim::findById((int)$c3['claim_id']);
+        $forgedLostAfter = Report::findById($forgedLostId, true);
+        $this->assert(
+            'TC-32',
+            'Claim::approve rejects competing claims, notifies claimants, and refuses unowned related_lost_report_id',
+            $rejectC2 === true && $afterRejC2['status'] === 'claim_pending'
+                && $approveC1 === true && $c3After['status'] === 'rejected'
+                && $forgedLostAfter['status'] === 'pending_review'
+                && Notification::unreadCount($thirdUserId) > $unreadThirdBefore,
+            'Competing claim rejected + notified, forged lost report untouched',
+            'c3=' . $c3After['status'] . ', forgedLost=' . $forgedLostAfter['status']
+        );
+
+        // ------------------------------------------------------------
+        // Slice 6: ItemMatcher Service (TC-33 .. TC-34)
+        // ------------------------------------------------------------
+
+        $catMatchId = Category::create(['name' => 'Dompet & Tas Test', 'slug' => 'dompet-tas-test']);
+        $locBuildingA2 = Location::create(['name' => 'Selasar Gedung A', 'building' => 'Gedung A']);
+
+        $matchLostId = Report::create([
+            'user_id'     => $userId,
+            'category_id' => $catMatchId,
+            'location_id' => $locId,
+            'report_type' => 'lost',
+            'title'       => 'Dompet Kulit Eiger Hitam',
+            'description' => 'Dompet hilang di meja baca perpustakaan.',
+            'brand'       => 'Eiger',
+            'color'       => 'Hitam',
+            'event_date'  => '2026-11-25',
+            'status'      => 'published',
+        ]);
+        $matchFoundHighId = Report::create([
+            'user_id'         => $claimantId,
+            'category_id'     => $catMatchId,
+            'location_id'     => $locId,
+            'report_type'     => 'found',
+            'title'           => 'Wallet Kulit Eiger',
+            'description'     => 'Ditemukan di area meja baca.',
+            'brand'           => 'Eiger',
+            'color'           => 'Hitam Pekat',
+            'private_details' => 'Ada stiker rahasia dalam saku',
+            'event_date'      => '2026-11-25',
+            'status'          => 'published',
+        ]);
+        $matchFoundBuildingId = Report::create([
+            'user_id'     => $thirdUserId,
+            'category_id' => $catMatchId,
+            'location_id' => $locBuildingA2,
+            'report_type' => 'found',
+            'title'       => 'Dompet Hitam Polos',
+            'description' => 'Ditemukan di selasar.',
+            'color'       => 'Hitam',
+            'event_date'  => '2026-11-23',
+            'status'      => 'claim_pending',
+        ]);
+        // Must be excluded: own report, pending_review report, low-score unrelated report
+        Report::create([
+            'user_id'     => $userId,
+            'category_id' => $catMatchId,
+            'location_id' => $locId,
+            'report_type' => 'found',
+            'title'       => 'Dompet Kulit Eiger Hitam Milik Sendiri',
+            'description' => 'Sama persis tapi milik sendiri.',
+            'brand'       => 'Eiger',
+            'color'       => 'Hitam',
+            'event_date'  => '2026-11-25',
+            'status'      => 'published',
+        ]);
+        Report::create([
+            'user_id'     => $thirdUserId,
+            'category_id' => $catMatchId,
+            'location_id' => $locId,
+            'report_type' => 'found',
+            'title'       => 'Dompet Eiger Pending',
+            'description' => 'Masih pending review.',
+            'brand'       => 'Eiger',
+            'color'       => 'Hitam',
+            'event_date'  => '2026-11-25',
+            'status'      => 'pending_review',
+        ]);
+        Report::create([
+            'user_id'     => $thirdUserId,
+            'category_id' => $catId,
+            'location_id' => $loc2Id,
+            'report_type' => 'found',
+            'title'       => 'Kalkulator Ilmiah Casio',
+            'description' => 'Kalkulator warna abu-abu.',
+            'brand'       => 'Casio',
+            'color'       => 'Abu',
+            'event_date'  => '2026-10-01',
+            'status'      => 'published',
+        ]);
+
+        $matchSource = Report::findById($matchLostId, true);
+        $matches = ItemMatcher::findMatchesForReport($matchSource, 5);
+        $matchIds = array_map('intval', array_column($matches, 'id'));
+        $top = $matches[0] ?? null;
+        $second = $matches[1] ?? null;
+
+        $this->assert(
+            'TC-33',
+            'ItemMatcher ranks opposite-type active public matches with synonyms, hides private_details, and excludes own/non-public/low-score',
+            count($matches) === 2
+                && $matchIds === [$matchFoundHighId, $matchFoundBuildingId]
+                && $top !== null && !isset($top['private_details'])
+                && $top['match_score'] > $second['match_score']
+                && in_array('Kategori sama', $top['match_reasons'], true)
+                && in_array('Lokasi sama', $top['match_reasons'], true)
+                && in_array('Merek cocok', $top['match_reasons'], true)
+                && in_array('Kata kunci cocok', $top['match_reasons'], true)
+                && in_array('Tanggal kejadian sama', $top['match_reasons'], true),
+            'Exact 2 ranked matches returned without private_details',
+            'count=' . count($matches) . ', ids=' . implode(',', $matchIds) . ', topScore=' . ($top['match_score'] ?? 0)
+        );
+
+        $this->assert(
+            'TC-34',
+            'ItemMatcher awards building and date-proximity reasons and normalizes placeholder image',
+            $second !== null
+                && in_array('Gedung sama', $second['match_reasons'], true)
+                && in_array('Waktu kejadian berdekatan', $second['match_reasons'], true)
+                && $second['primary_image'] === 'assets/images/placeholder.svg',
+            'Building & date proximity reasons + placeholder image present',
+            'reasons=' . implode('|', $second['match_reasons'] ?? [])
+        );
+
         // Summary
         echo "\n============================================================\n";
         echo " Test Summary: {$this->passed} Passed, {$this->failed} Failed\n";
         echo " Success Rate: " . round(($this->passed / ($this->passed + $this->failed)) * 100, 1) . "%\n";
         echo "============================================================\n";
+
+        if ($this->failed > 0) {
+            exit(1);
+        }
     }
 
     public function getResults(): array

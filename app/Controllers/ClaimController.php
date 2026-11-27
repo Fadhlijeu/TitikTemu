@@ -6,12 +6,10 @@ use App\Core\Auth;
 use App\Core\CSRF;
 use App\Core\Request;
 use App\Core\Session;
-use App\Core\Validator;
 use App\Core\View;
 use App\Models\Claim;
-use App\Models\ClaimEvidence;
 use App\Models\Report;
-use App\Models\StatusHistory;
+use App\Services\ItemMatcher;
 
 class ClaimController
 {
@@ -23,28 +21,47 @@ class ClaimController
         $report = Report::findById($reportId, false);
 
         if (!$report || $report['report_type'] !== 'found') {
-            Session::flash('error', 'Hanya laporan barang temuan yang dapat diajukan klaim.');
+            Session::flash('error', 'Hanya laporan barang temuan aktif yang dapat diajukan klaim.');
             redirect(url('/browse.php'));
         }
 
-        // Cannot claim own found report
-        if ($report['user_id'] == Auth::id()) {
+        if (!in_array($report['status'], ['published', 'claim_pending'], true)) {
+            Session::flash('error', 'Laporan barang ini sudah tidak menerima pengajuan klaim.');
+            redirect(url('/item.php?id=' . $reportId));
+        }
+
+        $userId = (int)Auth::id();
+        if ((int)$report['user_id'] === $userId) {
             Session::flash('error', 'Anda tidak dapat mengajukan klaim atas barang yang Anda laporkan sendiri.');
             redirect(url('/item.php?id=' . $reportId));
         }
 
-        if (Claim::hasPendingClaim($reportId, Auth::id())) {
+        if (Claim::hasPendingClaim($reportId, $userId)) {
             Session::flash('error', 'Anda sudah memiliki pengajuan klaim yang sedang diproses untuk barang ini.');
             redirect(url('/item.php?id=' . $reportId));
         }
 
-        // Fetch user's own lost reports if they want to cross-reference
-        $userLostReports = Report::getByUser(Auth::id(), 'lost');
+        $allUserLost = Report::getByUser($userId, 'lost');
+        $userLostReports = array_values(array_filter(
+            $allUserLost,
+            static fn(array $r): bool => in_array($r['status'], ['pending_review', 'published'], true)
+        ));
+
+        $recommendedLostReportId = null;
+        $bestScore = 0;
+        foreach ($userLostReports as $lostRep) {
+            $pair = ItemMatcher::scorePair($report, $lostRep);
+            if ($pair['score'] >= ItemMatcher::MIN_SCORE_THRESHOLD && $pair['score'] > $bestScore) {
+                $bestScore = $pair['score'];
+                $recommendedLostReportId = (int)$lostRep['id'];
+            }
+        }
 
         echo View::render('student.claim-create', [
-            'report'          => $report,
-            'userLostReports' => $userLostReports,
-            'pageTitle'       => 'Ajukan Klaim: ' . $report['title'],
+            'report'                  => $report,
+            'userLostReports'         => $userLostReports,
+            'recommendedLostReportId' => $recommendedLostReportId,
+            'pageTitle'               => 'Ajukan Klaim: ' . $report['title'],
         ], 'layouts.dashboard');
     }
 
@@ -52,63 +69,60 @@ class ClaimController
     {
         Auth::requireAuth();
 
-        if (!CSRF::validate(Request::post('_token'))) {
-            Session::flash('error', 'Token sesi kedaluwarsa.');
+        if (!Request::isPost()) {
+            redirect(url('/browse.php'));
+        }
+
+        if (!CSRF::validate((string)Request::post('_token', ''))) {
+            Session::flash('error', 'Token keamanan sesi kedaluwarsa.');
             redirect(url('/browse.php'));
         }
 
         $reportId = (int)Request::post('report_id', 0);
-        $report = Report::findById($reportId, false);
+        $claimMessage = trim((string)Request::post('claim_message', ''));
+        $relatedRaw = trim((string)Request::post('related_lost_report_id', ''));
+        $relatedLostReportId = $relatedRaw !== '' && ctype_digit($relatedRaw) && (int)$relatedRaw > 0
+            ? (int)$relatedRaw
+            : null;
+        $evidenceFile = $_FILES['evidence'] ?? null;
 
-        if (!$report || $report['report_type'] !== 'found' || $report['user_id'] == Auth::id()) {
-            Session::flash('error', 'Permintaan klaim tidak valid.');
-            redirect(url('/browse.php'));
-        }
+        $result = Claim::submit(
+            $reportId,
+            (int)Auth::id(),
+            $claimMessage,
+            $relatedLostReportId,
+            is_array($evidenceFile) ? $evidenceFile : null
+        );
 
-        $claimMessage = trim((string)Request::post('claim_message'));
-        $relatedLostReportId = (int)Request::post('related_lost_report_id', 0) ?: null;
-
-        $validator = Validator::make([
-            'claim_message' => $claimMessage,
-        ], [
-            'claim_message' => 'required|min:20',
-        ]);
-
-        if ($validator->fails()) {
-            Session::flash('errors', $validator->errors());
-            Session::flash('old', ['claim_message' => $claimMessage]);
-            redirect(url('/claim-create.php?report_id=' . $reportId));
-        }
-
-        $claimId = Claim::create([
-            'report_id'              => $reportId,
-            'claimant_id'            => Auth::id(),
-            'related_lost_report_id' => $relatedLostReportId,
-            'claim_message'          => $claimMessage,
-        ]);
-
-        if ($claimId) {
-            // Update report status to claim_pending if currently published
-            if ($report['status'] === 'published') {
-                Report::updateStatus($reportId, 'claim_pending', Auth::id(), 'Klaim baru diajukan oleh ' . Auth::user()['full_name']);
-            }
-
-            // Handle evidence file upload
-            $this->handleEvidenceUpload($claimId);
-
+        if ($result['ok']) {
             Session::flash('success', 'Klaim kepemilikan berhasil diajukan! Administrator akan memverifikasi bukti Anda.');
             redirect(url('/claims.php'));
-        } else {
-            Session::flash('error', 'Gagal mengajukan klaim. Silakan coba kembali.');
+        }
+
+        Session::flash('error', $result['error'] ?? 'Gagal mengajukan klaim kepemilikan.');
+        Session::flash('old', [
+            'claim_message'          => $claimMessage,
+            'related_lost_report_id' => $relatedLostReportId,
+        ]);
+
+        $targetReport = $reportId > 0 ? Report::findById($reportId, false) : null;
+        if (
+            $targetReport
+            && $targetReport['report_type'] === 'found'
+            && in_array($targetReport['status'], ['published', 'claim_pending'], true)
+            && (int)$targetReport['user_id'] !== (int)Auth::id()
+        ) {
             redirect(url('/claim-create.php?report_id=' . $reportId));
         }
+
+        redirect(url('/claims.php'));
     }
 
     public function myClaims(): void
     {
         Auth::requireAuth();
 
-        $claims = Claim::getByClaimantId(Auth::id());
+        $claims = Claim::getByClaimantId((int)Auth::id());
 
         echo View::render('student.claims', [
             'claims'    => $claims,
@@ -116,52 +130,28 @@ class ClaimController
         ], 'layouts.dashboard');
     }
 
-    private function handleEvidenceUpload(int $claimId): void
+    public function cancel(): void
     {
-        if (empty($_FILES['evidence']) || $_FILES['evidence']['error'] !== UPLOAD_ERR_OK) {
-            return;
+        Auth::requireAuth();
+
+        if (!Request::isPost()) {
+            redirect(url('/claims.php'));
         }
 
-        $file = $_FILES['evidence'];
-        $maxBytes = 5 * 1024 * 1024;
-        if ($file['size'] > $maxBytes) {
-            return;
+        if (!CSRF::validate((string)Request::post('_token', ''))) {
+            Session::flash('error', 'Token keamanan sesi kedaluwarsa.');
+            redirect(url('/claims.php'));
         }
 
-        $finfo = finfo_open(FILEINFO_MIME_TYPE);
-        $mime = finfo_file($finfo, $file['tmp_name']);
-        finfo_close($finfo);
+        $claimId = (int)Request::post('claim_id', 0);
+        $result = Claim::cancelByClaimant($claimId, (int)Auth::id());
 
-        $allowedMimes = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf', 'image/svg+xml'];
-        if (!in_array($mime, $allowedMimes, true)) {
-            return;
+        if ($result['ok']) {
+            Session::flash('success', 'Pengajuan klaim #' . $claimId . ' berhasil dibatalkan.');
+        } else {
+            Session::flash('error', $result['error'] ?? 'Gagal membatalkan klaim.');
         }
 
-        $uploadDir = dirname(__DIR__, 2) . '/public/uploads/claims/';
-        if (!is_dir($uploadDir)) {
-            mkdir($uploadDir, 0755, true);
-        }
-
-        $ext = match ($mime) {
-            'image/jpeg'        => 'jpg',
-            'image/png'         => 'png',
-            'image/webp'        => 'webp',
-            'application/pdf'   => 'pdf',
-            'image/svg+xml'     => 'svg',
-            default             => 'jpg',
-        };
-
-        $safeFileName = 'claim_' . $claimId . '_' . bin2hex(random_bytes(8)) . '.' . $ext;
-        $dest = $uploadDir . $safeFileName;
-
-        if (move_uploaded_file($file['tmp_name'], $dest)) {
-            ClaimEvidence::create(
-                $claimId,
-                'uploads/claims/' . $safeFileName,
-                $file['name'],
-                $mime,
-                $file['size']
-            );
-        }
+        redirect(url('/claims.php'));
     }
 }

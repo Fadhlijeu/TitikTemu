@@ -11,6 +11,7 @@ USE `titiktemu_db`;
 -- Include Schema
 SET FOREIGN_KEY_CHECKS = 0;
 
+DROP TABLE IF EXISTS `notifications`;
 DROP TABLE IF EXISTS `claim_evidences`;
 DROP TABLE IF EXISTS `claims`;
 DROP TABLE IF EXISTS `status_histories`;
@@ -154,6 +155,24 @@ CREATE TABLE `search_synonyms` (
   `alias_term` VARCHAR(80) NOT NULL,
   INDEX `idx_synonyms_canonical` (`canonical_term`),
   INDEX `idx_synonyms_alias` (`alias_term`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 10. Notifications Table
+CREATE TABLE `notifications` (
+  `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `user_id` INT UNSIGNED NOT NULL,
+  `type` VARCHAR(50) NOT NULL,
+  `title` VARCHAR(160) NOT NULL,
+  `message` VARCHAR(255) NOT NULL,
+  `link_url` VARCHAR(255) DEFAULT NULL,
+  `related_report_id` INT UNSIGNED DEFAULT NULL,
+  `related_claim_id` INT UNSIGNED DEFAULT NULL,
+  `is_read` TINYINT(1) NOT NULL DEFAULT 0,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT `fk_notifications_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_notifications_report` FOREIGN KEY (`related_report_id`) REFERENCES `reports` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `fk_notifications_claim` FOREIGN KEY (`related_claim_id`) REFERENCES `claims` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  INDEX `idx_notifications_user_read` (`user_id`, `is_read`, `created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================================

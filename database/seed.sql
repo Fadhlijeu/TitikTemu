@@ -72,16 +72,16 @@ INSERT INTO `reports` (`id`, `user_id`, `category_id`, `location_id`, `report_ty
 
 -- 6. Insert Report Images
 INSERT INTO `report_images` (`id`, `report_id`, `image_path`, `original_name`, `mime_type`, `size_bytes`, `sort_order`, `created_at`) VALUES
-(1, 1, 'uploads/reports/demo_iphone13.svg', 'iphone_sierra.svg', 'image/svg+xml', 15420, 1, '2026-11-18 13:30:00'),
-(2, 2, 'uploads/reports/demo_wallet.svg', 'dompet_eiger.svg', 'image/svg+xml', 12340, 1, '2026-11-17 16:30:00'),
-(3, 3, 'uploads/reports/demo_laptop.svg', 'asus_vivobook.svg', 'image/svg+xml', 16800, 1, '2026-11-19 12:00:00'),
-(4, 4, 'uploads/reports/demo_keys.svg', 'kunci_honda.svg', 'image/svg+xml', 9800, 1, '2026-11-15 17:45:00'),
-(5, 5, 'uploads/reports/demo_idcard.svg', 'ktm_fadhlur.svg', 'image/svg+xml', 11200, 1, '2026-11-16 10:30:00'),
-(6, 6, 'uploads/reports/demo_backpack.svg', 'jansport_navy.svg', 'image/svg+xml', 14500, 1, '2026-11-19 16:40:00'),
-(7, 7, 'uploads/reports/demo_tumbler.svg', 'hydro_flask.svg', 'image/svg+xml', 8900, 1, '2026-11-20 10:15:00'),
-(8, 8, 'uploads/reports/demo_headphone.svg', 'sony_headphone.svg', 'image/svg+xml', 13700, 1, '2026-11-20 14:45:00'),
-(9, 9, 'uploads/reports/demo_hoodie.svg', 'uniqlo_hoodie.svg', 'image/svg+xml', 11900, 1, '2026-11-18 13:00:00'),
-(10, 10, 'uploads/reports/demo_smartwatch.svg', 'galaxy_watch.svg', 'image/svg+xml', 10400, 1, '2026-11-19 18:30:00');
+(1, 1, 'assets/images/demo_iphone13.svg', 'iphone_sierra.svg', 'image/svg+xml', 15420, 1, '2026-11-18 13:30:00'),
+(2, 2, 'assets/images/demo_wallet.svg', 'dompet_eiger.svg', 'image/svg+xml', 12340, 1, '2026-11-17 16:30:00'),
+(3, 3, 'assets/images/demo_laptop.svg', 'asus_vivobook.svg', 'image/svg+xml', 16800, 1, '2026-11-19 12:00:00'),
+(4, 4, 'assets/images/demo_keys.svg', 'kunci_honda.svg', 'image/svg+xml', 9800, 1, '2026-11-15 17:45:00'),
+(5, 5, 'assets/images/demo_idcard.svg', 'ktm_fadhlur.svg', 'image/svg+xml', 11200, 1, '2026-11-16 10:30:00'),
+(6, 6, 'assets/images/demo_backpack.svg', 'jansport_navy.svg', 'image/svg+xml', 14500, 1, '2026-11-19 16:40:00'),
+(7, 7, 'assets/images/demo_tumbler.svg', 'hydro_flask.svg', 'image/svg+xml', 8900, 1, '2026-11-20 10:15:00'),
+(8, 8, 'assets/images/demo_headphone.svg', 'sony_headphone.svg', 'image/svg+xml', 13700, 1, '2026-11-20 14:45:00'),
+(9, 9, 'assets/images/demo_hoodie.svg', 'uniqlo_hoodie.svg', 'image/svg+xml', 11900, 1, '2026-11-18 13:00:00'),
+(10, 10, 'assets/images/demo_smartwatch.svg', 'galaxy_watch.svg', 'image/svg+xml', 10400, 1, '2026-11-19 18:30:00');
 
 -- 7. Insert Claims
 INSERT INTO `claims` (`id`, `report_id`, `claimant_id`, `related_lost_report_id`, `claim_message`, `status`, `reviewed_by`, `review_note`, `created_at`, `reviewed_at`) VALUES
@@ -91,9 +91,9 @@ INSERT INTO `claims` (`id`, `report_id`, `claimant_id`, `related_lost_report_id`
 
 -- 8. Insert Claim Evidences
 INSERT INTO `claim_evidences` (`id`, `claim_id`, `file_path`, `original_name`, `mime_type`, `size_bytes`, `created_at`) VALUES
-(1, 1, 'uploads/claims/bukti_stnk_vario.svg', 'stnk_motor_vario.svg', 'image/svg+xml', 9500, '2026-11-15 18:35:00'),
-(2, 2, 'uploads/claims/bukti_ktp_fadhlur.svg', 'ktp_identitas.svg', 'image/svg+xml', 8700, '2026-11-16 11:05:00'),
-(3, 3, 'uploads/claims/bukti_dus_laptop.svg', 'kartu_garansi_asus.svg', 'image/svg+xml', 12400, '2026-11-19 14:05:00');
+(1, 1, 'assets/images/demo_evidence.svg', 'stnk_motor_vario.svg', 'image/svg+xml', 9500, '2026-11-15 18:35:00'),
+(2, 2, 'assets/images/demo_evidence.svg', 'ktp_identitas.svg', 'image/svg+xml', 8700, '2026-11-16 11:05:00'),
+(3, 3, 'assets/images/demo_evidence.svg', 'kartu_garansi_asus.svg', 'image/svg+xml', 12400, '2026-11-19 14:05:00');
 
 -- 9. Insert Status Histories (Audit trail)
 INSERT INTO `status_histories` (`id`, `report_id`, `actor_id`, `old_status`, `new_status`, `note`, `created_at`) VALUES

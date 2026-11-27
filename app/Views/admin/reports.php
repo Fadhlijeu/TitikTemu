@@ -1,50 +1,70 @@
-<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+<?php
+$reportList = $reports ?? ($results['items'] ?? []);
+$totalItems = (int)($pagination['total'] ?? ($results['total'] ?? count($reportList)));
+?>
+
+<div class="page-header-actions">
   <div>
-    <h1 class="h3 fw-bold text-dark font-display mb-1">Manajemen Seluruh Laporan</h1>
-    <p class="text-muted mb-0 small">Moderasi, kontrol status operasional, dan arsip data barang kampus.</p>
+    <h1 class="h3 fw-bold font-display mb-1">Manajemen Seluruh Laporan</h1>
+    <p class="tt-muted mb-0 small">Moderasi laporan publik maupun tersembunyi, kontrol status operasional, dan pengarsipan barang kampus.</p>
   </div>
+  <span class="status-chip chip-published font-mono"><?= $totalItems ?> Total Laporan</span>
 </div>
 
-<!-- Filters Bar -->
-<div class="surface-card p-3 mb-4">
+<!-- Admin Filter Bar -->
+<section class="filter-panel" aria-label="Filter laporan administrator">
   <form action="<?= url('/admin/reports.php') ?>" method="GET" class="row g-2 align-items-end">
-    <div class="col-12 col-md-4">
-      <label class="form-label-modern mb-1">Cari Laporan</label>
-      <input type="text" name="q" value="<?= e($filters['q']) ?>" placeholder="Kata kunci, judul, merek..." class="form-control-modern form-control-sm">
+    <div class="col-12 col-md-3">
+      <label class="form-label-modern" for="adm-rep-q">Cari Laporan</label>
+      <input type="text" id="adm-rep-q" name="q" value="<?= e($filters['q'] ?? '') ?>" placeholder="Kata kunci, judul, ref..." class="form-control-modern">
     </div>
 
     <div class="col-6 col-md-2">
-      <label class="form-label-modern mb-1">Jenis</label>
-      <select name="type" class="form-select-modern form-select-sm">
+      <label class="form-label-modern" for="adm-rep-type">Jenis</label>
+      <select id="adm-rep-type" name="type" class="form-select-modern">
         <option value="">Semua Jenis</option>
-        <option value="lost" <?= $filters['type'] === 'lost' ? 'selected' : '' ?>>Barang Hilang</option>
-        <option value="found" <?= $filters['type'] === 'found' ? 'selected' : '' ?>>Barang Temuan</option>
+        <option value="lost" <?= ($filters['type'] ?? '') === 'lost' ? 'selected' : '' ?>>Barang Hilang</option>
+        <option value="found" <?= ($filters['type'] ?? '') === 'found' ? 'selected' : '' ?>>Barang Temuan</option>
+      </select>
+    </div>
+
+    <div class="col-6 col-md-2">
+      <label class="form-label-modern" for="adm-rep-cat">Kategori</label>
+      <select id="adm-rep-cat" name="category" class="form-select-modern">
+        <option value="">Semua Kategori</option>
+        <?php foreach ($categories ?? [] as $cat): ?>
+          <option value="<?= (int)$cat['id'] ?>" <?= (string)($filters['category_id'] ?? '') === (string)$cat['id'] ? 'selected' : '' ?>>
+            <?= e($cat['name']) ?>
+          </option>
+        <?php endforeach; ?>
       </select>
     </div>
 
     <div class="col-6 col-md-3">
-      <label class="form-label-modern mb-1">Status Operasional</label>
-      <select name="status" class="form-select-modern form-select-sm">
+      <label class="form-label-modern" for="adm-rep-status">Status Operasional</label>
+      <select id="adm-rep-status" name="status" class="form-select-modern">
         <option value="">Semua Status</option>
-        <option value="published" <?= $filters['status'] === 'published' ? 'selected' : '' ?>>published (Terbit)</option>
-        <option value="claim_pending" <?= $filters['status'] === 'claim_pending' ? 'selected' : '' ?>>claim_pending (Klaim Diproses)</option>
-        <option value="returned" <?= $filters['status'] === 'returned' ? 'selected' : '' ?>>returned (Dikembalikan)</option>
-        <option value="pending_review" <?= $filters['status'] === 'pending_review' ? 'selected' : '' ?>>pending_review (Menunggu Review)</option>
-        <option value="archived" <?= $filters['status'] === 'archived' ? 'selected' : '' ?>>archived (Diarsipkan)</option>
+        <option value="pending_review" <?= ($filters['status'] ?? '') === 'pending_review' ? 'selected' : '' ?>>pending_review (Menunggu Review)</option>
+        <option value="published" <?= ($filters['status'] ?? '') === 'published' ? 'selected' : '' ?>>published (Terbit)</option>
+        <option value="claim_pending" <?= ($filters['status'] ?? '') === 'claim_pending' ? 'selected' : '' ?>>claim_pending (Klaim Diproses)</option>
+        <option value="returned" <?= ($filters['status'] ?? '') === 'returned' ? 'selected' : '' ?>>returned (Dikembalikan)</option>
+        <option value="resolved" <?= ($filters['status'] ?? '') === 'resolved' ? 'selected' : '' ?>>resolved (Selesai)</option>
+        <option value="rejected" <?= ($filters['status'] ?? '') === 'rejected' ? 'selected' : '' ?>>rejected (Ditolak)</option>
+        <option value="archived" <?= ($filters['status'] ?? '') === 'archived' ? 'selected' : '' ?>>archived (Diarsipkan)</option>
       </select>
     </div>
 
-    <div class="col-12 col-md-3 d-flex gap-2">
-      <button type="submit" class="btn-tactile btn-tactile-primary w-100 justify-content-center">Terapkan Filter</button>
-      <a href="<?= url('/admin/reports.php') ?>" class="btn-tactile btn-tactile-secondary" title="Reset">Reset</a>
+    <div class="col-6 col-md-2 d-flex gap-2">
+      <button type="submit" class="btn-tt btn-tt-primary flex-grow-1">Filter</button>
+      <a href="<?= url('/admin/reports.php') ?>" class="btn-tt btn-tt-secondary">Reset</a>
     </div>
   </form>
-</div>
+</section>
 
-<!-- Table -->
+<!-- Reports Table -->
 <div class="surface-card mb-4">
-  <div class="table-responsive">
-    <table class="table-modern">
+  <div class="table-responsive-wrap">
+    <table class="table-modern table-modern--stackable">
       <thead>
         <tr>
           <th>Kode Ref</th>
@@ -58,30 +78,26 @@
         </tr>
       </thead>
       <tbody>
-        <?php if (!empty($results['items'])): ?>
-          <?php foreach ($results['items'] as $item): ?>
+        <?php if (!empty($reportList)): ?>
+          <?php foreach ($reportList as $item): ?>
             <tr>
-              <td class="font-mono fw-bold text-muted">#<?= e($item['reference_code']) ?></td>
-              <td>
-                <a href="<?= url('/admin/report-detail.php?id=' . $item['id']) ?>" class="fw-bold font-display text-dark text-decoration-none">
+              <td class="font-mono fw-bold tt-muted" data-label="Kode Ref">#<?= e($item['reference_code']) ?></td>
+              <td data-label="Nama Barang">
+                <a href="<?= url('/admin/report-detail.php?id=' . (int)$item['id']) ?>" class="fw-bold font-display item-card-title-link">
                   <?= e($item['title']) ?>
                 </a>
               </td>
-              <td>
+              <td data-label="Jenis">
                 <span class="badge-tag <?= $item['report_type'] === 'lost' ? 'badge-lost' : 'badge-found' ?>">
-                  <?= strtoupper($item['report_type']) ?>
+                  <?= $item['report_type'] === 'lost' ? 'HILANG' : 'TEMUAN' ?>
                 </span>
               </td>
-              <td class="small text-muted"><?= e($item['category_name']) ?></td>
-              <td class="small text-muted"><?= e($item['location_name']) ?></td>
-              <td class="small text-muted font-mono text-nowrap"><?= format_date($item['event_date']) ?></td>
-              <td>
-                <span class="status-chip chip-<?= e($item['status']) ?>">
-                  <?= e(str_replace('_', ' ', $item['status'])) ?>
-                </span>
-              </td>
-              <td class="text-end text-nowrap">
-                <a href="<?= url('/admin/report-detail.php?id=' . $item['id']) ?>" class="btn-tactile btn-tactile-secondary btn-tactile-sm">
+              <td class="small tt-muted" data-label="Kategori"><?= e($item['category_name']) ?></td>
+              <td class="small tt-muted" data-label="Lokasi"><?= e($item['location_name']) ?></td>
+              <td class="small tt-muted font-mono text-nowrap" data-label="Tanggal"><?= format_date($item['event_date']) ?></td>
+              <td data-label="Status"><?= status_badge((string)$item['status']) ?></td>
+              <td class="text-end text-nowrap" data-label="Aksi">
+                <a href="<?= url('/admin/report-detail.php?id=' . (int)$item['id']) ?>" class="btn-tt btn-tt-secondary btn-tt-sm">
                   Moderasi &rarr;
                 </a>
               </td>
@@ -89,16 +105,17 @@
           <?php endforeach; ?>
         <?php else: ?>
           <tr>
-            <td colspan="8" class="text-center py-5 text-muted small">Tidak ada laporan yang sesuai dengan filter.</td>
+            <td colspan="8" class="p-4">
+              <div class="empty-state">
+                <h2 class="empty-state-title">Tidak Ada Laporan yang Cocok</h2>
+                <p class="empty-state-desc mb-0">Coba ubah filter pencarian atau reset ke semua status.</p>
+              </div>
+            </td>
           </tr>
         <?php endif; ?>
       </tbody>
     </table>
   </div>
-
-  <?php if (!empty($results['items'])): ?>
-    <div class="p-3 border-top">
-      <?php require dirname(__DIR__) . '/components/pagination.php'; ?>
-    </div>
-  <?php endif; ?>
 </div>
+
+<?php require dirname(__DIR__) . '/components/pagination.php'; ?>

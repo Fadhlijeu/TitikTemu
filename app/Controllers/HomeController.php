@@ -14,14 +14,14 @@ class HomeController
         $stats = Report::getStats();
         $recentReports = Report::getRecent(8);
         $categories = Category::getAll();
-        $recentActivities = StatusHistory::getRecent(5);
+        $recentActivities = StatusHistory::getRecentPublic(5);
 
         echo View::render('public.home', [
             'stats'            => $stats,
             'recentReports'    => $recentReports,
             'categories'       => $categories,
             'recentActivities' => $recentActivities,
-            'pageTitle'        => 'Overview — Ringkasan Laporan Kampus',
+            'pageTitle'        => 'TitikTemu — Sistem Rekonsiliasi & Lost and Found Kampus',
         ]);
     }
 }

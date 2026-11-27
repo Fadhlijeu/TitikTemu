@@ -13,15 +13,17 @@ class BrowseController
     public function index(): void
     {
         $filters = [
-            'q'           => Request::get('q', ''),
-            'type'        => Request::get('type', ''),
-            'category_id' => Request::get('category', ''),
-            'location_id' => Request::get('location', ''),
-            'color'       => Request::get('color', ''),
-            'status'      => Request::get('status', ''),
-            'sort'        => Request::get('sort', 'latest'),
-            'date_from'   => Request::get('date_from', ''),
-            'date_to'     => Request::get('date_to', ''),
+            'scope'       => 'public',
+            'q'           => trim((string)Request::get('q', '')),
+            'type'        => trim((string)Request::get('type', '')),
+            'category_id' => trim((string)Request::get('category', '')),
+            'location_id' => trim((string)Request::get('location', '')),
+            'building'    => trim((string)Request::get('building', '')),
+            'color'       => trim((string)Request::get('color', '')),
+            'status'      => trim((string)Request::get('status', '')),
+            'sort'        => trim((string)Request::get('sort', 'latest')),
+            'date_from'   => trim((string)Request::get('date_from', '')),
+            'date_to'     => trim((string)Request::get('date_to', '')),
         ];
 
         $page = max(1, (int)Request::get('page', 1));
@@ -30,13 +32,17 @@ class BrowseController
         $results = Report::search($filters, $page, $perPage);
         $categories = Category::getAll();
         $locations = Location::getAll();
+        $buildings = Location::getDistinctBuildings();
 
         echo View::render('public.browse', [
+            'reports'    => $results['items'],
+            'pagination' => $results,
             'results'    => $results,
             'filters'    => $filters,
             'categories' => $categories,
             'locations'  => $locations,
-            'pageTitle'  => 'Katalog Barang Hilang & Temuan',
+            'buildings'  => $buildings,
+            'pageTitle'  => 'Katalog Barang Hilang & Temuan — TitikTemu',
         ]);
     }
 }

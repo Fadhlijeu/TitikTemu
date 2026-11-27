@@ -6,6 +6,7 @@ use App\Core\Auth;
 use App\Core\CSRF;
 use App\Core\Request;
 use App\Core\Session;
+use App\Core\UploadStorage;
 use App\Core\Validator;
 use App\Core\View;
 use App\Models\Category;
@@ -19,7 +20,7 @@ class ReportController
     {
         Auth::requireAuth();
 
-        $type = Request::get('type', 'lost');
+        $type = trim((string)Request::get('type', 'lost'));
         if (!in_array($type, ['lost', 'found'], true)) {
             $type = 'lost';
         }
@@ -39,53 +40,77 @@ class ReportController
     {
         Auth::requireAuth();
 
-        if (!CSRF::validate(Request::post('_token'))) {
-            Session::flash('error', 'Token sesi kedaluwarsa. Silakan ulangi pengisian formulir.');
+        if (!Request::isPost()) {
             redirect(url('/report-create.php'));
         }
 
+        $typeFallback = trim((string)Request::post('report_type', 'lost'));
+        if (!in_array($typeFallback, ['lost', 'found'], true)) {
+            $typeFallback = 'lost';
+        }
+
+        if (!CSRF::validate((string)Request::post('_token', ''))) {
+            Session::flash('error', 'Token sesi kedaluwarsa. Silakan ulangi pengisian formulir.');
+            redirect(url('/report-create.php?type=' . $typeFallback));
+        }
+
         $data = [
-            'report_type'     => Request::post('report_type'),
-            'category_id'     => (int)Request::post('category_id'),
-            'location_id'     => (int)Request::post('location_id'),
-            'title'           => trim((string)Request::post('title')),
-            'description'     => trim((string)Request::post('description')),
-            'brand'           => trim((string)Request::post('brand')),
-            'color'           => trim((string)Request::post('color')),
-            'private_details' => trim((string)Request::post('private_details')),
-            'event_date'      => Request::post('event_date'),
-            'event_time'      => Request::post('event_time'),
-            'user_id'         => Auth::id(),
+            'report_type'     => $typeFallback,
+            'category_id'     => trim((string)Request::post('category_id', '')),
+            'location_id'     => trim((string)Request::post('location_id', '')),
+            'title'           => trim((string)Request::post('title', '')),
+            'description'     => trim((string)Request::post('description', '')),
+            'brand'           => trim((string)Request::post('brand', '')),
+            'color'           => trim((string)Request::post('color', '')),
+            'private_details' => trim((string)Request::post('private_details', '')),
+            'event_date'      => trim((string)Request::post('event_date', '')),
+            'event_time'      => trim((string)Request::post('event_time', '')),
+            'user_id'         => (int)Auth::id(),
             'status'          => 'published',
         ];
 
         $validator = Validator::make($data, [
             'report_type' => 'required|in:lost,found',
-            'category_id' => 'required',
-            'location_id' => 'required',
+            'category_id' => 'required|positive_int|exists:categories,id',
+            'location_id' => 'required|positive_int|exists:locations,id',
             'title'       => 'required|min:5|max:200',
             'description' => 'required|min:15',
-            'event_date'  => 'required|date',
+            'brand'       => 'max:100',
+            'color'       => 'max:60',
+            'event_date'  => 'required|date_format:Y-m-d',
+            'event_time'  => 'time_format',
         ]);
 
         if ($validator->fails()) {
-            Session::flash('errors', $validator->errors());
+            $errors = $validator->errors();
+            Session::flash('errors', $errors);
+            Session::flash('error', reset($errors));
             Session::flash('old', $data);
             redirect(url('/report-create.php?type=' . $data['report_type']));
         }
 
+        $data['category_id'] = (int)$data['category_id'];
+        $data['location_id'] = (int)$data['location_id'];
+
         $reportId = Report::create($data);
-
-        if ($reportId) {
-            // Process Image Uploads
-            $this->handleImageUploads($reportId);
-
-            Session::flash('success', 'Laporan berhasil dibuat dan langsung terbit di katalog.');
-            redirect(url('/item.php?id=' . $reportId));
-        } else {
-            Session::flash('error', 'Gagal menyimpan laporan.');
+        if (!$reportId) {
+            Session::flash('error', 'Gagal menyimpan laporan. Silakan coba kembali.');
+            Session::flash('old', $data);
             redirect(url('/report-create.php?type=' . $data['report_type']));
         }
+
+        if (!empty($_FILES['images']) && is_array($_FILES['images'])) {
+            $uploadRes = UploadStorage::storeReportImages($reportId, $_FILES['images'], 4);
+            if (!empty($uploadRes['errors'])) {
+                Report::deleteWithFiles($reportId);
+                Session::flash('error', $uploadRes['errors'][0]);
+                Session::flash('old', $data);
+                redirect(url('/report-create.php?type=' . $data['report_type']));
+            }
+        }
+
+        Session::flash('success', 'Laporan berhasil dibuat dan langsung terbit di katalog.');
+        redirect(url('/item.php?id=' . $reportId));
     }
 
     public function showEdit(): void
@@ -100,9 +125,14 @@ class ReportController
             redirect(url('/dashboard.php'));
         }
 
-        // Only author or admin can edit
-        if ($report['user_id'] != Auth::id() && !Auth::isAdmin()) {
+        $isAdmin = Auth::isAdmin();
+        if ((int)$report['user_id'] !== (int)Auth::id() && !$isAdmin) {
             Session::flash('error', 'Anda tidak memiliki hak akses untuk mengedit laporan ini.');
+            redirect(url('/dashboard.php'));
+        }
+
+        if (!$isAdmin && in_array($report['status'], ['claim_pending', 'returned', 'resolved'], true)) {
+            Session::flash('error', 'Laporan yang sedang diklaim atau telah selesai tidak dapat diedit.');
             redirect(url('/dashboard.php'));
         }
 
@@ -121,46 +151,86 @@ class ReportController
     {
         Auth::requireAuth();
 
-        if (!CSRF::validate(Request::post('_token'))) {
-            Session::flash('error', 'Token sesi kedaluwarsa.');
+        if (!Request::isPost()) {
             redirect(url('/dashboard.php'));
         }
 
         $id = (int)Request::post('id', 0);
-        $report = Report::findById($id, true);
 
-        if (!$report || ($report['user_id'] != Auth::id() && !Auth::isAdmin())) {
+        if (!CSRF::validate((string)Request::post('_token', ''))) {
+            Session::flash('error', 'Token keamanan sesi kedaluwarsa.');
+            redirect(url('/dashboard.php'));
+        }
+
+        $report = Report::findById($id, true);
+        $isAdmin = Auth::isAdmin();
+
+        if (!$report || ((int)$report['user_id'] !== (int)Auth::id() && !$isAdmin)) {
             Session::flash('error', 'Akses ditolak.');
             redirect(url('/dashboard.php'));
         }
 
+        if (!$isAdmin && in_array($report['status'], ['claim_pending', 'returned', 'resolved'], true)) {
+            Session::flash('error', 'Laporan yang sedang diklaim atau sudah selesai tidak dapat diperbarui.');
+            redirect(url('/dashboard.php'));
+        }
+
         $data = [
-            'category_id'     => (int)Request::post('category_id'),
-            'location_id'     => (int)Request::post('location_id'),
-            'title'           => trim((string)Request::post('title')),
-            'description'     => trim((string)Request::post('description')),
-            'brand'           => trim((string)Request::post('brand')),
-            'color'           => trim((string)Request::post('color')),
-            'private_details' => trim((string)Request::post('private_details')),
-            'event_date'      => Request::post('event_date'),
-            'event_time'      => Request::post('event_time'),
+            'category_id'     => trim((string)Request::post('category_id', '')),
+            'location_id'     => trim((string)Request::post('location_id', '')),
+            'title'           => trim((string)Request::post('title', '')),
+            'description'     => trim((string)Request::post('description', '')),
+            'brand'           => trim((string)Request::post('brand', '')),
+            'color'           => trim((string)Request::post('color', '')),
+            'private_details' => trim((string)Request::post('private_details', '')),
+            'event_date'      => trim((string)Request::post('event_date', '')),
+            'event_time'      => trim((string)Request::post('event_time', '')),
         ];
 
         $validator = Validator::make($data, [
-            'category_id' => 'required',
-            'location_id' => 'required',
+            'category_id' => 'required|positive_int|exists:categories,id',
+            'location_id' => 'required|positive_int|exists:locations,id',
             'title'       => 'required|min:5|max:200',
             'description' => 'required|min:15',
-            'event_date'  => 'required|date',
+            'brand'       => 'max:100',
+            'color'       => 'max:60',
+            'event_date'  => 'required|date_format:Y-m-d',
+            'event_time'  => 'time_format',
         ]);
 
         if ($validator->fails()) {
-            Session::flash('errors', $validator->errors());
+            $errors = $validator->errors();
+            Session::flash('errors', $errors);
+            Session::flash('error', reset($errors));
+            Session::flash('old', $data);
             redirect(url('/report-edit.php?id=' . $id));
         }
 
+        $data['category_id'] = (int)$data['category_id'];
+        $data['location_id'] = (int)$data['location_id'];
+
+        $deleteImageIds = $_POST['delete_images'] ?? [];
+        if (is_array($deleteImageIds) && !empty($deleteImageIds)) {
+            $existingImages = ReportImage::getByReportId($id);
+            $validOwnedIds = array_column($existingImages, 'id');
+            foreach ($deleteImageIds as $imgIdRaw) {
+                $imgId = (int)$imgIdRaw;
+                if ($imgId > 0 && in_array($imgId, $validOwnedIds, false)) {
+                    ReportImage::delete($imgId);
+                }
+            }
+        }
+
+        if (!empty($_FILES['images']) && is_array($_FILES['images'])) {
+            $uploadRes = UploadStorage::storeReportImages($id, $_FILES['images'], 4);
+            if (!empty($uploadRes['errors'])) {
+                Session::flash('error', $uploadRes['errors'][0]);
+                Session::flash('old', $data);
+                redirect(url('/report-edit.php?id=' . $id));
+            }
+        }
+
         Report::update($id, $data);
-        $this->handleImageUploads($id);
 
         Session::flash('success', 'Laporan berhasil diperbarui.');
         redirect(url('/item.php?id=' . $id));
@@ -170,82 +240,36 @@ class ReportController
     {
         Auth::requireAuth();
 
-        if (!CSRF::validate(Request::post('_token'))) {
+        if (!Request::isPost()) {
+            Session::flash('warning', 'Metode penghapusan tidak valid.');
+            redirect(url('/dashboard.php'));
+        }
+
+        if (!CSRF::validate((string)Request::post('_token', ''))) {
             Session::flash('error', 'Token sesi kedaluwarsa.');
             redirect(url('/dashboard.php'));
         }
 
         $id = (int)Request::post('id', 0);
         $report = Report::findById($id, true);
+        $isAdmin = Auth::isAdmin();
 
-        if (!$report || ($report['user_id'] != Auth::id() && !Auth::isAdmin())) {
+        if (!$report || ((int)$report['user_id'] !== (int)Auth::id() && !$isAdmin)) {
             Session::flash('error', 'Akses ditolak.');
             redirect(url('/dashboard.php'));
         }
 
-        Report::delete($id);
-        Session::flash('success', 'Laporan berhasil dihapus.');
-        redirect(url('/dashboard.php'));
-    }
-
-    private function handleImageUploads(int $reportId): void
-    {
-        if (empty($_FILES['images']) || empty($_FILES['images']['name'][0])) {
-            return;
+        if (!$isAdmin && in_array($report['status'], ['claim_pending', 'returned', 'resolved'], true)) {
+            Session::flash('error', 'Laporan yang sedang diklaim atau telah selesai tidak dapat dihapus.');
+            redirect(url('/dashboard.php'));
         }
 
-        $files = $_FILES['images'];
-        $count = count($files['name']);
-        $maxImages = 4;
-        $maxBytes = 5 * 1024 * 1024; // 5 MB
-        $allowedMimes = ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'];
-
-        $uploadDir = dirname(__DIR__, 2) . '/public/uploads/reports/';
-        if (!is_dir($uploadDir)) {
-            mkdir($uploadDir, 0755, true);
+        if (Report::deleteWithFiles($id)) {
+            Session::flash('success', 'Laporan beserta berkas lampiran berhasil dihapus.');
+        } else {
+            Session::flash('error', 'Gagal menghapus laporan.');
         }
 
-        $uploadedCount = count(ReportImage::getByReportId($reportId));
-
-        for ($i = 0; $i < $count && ($uploadedCount + $i) < $maxImages; $i++) {
-            if ($files['error'][$i] !== UPLOAD_ERR_OK) {
-                continue;
-            }
-
-            if ($files['size'][$i] > $maxBytes) {
-                continue;
-            }
-
-            $finfo = finfo_open(FILEINFO_MIME_TYPE);
-            $mime = finfo_file($finfo, $files['tmp_name'][$i]);
-            finfo_close($finfo);
-
-            if (!in_array($mime, $allowedMimes, true)) {
-                continue;
-            }
-
-            $ext = match ($mime) {
-                'image/jpeg' => 'jpg',
-                'image/png'  => 'png',
-                'image/webp' => 'webp',
-                'image/svg+xml' => 'svg',
-                default      => 'jpg',
-            };
-
-            $safeFileName = 'report_' . $reportId . '_' . bin2hex(random_bytes(8)) . '.' . $ext;
-            $destination = $uploadDir . $safeFileName;
-
-            if (move_uploaded_file($files['tmp_name'][$i], $destination)) {
-                $publicPath = 'uploads/reports/' . $safeFileName;
-                ReportImage::create(
-                    $reportId,
-                    $publicPath,
-                    $files['name'][$i],
-                    $mime,
-                    $files['size'][$i],
-                    $uploadedCount + $i
-                );
-            }
-        }
+        redirect(url($isAdmin ? '/admin/reports.php' : '/dashboard.php'));
     }
 }

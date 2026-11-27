@@ -1,79 +1,114 @@
-<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+<div class="page-header-actions">
   <div>
-    <h1 class="h3 fw-bold text-dark font-display mb-1">Kelola Lokasi Kampus</h1>
-    <p class="text-muted mb-0 small">Data gedung dan area spesifik untuk pemetaan lokasi kejadian di lingkungan kampus.</p>
+    <h1 class="h3 fw-bold font-display mb-1">Kelola Lokasi Kampus</h1>
+    <p class="tt-muted mb-0 small">Data gedung dan area spesifik untuk pemetaan lokasi kejadian di lingkungan kampus.</p>
   </div>
+  <span class="badge-tag badge-neutral font-mono"><?= count($locations) ?> Lokasi</span>
 </div>
 
-<div class="row g-4">
+<div class="admin-dual-grid">
   <!-- Locations List -->
-  <div class="col-12 col-lg-7">
-    <div class="surface-card mb-4">
-      <div class="surface-card-header">
-        <h2 class="surface-card-title font-display">Daftar Lokasi Kampus Terdaftar</h2>
-      </div>
-      <div class="table-responsive">
-        <table class="table-modern">
-          <thead>
-            <tr>
-              <th>Nama Area / Ruangan</th>
-              <th>Gedung</th>
-              <th class="text-end">Aksi</th>
-            </tr>
-          </thead>
-          <tbody>
+  <section class="surface-card">
+    <div class="surface-card-header">
+      <h2 class="surface-card-title font-display">Daftar Lokasi Kampus Terdaftar</h2>
+    </div>
+    <div class="table-responsive-wrap">
+      <table class="table-modern table-modern--stackable">
+        <thead>
+          <tr>
+            <th>Nama Area / Ruangan</th>
+            <th>Gedung</th>
+            <th class="text-end">Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <?php if (!empty($locations)): ?>
             <?php foreach ($locations as $loc): ?>
               <tr>
-                <td>
-                  <strong class="text-dark font-display"><?= e($loc['name']) ?></strong>
-                  <div class="text-muted small"><?= e($loc['description'] ?: '-') ?></div>
+                <td data-label="Area / Ruangan">
+                  <strong class="font-display"><?= e($loc['name']) ?></strong>
+                  <div class="tt-muted small"><?= e($loc['description'] ?: '-') ?></div>
                 </td>
-                <td class="small text-muted font-display"><?= e($loc['building']) ?></td>
-                <td class="text-end text-nowrap">
-                  <form action="<?= url('/admin/locations.php') ?>" method="POST" onsubmit="return confirm('Hapus lokasi ini?');" class="d-inline">
-                    <?= csrf_field() ?>
-                    <input type="hidden" name="action" value="delete">
-                    <input type="hidden" name="id" value="<?= $loc['id'] ?>">
-                    <button type="submit" class="btn-tactile btn-tactile-sm" style="color: #b63a18; border-color: #f9d3c5; background: #fff5f5;">Hapus</button>
-                  </form>
+                <td class="small tt-muted font-display" data-label="Gedung"><?= e($loc['building']) ?></td>
+                <td class="text-end" data-label="Aksi">
+                  <div class="d-inline-flex flex-wrap justify-content-end gap-1">
+                    <form
+                      action="<?= url('/admin/locations.php') ?>"
+                      method="POST"
+                      class="d-inline"
+                      data-confirm="Hapus lokasi &quot;<?= e($loc['name']) ?>&quot;?"
+                      data-confirm-title="Hapus Lokasi"
+                      data-confirm-ok="Ya, Hapus"
+                      data-confirm-variant="danger"
+                    >
+                      <?= csrf_field() ?>
+                      <input type="hidden" name="action" value="delete">
+                      <input type="hidden" name="id" value="<?= (int)$loc['id'] ?>">
+                      <button type="submit" class="btn-tt btn-tt-danger btn-tt-sm">Hapus</button>
+                    </form>
+                  </div>
+
+                  <details class="mt-2 text-start">
+                    <summary class="btn-tt btn-tt-secondary btn-tt-sm">Edit</summary>
+                    <form action="<?= url('/admin/locations.php') ?>" method="POST" class="admin-inset-card mt-2">
+                      <?= csrf_field() ?>
+                      <input type="hidden" name="action" value="update">
+                      <input type="hidden" name="id" value="<?= (int)$loc['id'] ?>">
+                      <div class="mb-2">
+                        <label class="form-label-modern" for="loc-name-<?= (int)$loc['id'] ?>">Nama Area *</label>
+                        <input type="text" id="loc-name-<?= (int)$loc['id'] ?>" name="name" value="<?= e($loc['name']) ?>" class="form-control-modern" required>
+                      </div>
+                      <div class="mb-2">
+                        <label class="form-label-modern" for="loc-bld-<?= (int)$loc['id'] ?>">Gedung *</label>
+                        <input type="text" id="loc-bld-<?= (int)$loc['id'] ?>" name="building" value="<?= e($loc['building']) ?>" class="form-control-modern" required>
+                      </div>
+                      <div class="mb-2">
+                        <label class="form-label-modern" for="loc-desc-<?= (int)$loc['id'] ?>">Keterangan</label>
+                        <input type="text" id="loc-desc-<?= (int)$loc['id'] ?>" name="description" value="<?= e((string)($loc['description'] ?? '')) ?>" class="form-control-modern">
+                      </div>
+                      <button type="submit" class="btn-tt btn-tt-primary btn-tt-sm w-100">Simpan Perubahan</button>
+                    </form>
+                  </details>
                 </td>
               </tr>
             <?php endforeach; ?>
-          </tbody>
-        </table>
-      </div>
+          <?php else: ?>
+            <tr>
+              <td colspan="3" class="text-center py-4 tt-muted small">Belum ada lokasi terdaftar.</td>
+            </tr>
+          <?php endif; ?>
+        </tbody>
+      </table>
     </div>
-  </div>
+  </section>
 
   <!-- Add Location Form -->
-  <div class="col-12 col-lg-5">
-    <div class="surface-card sticky-top" style="top: 80px;">
-      <div class="surface-card-header">
-        <h2 class="surface-card-title font-display">Tambah Lokasi Kampus Baru</h2>
-      </div>
-      <div class="p-4">
-        <form action="<?= url('/admin/locations.php') ?>" method="POST">
-          <?= csrf_field() ?>
-          <input type="hidden" name="action" value="create">
-
-          <div class="mb-3">
-            <label class="form-label-modern" for="loc-name">Nama Spesifik Ruangan / Area *</label>
-            <input type="text" id="loc-name" name="name" placeholder="Misal: Selasar Perpustakaan Lantai 1" class="form-control-modern" required>
-          </div>
-
-          <div class="mb-3">
-            <label class="form-label-modern" for="loc-building">Nama Gedung Utama *</label>
-            <input type="text" id="loc-building" name="building" placeholder="Misal: Gedung Rektorat / Gedung Kuliah Terpadu" class="form-control-modern" required>
-          </div>
-
-          <div class="mb-3">
-            <label class="form-label-modern" for="loc-desc">Keterangan Tambahan</label>
-            <textarea id="loc-desc" name="description" placeholder="Petunjuk khusus lokasi (dekat tangga, lobi, dsb.)..." class="form-control-modern" rows="3"></textarea>
-          </div>
-
-          <button type="submit" class="btn-tactile btn-tactile-primary w-100 justify-content-center py-2">Tambah Lokasi</button>
-        </form>
-      </div>
+  <aside class="surface-card admin-sticky-aside">
+    <div class="surface-card-header">
+      <h2 class="surface-card-title font-display">Tambah Lokasi Kampus Baru</h2>
     </div>
-  </div>
+    <div class="surface-card-body">
+      <form action="<?= url('/admin/locations.php') ?>" method="POST">
+        <?= csrf_field() ?>
+        <input type="hidden" name="action" value="create">
+
+        <div class="mb-3">
+          <label class="form-label-modern" for="loc-name">Nama Spesifik Ruangan / Area *</label>
+          <input type="text" id="loc-name" name="name" placeholder="Misal: Selasar Perpustakaan Lantai 1" class="form-control-modern" required>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label-modern" for="loc-building">Nama Gedung Utama *</label>
+          <input type="text" id="loc-building" name="building" placeholder="Misal: Gedung Rektorat" class="form-control-modern" required>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label-modern" for="loc-desc">Keterangan Tambahan</label>
+          <textarea id="loc-desc" name="description" placeholder="Petunjuk khusus lokasi (dekat tangga, lobi, dsb.)..." class="form-control-modern" rows="3"></textarea>
+        </div>
+
+        <button type="submit" class="btn-tt btn-tt-primary w-100">Tambah Lokasi</button>
+      </form>
+    </div>
+  </aside>
 </div>

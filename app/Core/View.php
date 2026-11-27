@@ -10,28 +10,47 @@ class View
 
     public static function render(string $view, array $data = [], ?string $layout = 'layouts/main'): string
     {
-        extract($data);
-
-        $viewPath = dirname(__DIR__) . '/Views/' . str_replace('.', '/', $view) . '.php';
-        if (!file_exists($viewPath)) {
-            throw new \RuntimeException("View file not found: {$viewPath}");
+        $__viewPath = dirname(__DIR__) . '/Views/' . str_replace('.', '/', $view) . '.php';
+        if (!file_exists($__viewPath)) {
+            throw new \RuntimeException("View file not found: {$__viewPath}");
         }
 
+        $__prevSections = self::$sections;
+        $__prevCurrent = self::$currentSection;
+        $__prevLayout = self::$layout;
+        $__obLevel = ob_get_level();
+
+        self::$sections = [];
+        self::$currentSection = null;
         self::$layout = $layout;
-        ob_start();
-        require $viewPath;
-        $content = ob_get_clean();
 
-        if (self::$layout !== null) {
-            $layoutPath = dirname(__DIR__) . '/Views/' . str_replace('.', '/', self::$layout) . '.php';
-            if (file_exists($layoutPath)) {
-                ob_start();
-                require $layoutPath;
-                return ob_get_clean();
+        try {
+            extract($data, EXTR_SKIP);
+
+            ob_start();
+            require $__viewPath;
+            $content = ob_get_clean();
+
+            if (self::$layout !== null) {
+                $__layoutPath = dirname(__DIR__) . '/Views/' . str_replace('.', '/', self::$layout) . '.php';
+                if (file_exists($__layoutPath)) {
+                    ob_start();
+                    require $__layoutPath;
+                    return (string)ob_get_clean();
+                }
             }
-        }
 
-        return $content;
+            return (string)$content;
+        } catch (\Throwable $e) {
+            while (ob_get_level() > $__obLevel) {
+                ob_end_clean();
+            }
+            throw $e;
+        } finally {
+            self::$sections = $__prevSections;
+            self::$currentSection = $__prevCurrent;
+            self::$layout = $__prevLayout;
+        }
     }
 
     public static function setLayout(?string $layout): void
@@ -41,6 +60,9 @@ class View
 
     public static function startSection(string $name): void
     {
+        if (self::$currentSection !== null) {
+            throw new \RuntimeException('Nested sections are not supported.');
+        }
         self::$currentSection = $name;
         ob_start();
     }

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Core\Database;
+use App\Core\UploadStorage;
 
 class ReportImage
 {
@@ -32,11 +33,8 @@ class ReportImage
         $stmt->execute([$id]);
         $path = $stmt->fetchColumn();
 
-        if ($path) {
-            $fullPath = dirname(__DIR__, 2) . '/public/' . ltrim($path, '/');
-            if (file_exists($fullPath) && !str_contains($path, 'assets/images/demo_')) {
-                @unlink($fullPath);
-            }
+        if (is_string($path) && $path !== '') {
+            UploadStorage::deleteStoredFile($path);
         }
 
         $delStmt = Database::getConnection()->prepare('DELETE FROM report_images WHERE id = ?');

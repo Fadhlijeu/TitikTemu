@@ -1,92 +1,174 @@
 <div class="row justify-content-center">
   <div class="col-12 col-lg-9">
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="page-header-actions">
       <div>
-        <h1 class="h3 fw-bold text-dark font-display mb-1">Edit Laporan #<?= e($report['reference_code']) ?></h1>
-        <p class="text-muted small mb-0">Perbarui rincian informasi laporan barang yang Anda buat.</p>
+        <h1 class="h3 fw-bold font-display mb-1">Edit Laporan #<?= e($report['reference_code']) ?></h1>
+        <p class="tt-muted small mb-0">Perbarui rincian informasi laporan barang yang Anda buat.</p>
       </div>
-      <a href="<?= url('/item.php?id=' . $report['id']) ?>" class="btn-tactile btn-tactile-secondary btn-tactile-sm">&larr; Kembali</a>
+      <a href="<?= url('/item.php?id=' . (int)$report['id']) ?>" class="btn-tt btn-tt-secondary btn-tt-sm">&larr; Kembali</a>
     </div>
 
-    <div class="surface-card p-4 p-sm-5 mb-4">
-      <form action="<?= url('/report-edit.php') ?>" method="POST" enctype="multipart/form-data">
-        <?= csrf_field() ?>
-        <input type="hidden" name="id" value="<?= $report['id'] ?>">
+    <div class="surface-card mb-4">
+      <div class="surface-card-body">
+        <form action="<?= url('/report-edit.php') ?>" method="POST" enctype="multipart/form-data">
+          <?= csrf_field() ?>
+          <input type="hidden" name="id" value="<?= (int)$report['id'] ?>">
 
-        <div class="mb-3">
-          <label class="form-label-modern" for="edit-title">Nama Barang / Judul Laporan *</label>
-          <input type="text" id="edit-title" name="title" value="<?= e($report['title']) ?>" class="form-control-modern" required>
-        </div>
-
-        <div class="row g-3 mb-3">
-          <div class="col-md-6">
-            <label class="form-label-modern" for="edit-cat">Kategori Barang *</label>
-            <select id="edit-cat" name="category_id" class="form-select-modern" required>
-              <?php foreach ($categories as $cat): ?>
-                <option value="<?= $cat['id'] ?>" <?= $report['category_id'] == $cat['id'] ? 'selected' : '' ?>>
-                  <?= e($cat['name']) ?>
-                </option>
-              <?php endforeach; ?>
-            </select>
+          <div class="mb-3">
+            <label class="form-label-modern" for="edit-title">Nama Barang / Judul Laporan *</label>
+            <input
+              type="text"
+              id="edit-title"
+              name="title"
+              value="<?= e(old('title', (string)$report['title'])) ?>"
+              class="form-control-modern"
+              minlength="5"
+              maxlength="200"
+              required
+            >
           </div>
-          <div class="col-md-6">
-            <label class="form-label-modern" for="edit-loc">Lokasi Kampus *</label>
-            <select id="edit-loc" name="location_id" class="form-select-modern" required>
-              <?php foreach ($locations as $loc): ?>
-                <option value="<?= $loc['id'] ?>" <?= $report['location_id'] == $loc['id'] ? 'selected' : '' ?>>
-                  <?= e($loc['name']) ?> (<?= e($loc['building']) ?>)
-                </option>
-              <?php endforeach; ?>
-            </select>
+
+          <div class="form-grid-2 mb-3">
+            <div>
+              <label class="form-label-modern" for="edit-cat">Kategori Barang *</label>
+              <select id="edit-cat" name="category_id" class="form-select-modern" required>
+                <?php $selCat = (string)old('category_id', (string)$report['category_id']); ?>
+                <?php foreach ($categories as $cat): ?>
+                  <option value="<?= (int)$cat['id'] ?>" <?= $selCat === (string)$cat['id'] ? 'selected' : '' ?>>
+                    <?= e($cat['name']) ?>
+                  </option>
+                <?php endforeach; ?>
+              </select>
+            </div>
+            <div>
+              <label class="form-label-modern" for="edit-loc">Lokasi Kampus *</label>
+              <select id="edit-loc" name="location_id" class="form-select-modern" required>
+                <?php $selLoc = (string)old('location_id', (string)$report['location_id']); ?>
+                <?php foreach ($locations as $loc): ?>
+                  <option value="<?= (int)$loc['id'] ?>" <?= $selLoc === (string)$loc['id'] ? 'selected' : '' ?>>
+                    <?= e($loc['name']) ?> (<?= e($loc['building']) ?>)
+                  </option>
+                <?php endforeach; ?>
+              </select>
+            </div>
           </div>
-        </div>
 
-        <div class="row g-3 mb-3">
-          <div class="col-md-4">
-            <label class="form-label-modern" for="edit-date">Tanggal Kejadian *</label>
-            <input type="date" id="edit-date" name="event_date" value="<?= e($report['event_date']) ?>" class="form-control-modern" required>
+          <div class="form-grid-3 mb-3">
+            <div>
+              <label class="form-label-modern" for="edit-date">Tanggal Kejadian *</label>
+              <input
+                type="date"
+                id="edit-date"
+                name="event_date"
+                value="<?= e(old('event_date', (string)$report['event_date'])) ?>"
+                class="form-control-modern"
+                required
+              >
+            </div>
+            <div>
+              <label class="form-label-modern" for="edit-time">Perkiraan Waktu</label>
+              <?php
+              $rawTime = (string)old('event_time', (string)($report['event_time'] ?? ''));
+              $formattedTime = strlen($rawTime) >= 5 ? substr($rawTime, 0, 5) : $rawTime;
+              ?>
+              <input
+                type="time"
+                id="edit-time"
+                name="event_time"
+                value="<?= e($formattedTime) ?>"
+                class="form-control-modern"
+              >
+            </div>
+            <div>
+              <label class="form-label-modern" for="edit-color">Warna Utama</label>
+              <input
+                type="text"
+                id="edit-color"
+                name="color"
+                value="<?= e(old('color', (string)($report['color'] ?? ''))) ?>"
+                maxlength="60"
+                class="form-control-modern"
+              >
+            </div>
           </div>
-          <div class="col-md-4">
-            <label class="form-label-modern" for="edit-time">Perkiraan Waktu</label>
-            <input type="time" id="edit-time" name="event_time" value="<?= e($report['event_time']) ?>" class="form-control-modern">
+
+          <div class="mb-3">
+            <label class="form-label-modern" for="edit-brand">Merek / Brand Pabrikan</label>
+            <input
+              type="text"
+              id="edit-brand"
+              name="brand"
+              value="<?= e(old('brand', (string)($report['brand'] ?? ''))) ?>"
+              maxlength="100"
+              class="form-control-modern"
+            >
           </div>
-          <div class="col-md-4">
-            <label class="form-label-modern" for="edit-color">Warna Utama</label>
-            <input type="text" id="edit-color" name="color" value="<?= e($report['color']) ?>" class="form-control-modern">
+
+          <div class="mb-3">
+            <label class="form-label-modern" for="edit-desc">Deskripsi Lengkap *</label>
+            <textarea
+              id="edit-desc"
+              name="description"
+              rows="4"
+              class="form-control-modern"
+              minlength="15"
+              data-char-counter
+              data-min-length="15"
+              required
+            ><?= e(old('description', (string)$report['description'])) ?></textarea>
           </div>
-        </div>
 
-        <div class="mb-3">
-          <label class="form-label-modern" for="edit-brand">Merek / Brand Pabrikan</label>
-          <input type="text" id="edit-brand" name="brand" value="<?= e($report['brand']) ?>" class="form-control-modern">
-        </div>
-
-        <div class="mb-3">
-          <label class="form-label-modern" for="edit-desc">Deskripsi Lengkap *</label>
-          <textarea id="edit-desc" name="description" rows="4" class="form-control-modern" required><?= e($report['description']) ?></textarea>
-        </div>
-
-        <!-- Secret Details Box -->
-        <div class="secret-box-modern mb-3">
-          <div class="secret-box-header">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-            <label class="form-label-modern mb-0" style="color: #9a6507;" for="edit-secret">Ciri Khusus Rahasia / Kunci Verifikasi (Opsional)</label>
+          <div class="secret-box-modern">
+            <div class="secret-box-header">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+              <label class="form-label-modern mb-0" for="edit-secret">Ciri Khusus Rahasia / Kunci Verifikasi (Opsional)</label>
+            </div>
+            <textarea id="edit-secret" name="private_details" rows="2" class="form-control-modern"><?= e(old('private_details', (string)($report['private_details'] ?? ''))) ?></textarea>
           </div>
-          <textarea id="edit-secret" name="private_details" rows="2" class="form-control-modern bg-white"><?= e($report['private_details'] ?? '') ?></textarea>
-        </div>
 
-        <!-- Image Upload -->
-        <div class="mb-4">
-          <label class="form-label-modern" for="image-input">Tambah Foto Lampiran (Opsional, JPG/PNG/WebP)</label>
-          <input type="file" name="images[]" multiple accept="image/jpeg,image/png,image/webp,image/svg+xml" class="form-control-modern" id="image-input">
-          <div id="image-preview" class="d-flex gap-2 mt-2 flex-wrap"></div>
-        </div>
+          <?php if (!empty($report['images'])): ?>
+            <div class="mb-3">
+              <span class="form-label-modern">Foto Saat Ini (Centang untuk menghapus)</span>
+              <div class="tt-upload-preview">
+                <?php foreach ($report['images'] as $img): ?>
+                  <label class="tt-upload-thumb">
+                    <img src="<?= asset($img['image_path']) ?>" alt="Lampiran <?= e($report['title']) ?>" class="tt-upload-thumb-img">
+                    <span class="small tt-muted d-inline-flex align-items-center gap-1">
+                      <input type="checkbox" name="delete_images[]" value="<?= (int)$img['id'] ?>">
+                      Hapus
+                    </span>
+                  </label>
+                <?php endforeach; ?>
+              </div>
+            </div>
+          <?php endif; ?>
 
-        <div class="d-flex justify-content-end gap-2 border-top pt-3">
-          <a href="<?= url('/item.php?id=' . $report['id']) ?>" class="btn-tactile btn-tactile-secondary">Batal</a>
-          <button type="submit" class="btn-tactile btn-tactile-primary">Simpan Perubahan</button>
-        </div>
-      </form>
+          <div class="mb-4">
+            <label class="form-label-modern" for="image-input">Tambah Foto Lampiran Baru (Maks Total 4 Gambar, JPG/PNG/WebP)</label>
+            <div class="tt-upload-dropzone">
+              <input
+                type="file"
+                name="images[]"
+                multiple
+                accept="image/jpeg,image/png,image/webp"
+                class="form-control-modern"
+                id="image-input"
+                data-upload-input
+                data-max-files="4"
+                data-max-size-mb="5"
+                data-upload-preview="#image-preview"
+              >
+              <div class="form-hint">Maksimal 4 berkas total per laporan. SVG tidak diizinkan.</div>
+              <div id="image-preview" class="tt-upload-preview" data-upload-preview></div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 border-top pt-3">
+            <a href="<?= url('/item.php?id=' . (int)$report['id']) ?>" class="btn-tt btn-tt-secondary">Batal</a>
+            <button type="submit" class="btn-tt btn-tt-primary">Simpan Perubahan</button>
+          </div>
+        </form>
+      </div>
     </div>
   </div>
 </div>

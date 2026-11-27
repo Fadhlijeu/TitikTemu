@@ -1,0 +1,1089 @@
+{
+  "timestamp": "2026-11-27T00:40:25.324322+00:00",
+  "base_url": "http://127.0.0.1:8000",
+  "passed": true,
+  "static_checks": {
+    "passed": true,
+    "violations_count": 0,
+    "violations": [],
+    "advisories_count": 0,
+    "advisories": [],
+    "scanned_css": [
+      {
+        "file": "public/assets/css/main.css",
+        "active": true,
+        "has_reduced_motion": true,
+        "violations": 0
+      }
+    ],
+    "scanned_js": [
+      {
+        "file": "public/assets/js/main.js",
+        "active": true,
+        "has_reduced_motion": true
+      }
+    ],
+    "advisory_view_hygiene": {
+      "inline_style_attrs": 0,
+      "inline_confirm_or_onclick": 0,
+      "legacy_var_color_refs": 0,
+      "ui_emoji_markers": 0
+    }
+  },
+  "runtime_checks": {
+    "executed": true,
+    "passed": true,
+    "browser_channel": "chrome",
+    "discovered_ids": {
+      "public_item_id": 7,
+      "student_editable_id": 8,
+      "student_claimable_id": 7,
+      "admin_report_id": 8,
+      "admin_claim_id": 3
+    },
+    "routes": [
+      {
+        "route_key": "landing",
+        "path": "/",
+        "viewport": "1440x900",
+        "passed": true,
+        "status": 200,
+        "expected_status": 200,
+        "final_url": "http://127.0.0.1:8000/",
+        "console_errors": [],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "landing_desktop.png",
+          "public_overview_desktop.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "landing",
+        "path": "/",
+        "viewport": "390x844",
+        "passed": true,
+        "status": 200,
+        "expected_status": 200,
+        "final_url": "http://127.0.0.1:8000/",
+        "console_errors": [],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "landing_mobile.png",
+          "public_overview_mobile.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "browse",
+        "path": "/browse.php",
+        "viewport": "1440x900",
+        "passed": true,
+        "status": 200,
+        "expected_status": 200,
+        "final_url": "http://127.0.0.1:8000/browse.php",
+        "console_errors": [],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "browse_desktop.png",
+          "browse_items_desktop.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "browse",
+        "path": "/browse.php",
+        "viewport": "390x844",
+        "passed": true,
+        "status": 200,
+        "expected_status": 200,
+        "final_url": "http://127.0.0.1:8000/browse.php",
+        "console_errors": [],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "browse_mobile.png",
+          "browse_items_mobile.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "item_detail",
+        "path": "/item.php?id=7",
+        "viewport": "1440x900",
+        "passed": true,
+        "status": 200,
+        "expected_status": 200,
+        "final_url": "http://127.0.0.1:8000/item.php?id=7",
+        "console_errors": [],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "item_detail_desktop.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "item_detail",
+        "path": "/item.php?id=7",
+        "viewport": "390x844",
+        "passed": true,
+        "status": 200,
+        "expected_status": 200,
+        "final_url": "http://127.0.0.1:8000/item.php?id=7",
+        "console_errors": [],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "item_detail_mobile.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "public_404",
+        "path": "/item.php?id=999999",
+        "viewport": "1440x900",
+        "passed": true,
+        "status": 404,
+        "expected_status": 404,
+        "final_url": "http://127.0.0.1:8000/item.php?id=999999",
+        "console_errors": [
+          "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        ],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "public_404_desktop.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "public_404",
+        "path": "/item.php?id=999999",
+        "viewport": "390x844",
+        "passed": true,
+        "status": 404,
+        "expected_status": 404,
+        "final_url": "http://127.0.0.1:8000/item.php?id=999999",
+        "console_errors": [
+          "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        ],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "public_404_mobile.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "auth_login",
+        "path": "/login.php",
+        "viewport": "1440x900",
+        "passed": true,
+        "status": 200,
+        "expected_status": 200,
+        "final_url": "http://127.0.0.1:8000/login.php",
+        "console_errors": [],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "auth_login_desktop.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "auth_login",
+        "path": "/login.php",
+        "viewport": "390x844",
+        "passed": true,
+        "status": 200,
+        "expected_status": 200,
+        "final_url": "http://127.0.0.1:8000/login.php",
+        "console_errors": [],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "auth_login_mobile.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "auth_register",
+        "path": "/register.php",
+        "viewport": "1440x900",
+        "passed": true,
+        "status": 200,
+        "expected_status": 200,
+        "final_url": "http://127.0.0.1:8000/register.php",
+        "console_errors": [],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "auth_register_desktop.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "auth_register",
+        "path": "/register.php",
+        "viewport": "390x844",
+        "passed": true,
+        "status": 200,
+        "expected_status": 200,
+        "final_url": "http://127.0.0.1:8000/register.php",
+        "console_errors": [],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "auth_register_mobile.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "student_dashboard",
+        "path": "/dashboard.php",
+        "viewport": "1440x900",
+        "passed": true,
+        "status": 200,
+        "expected_status": 200,
+        "final_url": "http://127.0.0.1:8000/dashboard.php",
+        "console_errors": [],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "student_dashboard_desktop.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "student_dashboard",
+        "path": "/dashboard.php",
+        "viewport": "390x844",
+        "passed": true,
+        "status": 200,
+        "expected_status": 200,
+        "final_url": "http://127.0.0.1:8000/dashboard.php",
+        "console_errors": [],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "student_dashboard_mobile.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "student_report_create_lost",
+        "path": "/report-create.php?type=lost",
+        "viewport": "1440x900",
+        "passed": true,
+        "status": 200,
+        "expected_status": 200,
+        "final_url": "http://127.0.0.1:8000/report-create.php?type=lost",
+        "console_errors": [],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "student_report_create_lost_desktop.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "student_report_create_lost",
+        "path": "/report-create.php?type=lost",
+        "viewport": "390x844",
+        "passed": true,
+        "status": 200,
+        "expected_status": 200,
+        "final_url": "http://127.0.0.1:8000/report-create.php?type=lost",
+        "console_errors": [],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "student_report_create_lost_mobile.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "student_report_create_found",
+        "path": "/report-create.php?type=found",
+        "viewport": "1440x900",
+        "passed": true,
+        "status": 200,
+        "expected_status": 200,
+        "final_url": "http://127.0.0.1:8000/report-create.php?type=found",
+        "console_errors": [],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "student_report_create_found_desktop.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "student_report_create_found",
+        "path": "/report-create.php?type=found",
+        "viewport": "390x844",
+        "passed": true,
+        "status": 200,
+        "expected_status": 200,
+        "final_url": "http://127.0.0.1:8000/report-create.php?type=found",
+        "console_errors": [],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "student_report_create_found_mobile.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "student_report_edit",
+        "path": "/report-edit.php?id=8",
+        "viewport": "1440x900",
+        "passed": true,
+        "status": 200,
+        "expected_status": 200,
+        "final_url": "http://127.0.0.1:8000/report-edit.php?id=8",
+        "console_errors": [],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "student_report_edit_desktop.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "student_report_edit",
+        "path": "/report-edit.php?id=8",
+        "viewport": "390x844",
+        "passed": true,
+        "status": 200,
+        "expected_status": 200,
+        "final_url": "http://127.0.0.1:8000/report-edit.php?id=8",
+        "console_errors": [],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "student_report_edit_mobile.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "student_claim_create",
+        "path": "/claim-create.php?report_id=7",
+        "viewport": "1440x900",
+        "passed": true,
+        "status": 200,
+        "expected_status": 200,
+        "final_url": "http://127.0.0.1:8000/claim-create.php?report_id=7",
+        "console_errors": [],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "student_claim_create_desktop.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "student_claim_create",
+        "path": "/claim-create.php?report_id=7",
+        "viewport": "390x844",
+        "passed": true,
+        "status": 200,
+        "expected_status": 200,
+        "final_url": "http://127.0.0.1:8000/claim-create.php?report_id=7",
+        "console_errors": [],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "student_claim_create_mobile.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "student_claims",
+        "path": "/claims.php",
+        "viewport": "1440x900",
+        "passed": true,
+        "status": 200,
+        "expected_status": 200,
+        "final_url": "http://127.0.0.1:8000/claims.php",
+        "console_errors": [],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "student_claims_desktop.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "student_claims",
+        "path": "/claims.php",
+        "viewport": "390x844",
+        "passed": true,
+        "status": 200,
+        "expected_status": 200,
+        "final_url": "http://127.0.0.1:8000/claims.php",
+        "console_errors": [],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "student_claims_mobile.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "student_profile",
+        "path": "/profile.php",
+        "viewport": "1440x900",
+        "passed": true,
+        "status": 200,
+        "expected_status": 200,
+        "final_url": "http://127.0.0.1:8000/profile.php",
+        "console_errors": [],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "student_profile_desktop.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "student_profile",
+        "path": "/profile.php",
+        "viewport": "390x844",
+        "passed": true,
+        "status": 200,
+        "expected_status": 200,
+        "final_url": "http://127.0.0.1:8000/profile.php",
+        "console_errors": [],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "student_profile_mobile.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "admin_overview",
+        "path": "/admin/index.php",
+        "viewport": "1440x900",
+        "passed": true,
+        "status": 200,
+        "expected_status": 200,
+        "final_url": "http://127.0.0.1:8000/admin/index.php",
+        "console_errors": [],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "admin_overview_desktop.png",
+          "admin_dashboard_desktop.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "admin_overview",
+        "path": "/admin/index.php",
+        "viewport": "390x844",
+        "passed": true,
+        "status": 200,
+        "expected_status": 200,
+        "final_url": "http://127.0.0.1:8000/admin/index.php",
+        "console_errors": [],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "admin_overview_mobile.png",
+          "admin_dashboard_mobile.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "admin_reports",
+        "path": "/admin/reports.php",
+        "viewport": "1440x900",
+        "passed": true,
+        "status": 200,
+        "expected_status": 200,
+        "final_url": "http://127.0.0.1:8000/admin/reports.php",
+        "console_errors": [],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "admin_reports_desktop.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "admin_reports",
+        "path": "/admin/reports.php",
+        "viewport": "390x844",
+        "passed": true,
+        "status": 200,
+        "expected_status": 200,
+        "final_url": "http://127.0.0.1:8000/admin/reports.php",
+        "console_errors": [],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "admin_reports_mobile.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "admin_report_detail",
+        "path": "/admin/report-detail.php?id=8",
+        "viewport": "1440x900",
+        "passed": true,
+        "status": 200,
+        "expected_status": 200,
+        "final_url": "http://127.0.0.1:8000/admin/report-detail.php?id=8",
+        "console_errors": [],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "admin_report_detail_desktop.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "admin_report_detail",
+        "path": "/admin/report-detail.php?id=8",
+        "viewport": "390x844",
+        "passed": true,
+        "status": 200,
+        "expected_status": 200,
+        "final_url": "http://127.0.0.1:8000/admin/report-detail.php?id=8",
+        "console_errors": [],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "admin_report_detail_mobile.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "admin_claims",
+        "path": "/admin/claims.php",
+        "viewport": "1440x900",
+        "passed": true,
+        "status": 200,
+        "expected_status": 200,
+        "final_url": "http://127.0.0.1:8000/admin/claims.php",
+        "console_errors": [],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "admin_claims_desktop.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "admin_claims",
+        "path": "/admin/claims.php",
+        "viewport": "390x844",
+        "passed": true,
+        "status": 200,
+        "expected_status": 200,
+        "final_url": "http://127.0.0.1:8000/admin/claims.php",
+        "console_errors": [],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "admin_claims_mobile.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "admin_claim_review",
+        "path": "/admin/claim-review.php?id=3",
+        "viewport": "1440x900",
+        "passed": true,
+        "status": 200,
+        "expected_status": 200,
+        "final_url": "http://127.0.0.1:8000/admin/claim-review.php?id=3",
+        "console_errors": [],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "claim_review_desktop.png",
+          "claim_verification_desktop.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "admin_claim_review",
+        "path": "/admin/claim-review.php?id=3",
+        "viewport": "390x844",
+        "passed": true,
+        "status": 200,
+        "expected_status": 200,
+        "final_url": "http://127.0.0.1:8000/admin/claim-review.php?id=3",
+        "console_errors": [],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "claim_review_mobile.png",
+          "claim_verification_mobile.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "admin_categories",
+        "path": "/admin/categories.php",
+        "viewport": "1440x900",
+        "passed": true,
+        "status": 200,
+        "expected_status": 200,
+        "final_url": "http://127.0.0.1:8000/admin/categories.php",
+        "console_errors": [],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "admin_categories_desktop.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "admin_categories",
+        "path": "/admin/categories.php",
+        "viewport": "390x844",
+        "passed": true,
+        "status": 200,
+        "expected_status": 200,
+        "final_url": "http://127.0.0.1:8000/admin/categories.php",
+        "console_errors": [],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "admin_categories_mobile.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "admin_locations",
+        "path": "/admin/locations.php",
+        "viewport": "1440x900",
+        "passed": true,
+        "status": 200,
+        "expected_status": 200,
+        "final_url": "http://127.0.0.1:8000/admin/locations.php",
+        "console_errors": [],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "admin_locations_desktop.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "admin_locations",
+        "path": "/admin/locations.php",
+        "viewport": "390x844",
+        "passed": true,
+        "status": 200,
+        "expected_status": 200,
+        "final_url": "http://127.0.0.1:8000/admin/locations.php",
+        "console_errors": [],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "admin_locations_mobile.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "admin_users",
+        "path": "/admin/users.php",
+        "viewport": "1440x900",
+        "passed": true,
+        "status": 200,
+        "expected_status": 200,
+        "final_url": "http://127.0.0.1:8000/admin/users.php",
+        "console_errors": [],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "admin_users_desktop.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "admin_users",
+        "path": "/admin/users.php",
+        "viewport": "390x844",
+        "passed": true,
+        "status": 200,
+        "expected_status": 200,
+        "final_url": "http://127.0.0.1:8000/admin/users.php",
+        "console_errors": [],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "admin_users_mobile.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "admin_activity",
+        "path": "/admin/activity.php",
+        "viewport": "1440x900",
+        "passed": true,
+        "status": 200,
+        "expected_status": 200,
+        "final_url": "http://127.0.0.1:8000/admin/activity.php",
+        "console_errors": [],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "admin_activity_desktop.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "admin_activity",
+        "path": "/admin/activity.php",
+        "viewport": "390x844",
+        "passed": true,
+        "status": 200,
+        "expected_status": 200,
+        "final_url": "http://127.0.0.1:8000/admin/activity.php",
+        "console_errors": [],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "admin_activity_mobile.png"
+        ],
+        "reasons": []
+      }
+    ],
+    "narrow_320_checks": [
+      {
+        "route_key": "landing",
+        "path": "/",
+        "viewport": "320x720",
+        "status": 200,
+        "overflow_px": 0,
+        "passed": true
+      },
+      {
+        "route_key": "browse",
+        "path": "/browse.php",
+        "viewport": "320x720",
+        "status": 200,
+        "overflow_px": 0,
+        "passed": true
+      },
+      {
+        "route_key": "item_detail",
+        "path": "/item.php?id=7",
+        "viewport": "320x720",
+        "status": 200,
+        "overflow_px": 0,
+        "passed": true
+      },
+      {
+        "route_key": "auth_login",
+        "path": "/login.php",
+        "viewport": "320x720",
+        "status": 200,
+        "overflow_px": 0,
+        "passed": true
+      },
+      {
+        "route_key": "student_dashboard",
+        "path": "/dashboard.php",
+        "viewport": "320x720",
+        "status": 200,
+        "overflow_px": 0,
+        "passed": true
+      },
+      {
+        "route_key": "student_report_create_lost",
+        "path": "/report-create.php?type=lost",
+        "viewport": "320x720",
+        "status": 200,
+        "overflow_px": 0,
+        "passed": true
+      },
+      {
+        "route_key": "admin_overview",
+        "path": "/admin/index.php",
+        "viewport": "320x720",
+        "status": 200,
+        "overflow_px": 0,
+        "passed": true
+      },
+      {
+        "route_key": "admin_reports",
+        "path": "/admin/reports.php",
+        "viewport": "320x720",
+        "status": 200,
+        "overflow_px": 0,
+        "passed": true
+      },
+      {
+        "route_key": "admin_claim_review",
+        "path": "/admin/claim-review.php?id=3",
+        "viewport": "320x720",
+        "status": 200,
+        "overflow_px": 0,
+        "passed": true
+      }
+    ],
+    "interactive_checks": [
+      {
+        "name": "home_discovery_filter_tabs",
+        "passed": true,
+        "detail": "all=8, lost=3, found=5"
+      },
+      {
+        "name": "public_mobile_drawer",
+        "passed": true,
+        "detail": "Opened & closed cleanly on 390x844"
+      },
+      {
+        "name": "admin_mobile_drawer",
+        "passed": true,
+        "detail": "Opened & closed cleanly on 390x844"
+      },
+      {
+        "name": "item_gallery_switcher",
+        "passed": true,
+        "detail": "Single-image item (id=7); switcher skipped cleanly"
+      },
+      {
+        "name": "navbar_user_dropdown",
+        "passed": true,
+        "detail": "Dropdown opened cleanly"
+      },
+      {
+        "name": "prefers_reduced_motion_emulation",
+        "passed": true,
+        "detail": "opacities={'.hero-title': '1', '.hero-lead': '1', '.stats-ribbon': '1'}"
+      }
+    ]
+  }
+}

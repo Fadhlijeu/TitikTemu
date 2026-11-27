@@ -8,9 +8,11 @@
   <link rel="stylesheet" href="<?= asset('css/main.css') ?>">
 </head>
 <body>
+  <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
+
   <?php require dirname(__DIR__) . '/components/navbar.php'; ?>
 
-  <main class="app-container">
+  <main class="app-container" id="main-content" tabindex="-1">
     <?php require dirname(__DIR__) . '/components/alert.php'; ?>
     <?= $content ?>
   </main>

@@ -255,4 +255,31 @@
   - Menjalankan `tests/run_tests.php`: 17 Passed, 0 Failed (100% PASS).
   - Playwright visual capture menghasilkan screenshot desktop, mobile, dan full landing page di `docs/ui-review/`.
 
+---
+
+### SESSION 007 — 2026-11-27
+
+**Agent**: Antigravity Full-Stack Architect & Design Engineer (Solo Execution Mode)  
+**Task**: Upgrade komprehensif sistem backend, keamanan, workflow aplikasi, desain antarmuka terpadu, dan arsitektur motion/choreography (`/animate`, `/choreograph`) pada **TitikTemu**, diikuti verifikasi end-to-end dan visual Playwright hingga 100% PASS.
+
+#### Actions Taken
+- ✅ **Hardening Sistem Backend, Model, Validasi & Workflow:**
+  - Menambahkan tabel `notifications` pada `database/schema.sql` dan `database/titiktemu.sql`, menyelaraskan path gambar demo pada `database/seed.sql`, serta menyinkronkan database melalui `scripts/seed_demo.php`.
+  - Memperkuat lapisan inti: `Auth` (validasi user aktif & guard sesi), `Session`, `Validator` (`positive_int`, format tanggal/waktu ketat, `mb_strlen`, `exists`), `View`, dan `UploadStorage` (validasi MIME/konten ketat gambar PNG/JPG/WebP serta PDF, pemblokiran SVG XSS, pencegahan path traversal).
+  - Melengkapi model & layanan: `Notification`, `ItemMatcher` (rekomendasi pencocokan laporan kehilangan vs temuan berdasar kategori, lokasi/gedung, kata kunci sinonim, dan kedekatan tanggal), `Claim` (`submit` & `cancelByClaimant` atomik, guard kepemilikan `related_lost_report_id` dan penolakan otomatis klaim bersaing pada `approve`), `Report`, `ReportImage`, `StatusHistory` (`getRecentPublic`, `getFiltered` terpaginasi), `Category`, `Location`, dan `User`.
+  - Memperbarui seluruh controller (`AuthController`, `HomeController`, `BrowseController`, `ItemController`, `DashboardController`, `ReportController`, `ClaimController`, `AdminController`) serta menambahkan endpoint POST+CSRF `public/claim-cancel.php` dan `public/notifications-read.php`, proteksi `POST`+CSRF pada logout, visibilitas `pending_review`/`rejected`/`private_details`, serta proteksi kata sandi saat pembaruan profil.
+- ✅ **Sistem Desain Terpadu & Motion/Choreography (`public/assets/css/main.css` & `public/assets/js/main.js`):**
+  - Mengonsolidasikan stylesheet ke `public/assets/css/main.css` dan interaksi JS ke `public/assets/js/main.js`, serta menghapus aset CSS/JS duplikat lama dan `app/Views/components/topbar.php`.
+  - Menerapkan kurva `--ease-out`, animasi compositor-only, nol `transition: all`, gating hover di `@media (hover: hover) and (pointer: fine)`, serta dukungan `@media (prefers-reduced-motion: reduce)`.
+  - Membangun ulang seluruh layout (`main`, `dashboard`, `auth`, `admin`), komponen (`navbar`, `sidebar`, `item-card`, `pagination`, `alert`, `footer`), dan halaman `public/`, `auth/`, `student/`, serta `admin/` dengan `0` inline `style=`, `0` inline `on*=`, `0` legacy `var(--color-)`, dan `0` UI emoji.
+- ✅ **Temuan & Perbaikan Tahap Verifikasi Akhir:**
+  - Menambahkan `status_meta()` dan `status_label()` di `app/Helpers/helpers.php`, lalu mengubah badge riwayat transisi di linimasa `app/Views/public/item.php` dan `app/Views/admin/report-detail.php` menjadi badge netral agar tidak bentrok dengan `.status-chip` status aktif laporan.
+  - Memperbaiki entitas XML tidak valid (`&bull;` menjadi `&#8226;`) pada `public/assets/images/demo_evidence.svg` dan memvalidasi seluruh 12 file SVG di `public/assets/images/` sebagai XML valid.
+  - Memperbaiki override CSS `.form-control-modern.nav-search-input`, menambahkan `white-space: nowrap` pada `.status-chip`, `.badge-tag`, `.item-card-ref`, dan `.admin-env-badge`, serta memperluas grid aksi filter mobile pada `app/Views/public/browse.php` (`col-12 col-md-2`).
+  - Memperbarui `scripts/capture_ui_review.py` agar pesan console 404 bawaan browser pada rute yang mengharapkan HTTP `404` tidak dihitung gagal apabila nol kegagalan subresource (`same_origin_failures` kosong).
+- ✅ **Hasil Verifikasi Menyeluruh (After Final Edit):**
+  - **Unit & Integration Tests (`tests/run_tests.php`)**: `34 Passed, 0 Failed` (`100%`).
+  - **Full HTTP E2E Suite (`tests/e2e/run_e2e.py --reseed`)**: `17 Passed, 0 Failed` across Tiers 1–4 (`AppLog delta bytes: 0`, `AppLog errors: 0`).
+  - **Static & Playwright Audit (`scripts/capture_ui_review.py`)**: Static **PASS** (`0` violations, `0` advisories); Playwright Chrome **44/44** rute **PASS** (`1440x900` & `390x844`); **9/9** narrow check (`320x720`, `overflow=0px`) **PASS**; **6/6** interactive checks (`home_discovery_filter_tabs`, `public_mobile_drawer`, `admin_mobile_drawer`, `item_gallery_switcher`, `navbar_user_dropdown`, `prefers_reduced_motion_emulation`) **PASS**.
+
 

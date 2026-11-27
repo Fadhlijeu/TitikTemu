@@ -1,35 +1,42 @@
-<article class="card item-card">
+<?php
+$cardReport = $report ?? $item ?? [];
+$reportId = (int)($cardReport['id'] ?? 0);
+$reportType = (string)($cardReport['report_type'] ?? 'lost');
+$reportStatus = (string)($cardReport['status'] ?? 'published');
+$primaryImage = !empty($cardReport['primary_image']) ? (string)$cardReport['primary_image'] : 'assets/images/placeholder.svg';
+$detailUrl = url('/item.php?id=' . $reportId);
+?>
+<article class="item-card">
   <div class="item-card-media">
-    <img src="<?= asset($item['primary_image']) ?>" alt="<?= e($item['title']) ?>" class="item-card-img" loading="lazy">
+    <img src="<?= asset($primaryImage) ?>" alt="<?= e((string)($cardReport['title'] ?? 'Barang')) ?>" class="item-card-img" loading="lazy">
     <div class="item-card-badges">
-      <span class="badge-type-<?= $item['report_type'] ?>">
-        <?= $item['report_type'] === 'lost' ? 'HILANG' : 'DITEMUKAN' ?>
+      <span class="badge-tag <?= $reportType === 'lost' ? 'badge-lost' : 'badge-found' ?>">
+        <?= $reportType === 'lost' ? 'HILANG' : 'DITEMUKAN' ?>
       </span>
-      <?= status_badge($item['status']) ?>
+      <?= status_badge($reportStatus) ?>
     </div>
   </div>
 
-  <div class="item-card-body">
-    <div class="item-card-meta">
-      <span style="display: flex; align-items: center; gap: 0.25rem;">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-        <?= e($item['location_name']) ?>
-      </span>
-      &bull;
-      <span><?= format_date($item['event_date']) ?></span>
+  <div class="item-card-content">
+    <div class="item-card-topline">
+      <span class="item-card-category"><?= e((string)($cardReport['category_name'] ?? '')) ?></span>
+      <span class="item-card-date font-mono"><?= e(format_date($cardReport['event_date'] ?? null)) ?></span>
     </div>
 
     <h3 class="item-card-title">
-      <a href="<?= url('/item.php?id=' . $item['id']) ?>"><?= e($item['title']) ?></a>
+      <a href="<?= $detailUrl ?>" class="item-card-title-link"><?= e((string)($cardReport['title'] ?? '')) ?></a>
     </h3>
 
-    <p class="item-card-desc"><?= e($item['description']) ?></p>
+    <div class="item-card-location">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+      <span><?= e((string)($cardReport['location_name'] ?? '')) ?></span>
+    </div>
 
-    <div class="item-card-footer">
-      <span style="font-size: 0.78rem; font-family: var(--font-mono); color: var(--color-muted);">
-        #<?= e($item['reference_code']) ?>
-      </span>
-      <a href="<?= url('/item.php?id=' . $item['id']) ?>" class="btn btn-secondary btn-sm">Lihat Detail &rarr;</a>
+    <p class="item-card-desc"><?= e((string)($cardReport['description'] ?? '')) ?></p>
+
+    <div class="item-card-meta">
+      <span class="item-card-ref">#<?= e((string)($cardReport['reference_code'] ?? '')) ?></span>
+      <a href="<?= $detailUrl ?>" class="btn-tt btn-tt-secondary btn-tt-sm">Lihat Detail &rarr;</a>
     </div>
   </div>
 </article>

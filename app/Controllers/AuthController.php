@@ -15,7 +15,7 @@ class AuthController
     public function showLogin(): void
     {
         if (Auth::check()) {
-            redirect(url('/dashboard.php'));
+            redirect(url(Auth::isAdmin() ? '/admin/index.php' : '/dashboard.php'));
         }
 
         echo View::render('auth.login', [
@@ -25,13 +25,17 @@ class AuthController
 
     public function login(): void
     {
-        if (!CSRF::validate(Request::post('_token'))) {
+        if (!Request::isPost()) {
+            redirect(url('/login.php'));
+        }
+
+        if (!CSRF::validate((string)Request::post('_token', ''))) {
             Session::flash('error', 'Token keamanan sesi kedaluwarsa. Silakan muat ulang halaman.');
             redirect(url('/login.php'));
         }
 
-        $email = trim((string)Request::post('email'));
-        $password = (string)Request::post('password');
+        $email = trim((string)Request::post('email', ''));
+        $password = (string)Request::post('password', '');
 
         $validator = Validator::make([
             'email'    => $email,
@@ -49,22 +53,24 @@ class AuthController
 
         if (Auth::attempt($email, $password)) {
             Session::flash('success', 'Selamat datang kembali di TitikTemu!');
-            if (Auth::isAdmin()) {
-                redirect(url('/admin/index.php'));
-            } else {
-                redirect(url('/dashboard.php'));
-            }
+            redirect(url(Auth::isAdmin() ? '/admin/index.php' : '/dashboard.php'));
+        }
+
+        $existing = User::findByEmail($email);
+        if ($existing && (int)($existing['is_active'] ?? 1) !== 1 && password_verify($password, (string)$existing['password_hash'])) {
+            Session::flash('error', 'Akun Anda saat ini sedang dinonaktifkan oleh administrator.');
         } else {
             Session::flash('error', 'Email atau kata sandi tidak cocok. Silakan coba kembali.');
-            Session::flash('old', ['email' => $email]);
-            redirect(url('/login.php'));
         }
+
+        Session::flash('old', ['email' => $email]);
+        redirect(url('/login.php'));
     }
 
     public function showRegister(): void
     {
         if (Auth::check()) {
-            redirect(url('/dashboard.php'));
+            redirect(url(Auth::isAdmin() ? '/admin/index.php' : '/dashboard.php'));
         }
 
         echo View::render('auth.register', [
@@ -74,16 +80,20 @@ class AuthController
 
     public function register(): void
     {
-        if (!CSRF::validate(Request::post('_token'))) {
+        if (!Request::isPost()) {
+            redirect(url('/register.php'));
+        }
+
+        if (!CSRF::validate((string)Request::post('_token', ''))) {
             Session::flash('error', 'Token keamanan sesi kedaluwarsa. Silakan muat ulang halaman.');
             redirect(url('/register.php'));
         }
 
-        $fullName = trim((string)Request::post('full_name'));
-        $email = trim((string)Request::post('email'));
-        $password = (string)Request::post('password');
-        $passwordConfirm = (string)Request::post('password_confirmation');
-        $phone = trim((string)Request::post('phone'));
+        $fullName = trim((string)Request::post('full_name', ''));
+        $email = trim((string)Request::post('email', ''));
+        $password = (string)Request::post('password', '');
+        $passwordConfirm = (string)Request::post('password_confirmation', '');
+        $phone = trim((string)Request::post('phone', ''));
 
         $validator = Validator::make([
             'full_name'             => $fullName,
@@ -96,9 +106,10 @@ class AuthController
             'email'                 => 'required|email|max:150',
             'password'              => 'required|min:6',
             'password_confirmation' => 'required|matches:password',
+            'phone'                 => 'max:30',
         ]);
 
-        if (User::findByEmail($email)) {
+        if ($email !== '' && User::findByEmail($email)) {
             $validator->addError('email', 'Email tersebut sudah terdaftar di sistem.');
         }
 
@@ -116,7 +127,7 @@ class AuthController
             'full_name' => $fullName,
             'email'     => $email,
             'password'  => $password,
-            'phone'     => $phone ?: null,
+            'phone'     => $phone !== '' ? $phone : null,
             'role'      => 'student',
         ]);
 
@@ -124,14 +135,30 @@ class AuthController
             Auth::attempt($email, $password);
             Session::flash('success', 'Pendaftaran akun berhasil! Selamat datang di TitikTemu.');
             redirect(url('/dashboard.php'));
-        } else {
-            Session::flash('error', 'Gagal mendaftarkan akun. Silakan coba kembali beberapa saat lagi.');
-            redirect(url('/register.php'));
         }
+
+        Session::flash('error', 'Gagal mendaftarkan akun. Silakan coba kembali beberapa saat lagi.');
+        redirect(url('/register.php'));
     }
 
     public function logout(): void
     {
+        if (!Request::isPost()) {
+            if (Auth::check()) {
+                Session::flash('warning', 'Gunakan tombol Keluar pada menu akun untuk mengakhiri sesi.');
+                redirect(url(Auth::isAdmin() ? '/admin/index.php' : '/dashboard.php'));
+            }
+            redirect(url('/login.php'));
+        }
+
+        if (!CSRF::validate((string)Request::post('_token', ''))) {
+            Session::flash('error', 'Token keamanan sesi kedaluwarsa. Silakan ulangi dari menu akun.');
+            if (Auth::check()) {
+                redirect(url(Auth::isAdmin() ? '/admin/index.php' : '/dashboard.php'));
+            }
+            redirect(url('/login.php'));
+        }
+
         Auth::logout();
         Session::flash('success', 'Anda telah berhasil keluar dari sistem.');
         redirect(url('/login.php'));

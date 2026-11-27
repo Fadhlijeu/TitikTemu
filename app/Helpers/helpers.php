@@ -44,7 +44,7 @@ if (!function_exists('asset')) {
     function asset(string $path): string
     {
         $path = ltrim($path, '/');
-        if (str_starts_with($path, 'assets/')) {
+        if (str_starts_with($path, 'assets/') || str_starts_with($path, 'uploads/')) {
             return url('/' . $path);
         }
         return url('/assets/' . $path);
@@ -87,10 +87,26 @@ if (!function_exists('flash')) {
 }
 
 if (!function_exists('old')) {
-    function old(string $key, mixed $default = ''): mixed
+    function old(?string $key = null, mixed $default = ''): mixed
     {
-        $oldInputs = Session::get('__old_inputs', []);
-        return $oldInputs[$key] ?? $default;
+        static $cachedOld = null;
+
+        if ($key === null) {
+            $cachedOld = null;
+            return null;
+        }
+
+        $flashed = Session::flash('old');
+        if (is_array($flashed)) {
+            $cachedOld = $flashed;
+        }
+
+        if ($cachedOld === null) {
+            $legacy = Session::get('__old_inputs', []);
+            return is_array($legacy) ? ($legacy[$key] ?? $default) : $default;
+        }
+
+        return $cachedOld[$key] ?? $default;
     }
 }
 
@@ -127,23 +143,40 @@ if (!function_exists('format_datetime')) {
     }
 }
 
+if (!function_exists('status_meta')) {
+    /**
+     * @return array{label: string, class: string}
+     */
+    function status_meta(string $status): array
+    {
+        $map = [
+            'published'      => ['label' => 'Terbit', 'class' => 'chip-published'],
+            'pending_review' => ['label' => 'Menunggu Review', 'class' => 'chip-pending_review'],
+            'claim_pending'  => ['label' => 'Klaim Diproses', 'class' => 'chip-claim_pending'],
+            'returned'       => ['label' => 'Sudah Dikembalikan', 'class' => 'chip-returned'],
+            'resolved'       => ['label' => 'Selesai', 'class' => 'chip-resolved'],
+            'rejected'       => ['label' => 'Ditolak', 'class' => 'chip-rejected'],
+            'archived'       => ['label' => 'Diarsipkan', 'class' => 'chip-archived'],
+            'pending'        => ['label' => 'Menunggu Verifikasi', 'class' => 'chip-pending'],
+            'approved'       => ['label' => 'Disetujui', 'class' => 'chip-approved'],
+            'cancelled'      => ['label' => 'Dibatalkan', 'class' => 'chip-cancelled'],
+        ];
+
+        return $map[$status] ?? ['label' => ucfirst(str_replace('_', ' ', $status)), 'class' => 'chip-neutral'];
+    }
+}
+
+if (!function_exists('status_label')) {
+    function status_label(string $status): string
+    {
+        return status_meta($status)['label'];
+    }
+}
+
 if (!function_exists('status_badge')) {
     function status_badge(string $status): string
     {
-        $map = [
-            'published'      => ['label' => 'Terbit', 'class' => 'badge-published'],
-            'pending_review' => ['label' => 'Menunggu Review', 'class' => 'badge-pending'],
-            'claim_pending'  => ['label' => 'Klaim Diproses', 'class' => 'badge-claim-pending'],
-            'returned'       => ['label' => 'Sudah Dikembalikan', 'class' => 'badge-returned'],
-            'resolved'       => ['label' => 'Selesai', 'class' => 'badge-resolved'],
-            'rejected'       => ['label' => 'Ditolak', 'class' => 'badge-rejected'],
-            'archived'       => ['label' => 'Diarsipkan', 'class' => 'badge-archived'],
-            'pending'        => ['label' => 'Menunggu Verifikasi', 'class' => 'badge-pending'],
-            'approved'       => ['label' => 'Disetujui', 'class' => 'badge-returned'],
-            'cancelled'      => ['label' => 'Dibatalkan', 'class' => 'badge-archived'],
-        ];
-
-        $info = $map[$status] ?? ['label' => ucfirst($status), 'class' => 'badge-neutral'];
-        return '<span class="status-badge ' . $info['class'] . '">' . e($info['label']) . '</span>';
+        $info = status_meta($status);
+        return '<span class="status-chip ' . e($info['class']) . '">' . e($info['label']) . '</span>';
     }
 }
