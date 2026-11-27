@@ -296,6 +296,18 @@
     if (d === 'se') {
       return 'M ' + x + ' ' + y + ' L ' + x + ' ' + (y + r) + ' A ' + r + ' ' + r + ' 0 0 0 ' + (x + r) + ' ' + y + ' Z';
     }
+    if (d === 'wnw') {
+      return 'M ' + x + ' ' + y + ' L ' + x + ' ' + (y - r) + ' A ' + r + ' ' + r + ' 0 0 0 ' + (x - r) + ' ' + y + ' Z';
+    }
+    if (d === 'ene') {
+      return 'M ' + x + ' ' + y + ' L ' + x + ' ' + (y - r) + ' A ' + r + ' ' + r + ' 0 0 1 ' + (x + r) + ' ' + y + ' Z';
+    }
+    if (d === 'sse') {
+      return 'M ' + x + ' ' + y + ' L ' + (x + r) + ' ' + y + ' A ' + r + ' ' + r + ' 0 0 1 ' + x + ' ' + (y + r) + ' Z';
+    }
+    if (d === 'ssw') {
+      return 'M ' + x + ' ' + y + ' L ' + (x - r) + ' ' + y + ' A ' + r + ' ' + r + ' 0 0 0 ' + x + ' ' + (y + r) + ' Z';
+    }
     return 'M ' + x + ' ' + y + ' L ' + x + ' ' + (y + r) + ' A ' + r + ' ' + r + ' 0 0 1 ' + (x - r) + ' ' + y + ' Z';
   }
 
@@ -305,20 +317,42 @@
     var y = stair.y + 6;
     var w = stair.w - 12;
     var h = stair.h - 12;
-    var halfH = h / 2;
-    var turnW = 34;
-    var flightX = x + turnW;
-    var flightW = w - turnW - 4;
-    var steps = stair.steps || 10;
-    var stepX = flightW / steps;
+    var isVertical = (stair.orient === 'v');
 
-    // Warm stone backing & smooth U-turn landing
     g.appendChild(svgEl('rect', {
       x: x, y: y, width: w, height: h, rx: 6,
       fill: '#e2e8f0', stroke: '#64748b', 'stroke-width': 2
     }));
 
-    // Individual treads with subtle alternating bands
+    if (isVertical) {
+      // South-East Secondary Staircase: North-South treads matching diagram
+      var cols = stair.steps || 8;
+      var colW = (w - 8) / cols;
+      for (var c = 0; c < cols; c++) {
+        var cxPos = x + 4 + c * colW;
+        var vFill = (c % 2 === 0) ? '#f8fafc' : '#edf2f7';
+        g.appendChild(svgEl('rect', {
+          x: cxPos, y: y + 4, width: colW, height: h / 2 - 7,
+          fill: vFill, stroke: '#94a3b8', 'stroke-width': 1
+        }));
+        g.appendChild(svgEl('rect', {
+          x: cxPos, y: y + h / 2 + 3, width: colW, height: h / 2 - 7,
+          fill: vFill, stroke: '#94a3b8', 'stroke-width': 1
+        }));
+      }
+      g.appendChild(svgEl('rect', {
+        x: x + 4, y: y + h / 2 - 3, width: w - 8, height: 6, rx: 3, fill: '#334155'
+      }));
+      return g;
+    }
+
+    var halfH = h / 2;
+    var turnW = 52;
+    var flightX = x + turnW;
+    var flightW = w - turnW - 4;
+    var steps = stair.steps || 9;
+    var stepX = flightW / steps;
+
     for (var i = 0; i < steps; i++) {
       var tx = flightX + i * stepX;
       var fillEven = (i % 2 === 0) ? '#f8fafc' : '#edf2f7';
@@ -338,7 +372,7 @@
       fill: '#334155'
     }));
     g.appendChild(svgEl('path', {
-      d: 'M ' + (flightX + 20) + ' ' + (y + halfH * 0.5) + ' Q ' + (x + 12) + ' ' + (y + halfH) + ' ' + (flightX + 20) + ' ' + (y + halfH * 1.5),
+      d: 'M ' + (flightX + 18) + ' ' + (y + halfH * 0.5) + ' Q ' + (x + 28) + ' ' + (y + halfH) + ' ' + (flightX + 18) + ' ' + (y + halfH * 1.5),
       fill: 'none', stroke: '#1d4ed8', 'stroke-width': 2.4, 'stroke-dasharray': '4 3'
     }));
 
@@ -482,8 +516,8 @@
 
   function renderCompassRose() {
     var cg = svgEl('g', { 'class': 'map-svg-compass', 'pointer-events': 'none' });
-    var cx = 162;
-    var cy = 675;
+    var cx = 232;
+    var cy = 740;
     cg.appendChild(svgEl('circle', {
       cx: cx, cy: cy, r: 52,
       fill: '#ffffff', stroke: '#94a3b8', 'stroke-width': 2
@@ -710,18 +744,66 @@
     });
     panZoomLayer.appendChild(roomsGroup);
 
-    // 4. Upgraded Staircase Treads & Arrows
+    // 4. Upgraded Staircase Treads, Labels (positioned cleanly so never overlaps Kaca Tangga!), & Dashed Void Railings
     var stairsGroup = svgEl('g', { id: 'map-svg-stairs-layer', 'pointer-events': 'none' });
     (geom.stairs || []).forEach(function (st) {
       stairsGroup.appendChild(renderStaircaseSymbol(st));
-      stairsGroup.appendChild(svgEl('text', {
-        'class': 'map-stair-caption',
-        x: st.x + st.w / 2,
-        y: st.y + st.h + 22,
-        'text-anchor': 'middle'
-      }, st.label || 'Tangga Barat'));
+      if (st.orient === 'v') {
+        stairsGroup.appendChild(svgEl('text', {
+          'class': 'map-stair-caption',
+          x: st.x - 45,
+          y: st.y + st.h - 24,
+          'text-anchor': 'middle'
+        }, 'Tangga'));
+        stairsGroup.appendChild(svgEl('text', {
+          'class': 'map-stair-caption',
+          x: st.x - 45,
+          y: st.y + st.h - 10,
+          'text-anchor': 'middle'
+        }, 'Tenggara'));
+      } else {
+        // Place "Tangga Barat" inside left landing space cleanly away from South Kaca Tangga!
+        stairsGroup.appendChild(svgEl('text', {
+          'class': 'map-stair-caption',
+          x: st.x + 28,
+          y: st.y + st.h / 2 + 4,
+          'text-anchor': 'middle',
+          transform: 'rotate(-90 ' + (st.x + 28) + ' ' + (st.y + st.h / 2) + ')'
+        }, st.label || 'Tangga Barat'));
+      }
     });
     panZoomLayer.appendChild(stairsGroup);
+
+    // 4b. Lantai 2 Dashed Guardrail / Pagar Void Atrium separating Selasar from Lobby overlook
+    var railingsGroup = svgEl('g', { id: 'map-svg-railings-layer', 'pointer-events': 'none' });
+    (geom.railings || []).forEach(function (rl) {
+      railingsGroup.appendChild(svgEl('line', {
+        x1: rl.x1, y1: rl.y1, x2: rl.x2, y2: rl.y2,
+        stroke: '#475569',
+        'stroke-width': 6,
+        'stroke-dasharray': '14 9',
+        'stroke-linecap': 'round',
+        'class': 'map-svg-railing'
+      }));
+      railingsGroup.appendChild(svgEl('line', {
+        x1: rl.x1, y1: rl.y1, x2: rl.x2, y2: rl.y2,
+        stroke: '#94a3b8',
+        'stroke-width': 2,
+        'stroke-dasharray': '14 9',
+        'stroke-linecap': 'round'
+      }));
+      if (rl.label) {
+        var rmx = (rl.x1 + rl.x2) / 2 - 14;
+        var rmy = (rl.y1 + rl.y2) / 2;
+        railingsGroup.appendChild(svgEl('text', {
+          x: rmx, y: rmy,
+          'text-anchor': 'middle',
+          transform: 'rotate(-90 ' + rmx + ' ' + rmy + ')',
+          'class': 'map-glass-label'
+        }, rl.label));
+      }
+    });
+    panZoomLayer.appendChild(railingsGroup);
 
     // 5. Door swing arcs ('D') + subtle continuous wall jamb threshold lintels
     var doorsGroup = svgEl('g', { id: 'map-svg-doors-layer', 'pointer-events': 'none' });
@@ -1060,7 +1142,7 @@
       var pad = inset || 0;
       var minX = -11 + pad;
       var maxX = 11 - pad;
-      var notchX = -4.6 + pad;
+      var notchX = -2.38 + pad;
       var minZ = -14 + pad;
       var midZ = 0.0 - pad;
       var maxZ = 14 - pad;
@@ -1133,10 +1215,10 @@
       var floors = bInfo.floors || [];
 
       var tanahKosong = new THREE.Mesh(
-        new THREE.BoxGeometry(6.4, 0.16, 14.0),
+        new THREE.BoxGeometry(8.6, 0.16, 14.0),
         new THREE.MeshStandardMaterial({ color: 0x86efac, roughness: 0.92 })
       );
-      tanahKosong.position.set(-7.8, 0.08, 7.0);
+      tanahKosong.position.set(-6.7, 0.08, 7.0);
       tanahKosong.receiveShadow = true;
       bldgRootGroup.add(tanahKosong);
 
@@ -1146,21 +1228,21 @@
       plinth.receiveShadow = true;
       bldgRootGroup.add(plinth);
 
-      var canopy = new THREE.Mesh(new THREE.BoxGeometry(7.5, 0.32, 3.2), matPurple);
-      canopy.position.set(3.2, 2.75, 15.6);
+      var canopy = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.32, 3.2), matPurple);
+      canopy.position.set(4.5, 2.75, 15.6);
       canopy.castShadow = true;
       bldgRootGroup.add(canopy);
       var canopyTrim = new THREE.Mesh(
-        new THREE.BoxGeometry(7.7, 0.12, 3.35),
+        new THREE.BoxGeometry(7.4, 0.12, 3.35),
         new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4 })
       );
-      canopyTrim.position.set(3.2, 2.95, 15.6);
+      canopyTrim.position.set(4.5, 2.95, 15.6);
       bldgRootGroup.add(canopyTrim);
 
       var pillarCoords = [
         [11.05, -14.05], [11.05, -7.0], [11.05, 0.0], [11.05, 7.0], [11.05, 14.05],
-        [-4.65, 14.05], [3.2, 14.05], [-4.65, 7.0], [-4.65, 0.0],
-        [-11.05, 0.0], [-11.05, -7.0], [-11.05, -14.05], [-3.5, -14.05], [3.8, -14.05]
+        [-2.38, 14.05], [4.5, 14.05], [-2.38, 7.0], [-2.38, 0.0],
+        [-11.05, 0.0], [-11.05, -7.0], [-11.05, -14.05], [-3.5, -14.05], [4.2, -14.05]
       ];
       var totalH = floors.length * (floorH + 0.08) + 0.5;
       pillarCoords.forEach(function (pt) {
@@ -1172,13 +1254,13 @@
       });
 
       // South-facing West Stairwell Blue Curtain Glass + North Corridor Glass between Lift 1 & Lift 2!
-      var southStairGlass = new THREE.Mesh(new THREE.BoxGeometry(4.4, totalH - 0.8, 0.32), matGlassBlue);
-      southStairGlass.position.set(-7.85, totalH / 2 + 0.25, 0.08);
+      var southStairGlass = new THREE.Mesh(new THREE.BoxGeometry(5.2, totalH - 0.8, 0.32), matGlassBlue);
+      southStairGlass.position.set(-6.8, totalH / 2 + 0.25, 0.08);
       southStairGlass.userData.isSpineCol = true;
       bldgRootGroup.add(southStairGlass);
 
       var northCorridorGlass = new THREE.Mesh(new THREE.BoxGeometry(2.3, totalH - 0.8, 0.32), matGlassBlue);
-      northCorridorGlass.position.set(-5.0, totalH / 2 + 0.25, -14.08);
+      northCorridorGlass.position.set(-5.3, totalH / 2 + 0.25, -14.08);
       northCorridorGlass.userData.isSpineCol = true;
       bldgRootGroup.add(northCorridorGlass);
 
@@ -1211,7 +1293,7 @@
             shade.position.set(11.3, floorH * 0.82, wz);
             fg.add(shade);
           });
-          [-0.8, 6.8].forEach(function (wx) {
+          [0.8, 7.6].forEach(function (wx) {
             var winS = new THREE.Mesh(new THREE.BoxGeometry(4.0, 1.35, 0.14), matGlassDark);
             winS.position.set(wx, floorH * 0.46, 14.02);
             fg.add(winS);
@@ -1222,10 +1304,10 @@
           // Inner-West windows facing Tanah Kosong + North-East exterior windows
           [3.5, 10.0].forEach(function (wz) {
             var winW = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.35, 3.8), matGlassDark);
-            winW.position.set(-4.66, floorH * 0.46, wz);
+            winW.position.set(-2.40, floorH * 0.46, wz);
             fg.add(winW);
             var shadeW = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.14, 4.3), matLedge);
-            shadeW.position.set(-4.95, floorH * 0.82, wz);
+            shadeW.position.set(-2.70, floorH * 0.82, wz);
             fg.add(shadeW);
           });
           [0.8, 7.4].forEach(function (wx) {

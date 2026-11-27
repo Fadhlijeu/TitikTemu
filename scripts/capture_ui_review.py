@@ -1143,15 +1143,23 @@ def run_interactive_checks(
         assert p.locator("#campus-floor-svg [data-room-code='K2-12FOY']").count() == 0, "Foyer should not exist on Lt 12"
         p.screenshot(path=str(DEFAULT_OUT_DIR / "campus_map_lt12_desktop.png"), full_page=False)
 
-        # Verify Lantai 2 Void Atrium & Lantai 4 9-classroom consistency
+        # Verify Lantai 1 (gap beside toilet + corridor window + 2 Lobby doors) & Lantai 2 (Void dashed railing + compact K2-202)
+        p.locator("[data-floor-btn='1']").first.click()
+        time.sleep(0.85)
+        assert p.locator("#campus-floor-svg [data-room-code='2105']").count() == 1, "Ruang 2105 missing on Lt 1"
+        p.screenshot(path=str(DEFAULT_OUT_DIR / "campus_map_lt1_desktop.png"), full_page=False)
+
         p.locator("[data-floor-btn='2']").first.click()
         time.sleep(0.85)
         assert p.locator("#campus-floor-svg [data-room-code='K2-2VOID']").count() == 1, "Missing Void Atrium on Lt 2"
+        assert p.locator("#campus-floor-svg .map-svg-railing").count() >= 1, "Missing dashed Void railing on Lt 2"
+        p.screenshot(path=str(DEFAULT_OUT_DIR / "campus_map_lt2_desktop.png"), full_page=False)
 
         p.locator("[data-floor-btn='4']").first.click()
         time.sleep(0.85)
         cls4 = p.locator("#campus-floor-svg .map-svg-room--classroom").count()
         assert cls4 == 9, f"Expected 9 classrooms on Lantai 4, got {cls4}"
+        assert p.locator("#campus-floor-svg [data-room-code='K2-4ST2']").count() == 1, "Missing SE Staircase on Lt 4"
         assert p.locator("#campus-floor-svg .map-svg-window").count() >= 6, "Exterior windows missing on Lt 4"
         p.screenshot(path=str(DEFAULT_OUT_DIR / "campus_map_lt4_desktop.png"), full_page=False)
 

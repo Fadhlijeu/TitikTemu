@@ -656,6 +656,26 @@
   - **HTTP E2E (`tests/e2e/run_e2e.py --reseed`)**: **17 / 17 PASS** (`AppLog delta bytes: 0`, `AppLog errors: 0`).
   - **Static & Playwright Audit (`scripts/capture_ui_review.py`)**: Static **PASS** (`0` violations); Chrome **46 / 46** rute **PASS**; **10 / 10** `320x720` **PASS**; **7 / 7** interactive checks **PASS** (`K2 floors=12, compass+lt3_prk+wc_mf+win=ok, search_jump=K2-1202, lt2_void=ok, lt4_classes=9, 3d_h=720px_locked`).
 
+---
+
+### SESSION 021 — 2026-11-28
+
+**Agent**: Antigravity Principal Design Engineer & Full-Stack Architect  
+**Task**: Penyelarasan denah ke **Skema Baru Lantai 4–11 (kecuali 6)** lengkap dengan perbaikan detail Lantai 1 (gap Toilet–2105, jendela koridor, dua pintu Lobi–gedung, tembok utuh Tangga–Security) & Lantai 2 (sambungan sudut Tangga–Ruangan Tengah tanpa merentangkan ruang & pagar putus-putus Void Atrium).
+
+#### Actions Taken
+- ✅ **Lantai 1 & Lantai 2 Presisi ([campus_map_data.php](file:///d:/PROJECT/TitikTemu/database/campus_map_data.php), [campus-map.js](file:///d:/PROJECT/TitikTemu/public/assets/js/campus-map.js)):**
+  - **Lantai 1**: Mempertahankan lorong gap di antara `Toilet Wanita` (`x=515..635`) & `Ruangan 2105` (`x=715..940, y=60..385`), menambahkan **jendela menghadap koridor** (`Jendela Koridor` di `x=715, y=225..360`), menghadirkan **dua pintu masuk** dari Lobi ke koridor gedung (`y=385, x=590 & x=686`), serta menutup penuh tembok selatan `y=535` menghubungkan `Tangga Barat` ke `Pos Security` (`x=60..405`) tanpa tembok hilang ataupun teks tumpang tindih.
+  - **Lantai 2**: Mengembalikan proporsi kompak `Ruangan Tengah Lantai 2` (`K2-202`, `x=405..565, w=160`) hanya tersambung di sudut barat-selatan `(405,535)` ke dinding tangga, serta menggambar **garis putus-putus pagar pengaman (`railings`)** antara `Selasar Lantai Dua` dan `Void Atrium` menghadap Lobi Lantai 1.
+- ✅ **Skema Baru Lantai 4–11 (kecuali 6) & Konsistensi Lantai 3–12 ([campus_map_data.php](file:///d:/PROJECT/TitikTemu/database/campus_map_data.php), [campus-map.js](file:///d:/PROJECT/TitikTemu/public/assets/js/campus-map.js), [seed.sql](file:///d:/PROJECT/TitikTemu/database/seed.sql), [titiktemu.sql](file:///d:/PROJECT/TitikTemu/database/titiktemu.sql)):**
+  - Menyelaraskan sumbu batang L-terbalik ke `x=405` (`Lift 1/Hall/Lift 2 [60..395] | Pintu Ganda Pembatas [x=405] | Toilet & Kelas 1–4 [405..655] | Koridor Utama [655..745] | Kelas Timur [745..940]`), sehingga tepat di depan `Tangga Barat` (`[60..300]`) terdapat gap/landing (`[300..405]`) lalu dinding depan `Kelas 1` / `2305` membentuk sudut **L** bersih ke selatan.
+  - Memetakan **Lantai 4, 5, 7, 8, 9, 10, 11** menjadi **4 Kelas Barat (`Kelas 1–4`)**, **5 Kelas Timur (`Kelas 5–9`, termasuk `K275`/`K276` Lt. 7)**, serta **Tangga Tenggara** di ujung selatan koridor; memetakan **Lantai 6** menjadi **4 Kelas Barat + 4 Kelas Timur + Jembatan Lt. 6**, serta **Lantai 3** menjaga `2305`, `Sekdos`, `Musholla`, `Jembatan Lt. 3`, `Perpustakaan`, dan `Ruang Praktikum` dalam satu grid struktural yang sama dan turut memperbarui proporsi 3D (`notchX=-2.38`).
+- ✅ **Verifikasi Lengkap ([run_tests.php](file:///d:/PROJECT/TitikTemu/tests/run_tests.php), [capture_ui_review.py](file:///d:/PROJECT/TitikTemu/scripts/capture_ui_review.py)):**
+  - **PHP Unit (`tests/run_tests.php`)**: **38 / 38 PASS (100%)** (`TC-36`, `TC-37` memvalidasi Lantai 1–12 baru).
+  - **HTTP E2E (`tests/e2e/run_e2e.py --reseed`)**: **17 / 17 PASS** (`AppLog delta bytes: 0`, `AppLog errors: 0`).
+  - **Static & Playwright Audit**: Static **PASS** (`0` violations); Chrome **46 / 46** rute **PASS**; **10 / 10** `320x720` **PASS**; semua alur interaktif **PASS**.
+
+
 
 
 

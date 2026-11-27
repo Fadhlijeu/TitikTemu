@@ -1082,7 +1082,10 @@ class TestSuite
         foreach ([4, 5, 7, 8, 9, 10, 11] as $stdFl) {
             $flData = CampusMap::getFloorPlan('K2', $stdFl);
             $cls = array_values(array_filter($flData['rooms'] ?? [], static fn($r) => $r['category'] === 'classroom'));
-            if (count($cls) !== 9) {
+            $stairs = array_values(array_filter($flData['rooms'] ?? [], static fn($r) => $r['category'] === 'staircase'));
+            $westCls = array_filter($cls, static fn($r) => ($r['geometry']['x'] ?? 0) === 405);
+            $eastCls = array_filter($cls, static fn($r) => ($r['geometry']['x'] ?? 0) === 745);
+            if (count($cls) !== 9 || count($westCls) !== 4 || count($eastCls) !== 5 || count($stairs) !== 2) {
                 $classCountsConsistent = false;
             }
         }
@@ -1095,7 +1098,7 @@ class TestSuite
 
         $this->assert(
             'TC-36',
-            'Floors 4-11 enforce 5 West / 4 East classroom consistency, while Floor 6 has Bridge+8 classes and Floor 3 has Sekdos, Perpus, Praktikum & Musholla',
+            'Floors 4-11 (excl. 6) follow new 4-West / 5-East + SE Stair schema; Floor 6 has Bridge+8 classes; Floor 3 has Sekdos, Perpus, Praktikum & Musholla',
             $classCountsConsistent
                 && count($lt6Cls) === 8
                 && in_array('K2-6JMB', $lt6Codes, true)
@@ -1105,7 +1108,7 @@ class TestSuite
                 && in_array('K2-3LIB', $lt3Codes, true)
                 && in_array('K2-3PRK', $lt3Codes, true)
                 && in_array('K2-3MSH', $lt3Codes, true),
-            '4-11(excl 6)=9 classes; Lt6=Bridge+8 classes; Lt3=0 classes + Sekdos/Perpus/Praktikum/Musholla',
+            '4-11(excl 6)=4W+5E classes+2 stairs; Lt6=Bridge+8 classes; Lt3=0 classes + Sekdos/Perpus/Praktikum/Musholla',
             'consistent=' . ($classCountsConsistent ? 'yes' : 'no') . ', lt6Cls=' . count($lt6Cls) . ', lt3Cls=' . count($lt3Cls)
         );
 
@@ -1121,9 +1124,13 @@ class TestSuite
         $lt12Stage = $lt12ByCode['K2-1202'] ?? null;
 
         $lt1StairWin = null;
+        $lt1CorrWin = null;
         foreach (($lt1['geometry']['windows'] ?? []) as $win) {
             if (($win['label'] ?? '') === 'Kaca Tangga') {
                 $lt1StairWin = $win;
+            }
+            if (($win['kind'] ?? '') === 'interior_window') {
+                $lt1CorrWin = $win;
             }
         }
         $lt4EastFlush = true;
@@ -1138,20 +1145,29 @@ class TestSuite
         $r1T1 = $lt1ByCode['K2-1T1'] ?? null;
         $r1T2 = $lt1ByCode['K2-1T2'] ?? null;
         $r202 = $lt2ByCode['K2-202'] ?? null;
+        $lt1LobbyDoors = array_filter(
+            $lt1['geometry']['doors'] ?? [],
+            static fn($d) => (int) ($d['y'] ?? 0) === 385 && (int) ($d['x'] ?? 0) >= 580
+        );
 
         $this->assert(
             'TC-37',
-            'Inverted-L footprint, facing lifts, South stair glass, exterior class windows, flush walls (2105/Lt2/East) & gendered wide WC',
+            'Lt1 Toilet-2105 gap + corridor window + 2 Lobby doors + continuous Tangga-Security wall; Lt2 corner join + Void dashed railing; Lt4 class ahead of stairs (L)',
             !empty($lt1['geometry']['footprintPolygon'])
                 && !empty($lt1['geometry']['outdoorLot'])
                 && !empty($lt1['geometry']['liftFacingDoors'])
                 && ($lt1StairWin['side'] ?? '') === 'south'
                 && (int) ($lt1StairWin['y1'] ?? 0) === 535
+                && $lt1CorrWin !== null
+                && count($lt1LobbyDoors) === 2
                 && !in_array('K2-1ST2', $lt1Codes, true)
-                && $r2105 !== null && (($r2105['geometry']['y'] ?? 0) + ($r2105['geometry']['h'] ?? 0)) === 385
-                && $r1T1 !== null && ($r1T1['geometry']['w'] ?? 0) >= 140 && ($r1T1['metadata']['gender'] ?? '') === 'male'
-                && $r1T2 !== null && ($r1T2['geometry']['w'] ?? 0) >= 140 && ($r1T2['metadata']['gender'] ?? '') === 'female'
-                && $r202 !== null && ($r202['geometry']['x'] ?? 0) === 255
+                && $r2105 !== null && $r1T2 !== null
+                && (($r2105['geometry']['x'] ?? 0) - (($r1T2['geometry']['x'] ?? 0) + ($r1T2['geometry']['w'] ?? 0))) >= 60
+                && (($r2105['geometry']['y'] ?? 0) + ($r2105['geometry']['h'] ?? 0)) === 385
+                && ($r1T1['geometry']['w'] ?? 0) >= 120 && ($r1T1['metadata']['gender'] ?? '') === 'male'
+                && ($r1T2['geometry']['w'] ?? 0) >= 120 && ($r1T2['metadata']['gender'] ?? '') === 'female'
+                && $r202 !== null && ($r202['geometry']['x'] ?? 0) === 405 && ($r202['geometry']['w'] ?? 0) === 160
+                && count($lt2['geometry']['railings'] ?? []) >= 1
                 && $lt4EastFlush
                 && count($lt4['geometry']['windows'] ?? []) >= 6
                 && ($lt3['geometry']['skybridge']['side'] ?? '') === 'east'
@@ -1159,10 +1175,11 @@ class TestSuite
                 && $lt2Void !== null && !empty($lt2Void['metadata']['is_void'])
                 && $lt12Stage !== null && $lt12Stage['category'] === 'stage' && str_contains($lt12Stage['room_name'], 'Panggung')
                 && !in_array('K2-12FOY', array_keys($lt12ByCode), true),
-            'Inverted-L + South Kaca Tangga + 2105 flush y=385 + WC>=140 M/F + Lt2 wall x=255 + East flush + Lt4 windows>=6',
-            '2105end=' . (($r2105['geometry']['y'] ?? 0) + ($r2105['geometry']['h'] ?? 0))
-                . ', stairSide=' . ($lt1StairWin['side'] ?? 'none')
-                . ', wcW=' . ($r1T1['geometry']['w'] ?? 0)
+            'Lt1 gap>=60+win+2doors; Lt2 x=405,w=160+railing; Lt4 L-wall ahead of stairs + windows>=6; Lt12 Panggung',
+            'gap2105=' . (($r2105['geometry']['x'] ?? 0) - (($r1T2['geometry']['x'] ?? 0) + ($r1T2['geometry']['w'] ?? 0)))
+                . ', corrWin=' . ($lt1CorrWin ? 'ok' : 'missing')
+                . ', lobbyDoors=' . count($lt1LobbyDoors)
+                . ', lt2Rail=' . count($lt2['geometry']['railings'] ?? [])
                 . ', lt4win=' . count($lt4['geometry']['windows'] ?? [])
         );
 
