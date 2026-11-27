@@ -709,7 +709,13 @@ def run_images_zip_refresh() -> None:
         return pil_out.size
 
     def build_hero_mist_layers() -> None:
-        """Build 2 atmospheric fractal mist/cloud RGBA PNGs for lower hero depth between wallet & sunglasses."""
+        """
+        Build 4 seamless atmospheric fractal cloud & dusk backdrop layers:
+        - mist-back.png: undulating alpine clouds behind wallet, center valley & sunglasses
+        - mist-front.png: tall organic cloud bridge straddling hero bottom down behind hands (zero hard line)
+        - handover-clouds-bg.png: rich nocturnal Bromo ridges + aurora + clouds filling the sky behind arms
+        - handover-mist-veil.png: subtle soft central cloud veil gently diffusing lower tumbler rim into dusk
+        """
         rng = np.random.default_rng(2026)
 
         def fbm_noise(h: int, w: int, octaves: tuple[tuple[int, float], ...]) -> np.ndarray:
@@ -723,57 +729,147 @@ def run_images_zip_refresh() -> None:
             acc = (acc - acc.min()) / max(1e-5, acc.max() - acc.min())
             return acc
 
-        w, hb, hf = 1800, 380, 270
+        w = 1800
         x_u = np.linspace(0.0, 1.0, w, dtype=np.float32)[None, :]
+        navy = np.array([8.0, 21.0, 56.0], dtype=np.float32)
 
-        # --- Back Mist Layer: Higher soft blue-silver/peach plumes rising cleanly behind wallet & sunglasses ---
+        # 1. Back Mist Layer (1800x400): sweeps across left, center & right; soft fade bottom (NO flat bar)
+        hb = 400
         y_b = np.linspace(0.0, 1.0, hb, dtype=np.float32)[:, None]
-        # Higher billows on outer thirds (wallet left, sunglasses right), gentle dip in center
-        ridge_b = 0.34 + 0.24 * np.exp(-((x_u - 0.14) / 0.14) ** 2) + 0.22 * np.exp(-((x_u - 0.86) / 0.14) ** 2)
-        ridge_b += 0.08 * np.sin(x_u * np.pi * 5.2 + 0.4)
-        cloud_n_b = fbm_noise(hb, w, ((260, 0.55), (120, 0.30), (54, 0.15)))
-        dist_b = (y_b - (1.0 - ridge_b)) + (cloud_n_b - 0.5) * 0.26
-        alpha_b = np.clip(dist_b / 0.36, 0.0, 1.0) ** 1.25 * 0.82
+        ridge_b = (
+            0.38
+            + 0.25 * np.exp(-((x_u - 0.14) / 0.15) ** 2)
+            + 0.14 * np.exp(-((x_u - 0.50) / 0.22) ** 2)
+            + 0.24 * np.exp(-((x_u - 0.86) / 0.15) ** 2)
+            + 0.06 * np.sin(x_u * np.pi * 5.2 + 0.4)
+        )
+        n_b = fbm_noise(hb, w, ((260, 0.50), (110, 0.32), (44, 0.18)))
+        dist_b = (y_b - (1.0 - ridge_b)) + (n_b - 0.5) * 0.28
+        alpha_b = np.clip(dist_b / 0.34, 0.0, 1.0) ** 1.15 * 0.84
+        # Smooth organic fade-out at bottom edge too so it never draws a sharp seam
+        alpha_b *= np.clip((1.0 - y_b) / 0.22, 0.0, 1.0)
         alpha_b = cv2.GaussianBlur(alpha_b, (21, 21), 5.0)
 
         col_l = np.array([138.0, 174.0, 216.0], dtype=np.float32)
-        col_m = np.array([152.0, 168.0, 206.0], dtype=np.float32)
+        col_m = np.array([156.0, 174.0, 214.0], dtype=np.float32)
         col_r = np.array([228.0, 198.0, 182.0], dtype=np.float32)
-        rgb_b = np.where(x_u[..., None] < 0.5,
-                         col_l * (1.0 - x_u[..., None] * 2.0) + col_m * (x_u[..., None] * 2.0),
-                         col_m * (2.0 - x_u[..., None] * 2.0) + col_r * (x_u[..., None] * 2.0 - 1.0))
-        # Darken base softly toward #081538 navy
-        navy = np.array([8.0, 21.0, 56.0], dtype=np.float32)
-        base_mix_b = np.clip((y_b - 0.62) / 0.38, 0.0, 1.0)[..., None]
-        rgb_b = rgb_b * (1.0 - base_mix_b * 0.72) + navy * (base_mix_b * 0.72)
+        rgb_b = np.where(
+            x_u[..., None] < 0.5,
+            col_l * (1.0 - x_u[..., None] * 2.0) + col_m * (x_u[..., None] * 2.0),
+            col_m * (2.0 - x_u[..., None] * 2.0) + col_r * (x_u[..., None] * 2.0 - 1.0),
+        )
+        rgb_b = rgb_b * (0.88 + 0.22 * n_b[:, :, None])
         rgba_b = np.dstack([np.clip(rgb_b, 0, 255), np.clip(alpha_b * 255.0, 0, 255)]).astype(np.uint8)
         Image.fromarray(rgba_b, mode="RGBA").save(COLLAGE_DIR / "mist-back.png", "PNG", optimize=True)
 
-        # --- Front Mist Veil: Wispy lower clouds veiling bottom ~45% of wallet & sunglasses & bridging seam ---
+        # 2. Front Two-Way Bridge Cloud Layer (1800x440): upper waves over wallet/center/sunglasses, lower wisps dissolve down behind hands
+        hf = 440
         y_f = np.linspace(0.0, 1.0, hf, dtype=np.float32)[:, None]
-        ridge_f = 0.36 + 0.34 * np.exp(-((x_u - 0.10) / 0.13) ** 2) + 0.34 * np.exp(-((x_u - 0.90) / 0.13) ** 2)
-        ridge_f += 0.09 * np.cos(x_u * np.pi * 6.4) + 0.05 * np.sin(x_u * np.pi * 11.0)
-        cloud_n_f = fbm_noise(hf, w, ((220, 0.46), (96, 0.30), (38, 0.24)))
-        dist_f = (y_f - (1.0 - ridge_f)) + (cloud_n_f - 0.46) * 0.28
-        alpha_f = np.clip(dist_f / 0.26, 0.0, 1.0) ** 1.05 * 0.98
-        # Solid midnight foundation at bottom 22% of front mist
-        bot_anchor = np.clip((y_f - 0.72) / 0.28, 0.0, 1.0)
-        alpha_f = np.maximum(alpha_f, bot_anchor)
-        alpha_f = cv2.GaussianBlur(alpha_f, (15, 15), 3.6)
+        top_crest = (
+            0.30
+            + 0.22 * np.exp(-((x_u - 0.11) / 0.13) ** 2)
+            + 0.12 * np.exp(-((x_u - 0.50) / 0.24) ** 2)
+            + 0.22 * np.exp(-((x_u - 0.89) / 0.13) ** 2)
+            + 0.05 * np.cos(x_u * np.pi * 6.4)
+        )
+        n_f = fbm_noise(hf, w, ((240, 0.48), (96, 0.30), (36, 0.22)))
+        upper_env = np.clip((y_f - (0.64 - top_crest) + (n_f - 0.48) * 0.20) / 0.22, 0.0, 1.0)
+        # Organic uneven bottom cloud skirt dissolving smoothly over 0.62..1.00 vertically
+        bot_skirt = 0.20 + 0.18 * n_f + 0.08 * np.sin(x_u * np.pi * 4.5 + 1.1)
+        lower_env = np.clip(((1.0 - y_f) - (0.04 + bot_skirt * 0.55) + (n_f - 0.5) * 0.22) / 0.32, 0.0, 1.0)
+        alpha_f = (upper_env * lower_env) ** 1.05 * 0.94
+        alpha_f = cv2.GaussianBlur(alpha_f, (19, 19), 4.8)
 
-        col_fl = np.array([174.0, 206.0, 238.0], dtype=np.float32)
-        col_fm = np.array([196.0, 212.0, 232.0], dtype=np.float32)
-        col_fr = np.array([248.0, 224.0, 202.0], dtype=np.float32)
-        rgb_f = np.where(x_u[..., None] < 0.5,
-                         col_fl * (1.0 - x_u[..., None] * 2.0) + col_fm * (x_u[..., None] * 2.0),
-                         col_fm * (2.0 - x_u[..., None] * 2.0) + col_fr * (x_u[..., None] * 2.0 - 1.0))
-        # Subtle volumetric light variation inside cloud puffs
-        rgb_f = rgb_f * (0.88 + 0.22 * cloud_n_f[:, :, None])
-        base_mix_f = np.clip((y_f - 0.52) / 0.48, 0.0, 1.0)[..., None]
-        rgb_f = rgb_f * (1.0 - base_mix_f * 0.88) + navy * (base_mix_f * 0.88)
+        col_fl = np.array([178.0, 210.0, 240.0], dtype=np.float32)
+        col_fm = np.array([202.0, 216.0, 236.0], dtype=np.float32)
+        col_fr = np.array([248.0, 224.0, 204.0], dtype=np.float32)
+        rgb_f = np.where(
+            x_u[..., None] < 0.5,
+            col_fl * (1.0 - x_u[..., None] * 2.0) + col_fm * (x_u[..., None] * 2.0),
+            col_fm * (2.0 - x_u[..., None] * 2.0) + col_fr * (x_u[..., None] * 2.0 - 1.0),
+        )
+        rgb_f = rgb_f * (0.86 + 0.24 * n_f[:, :, None])
+        # Cool dusk blue shading along lower trailing cloud undersides
+        under_mix = np.clip((y_f - 0.48) / 0.52, 0.0, 1.0)[..., None] * 0.52
+        rgb_f = rgb_f * (1.0 - under_mix) + np.array([32.0, 60.0, 118.0], dtype=np.float32) * under_mix
         rgba_f = np.dstack([np.clip(rgb_f, 0, 255), np.clip(alpha_f * 255.0, 0, 255)]).astype(np.uint8)
         Image.fromarray(rgba_f, mode="RGBA").save(COLLAGE_DIR / "mist-front.png", "PNG", optimize=True)
-        print("MIST LAYERS OK: mist-back.png & mist-front.png")
+
+        # 3. Handover Backdrop Scenery (1800x560): rich dusk clouds, sunset aurora behind tumbler, distant ridges & halftone grain
+        hh = 560
+        y_h = np.linspace(0.0, 1.0, hh, dtype=np.float32)[:, None]
+        n_h = fbm_noise(hh, w, ((280, 0.50), (115, 0.30), (42, 0.20)))
+
+        # Base dusk gradient left-cobalt to right-twilight
+        base_l = np.array([10.0, 28.0, 74.0], dtype=np.float32)
+        base_m = np.array([18.0, 42.0, 96.0], dtype=np.float32)
+        base_r = np.array([44.0, 52.0, 92.0], dtype=np.float32)
+        bg_h = np.broadcast_to(
+            np.where(
+                x_u[..., None] < 0.5,
+                base_l * (1.0 - x_u[..., None] * 2.0) + base_m * (x_u[..., None] * 2.0),
+                base_m * (2.0 - x_u[..., None] * 2.0) + base_r * (x_u[..., None] * 2.0 - 1.0),
+            ),
+            (hh, w, 3),
+        ).copy()
+
+        # Central warm golden-peach & sky-blue aurora glow behind the exchanging hands & tumbler
+        dist_center = np.sqrt(((x_u - 0.50) / 0.24) ** 2 + ((y_h - 0.44) / 0.36) ** 2)
+        aurora_inner = np.exp(-(dist_center ** 2) * 1.45)[..., None]
+        aurora_outer = np.exp(-((x_u - 0.50) / 0.42) ** 2 - ((y_h - 0.42) / 0.48) ** 2)[..., None]
+        bg_h += aurora_inner * np.array([86.0, 62.0, 18.0], dtype=np.float32)
+        bg_h += aurora_outer * np.array([22.0, 48.0, 88.0], dtype=np.float32)
+
+        # Two distant smoky twilight ridge silhouettes framing left & right behind arms
+        ridge_l = 0.56 - 0.16 * np.exp(-((x_u - 0.16) / 0.18) ** 2) + 0.05 * np.sin(x_u * 12.0)
+        ridge_r = 0.52 - 0.18 * np.exp(-((x_u - 0.84) / 0.18) ** 2) + 0.04 * np.cos(x_u * 10.5)
+        sil_mask = np.clip((y_h - np.minimum(ridge_l, ridge_r)) / 0.06, 0.0, 1.0)[..., None]
+        bg_h = bg_h * (1.0 - sil_mask * 0.45) + np.array([9.0, 22.0, 56.0], dtype=np.float32) * (sil_mask * 0.45)
+
+        # Swaths of drifting dusk cloud banks behind the arms (left cool-cobalt, right dusk-amber)
+        cloud_band_1 = np.clip(1.0 - np.abs(y_h - (0.38 + 0.08 * np.sin(x_u * 6.0))) / 0.26, 0.0, 1.0) * (n_h ** 1.15)
+        cloud_band_2 = np.clip(1.0 - np.abs(y_h - (0.64 + 0.06 * np.cos(x_u * 7.5))) / 0.24, 0.0, 1.0) * (n_h ** 1.05)
+        c_col_l = np.array([96.0, 146.0, 212.0], dtype=np.float32)
+        c_col_r = np.array([218.0, 178.0, 154.0], dtype=np.float32)
+        cloud_tint = c_col_l * (1.0 - x_u[..., None]) + c_col_r * x_u[..., None]
+        cloud_w = np.clip(cloud_band_1 * 0.55 + cloud_band_2 * 0.48, 0.0, 0.65)[..., None]
+        bg_h = bg_h * (1.0 - cloud_w) + cloud_tint * cloud_w
+
+        # Fine risograph halftone dot pattern across sky + subtle top & bottom navy ease
+        yi, xi = np.mgrid[0:hh, 0:w]
+        dot_grid = (0.5 + 0.5 * np.sin(xi * (2.0 * np.pi / 6.0)) * np.sin(yi * (2.0 * np.pi / 6.0)))[..., None]
+        bg_h *= (0.94 + 0.08 * dot_grid)
+
+        # Fade bottom softly into #081538 above .stats-ribbon, fade top alpha smoothly from 0..1
+        bot_fade = np.clip((y_h - 0.72) / 0.28, 0.0, 1.0)[..., None]
+        bg_h = bg_h * (1.0 - bot_fade) + navy * bot_fade
+        alpha_h = np.broadcast_to(np.clip(y_h / 0.16, 0.0, 1.0), (hh, w))
+        rgba_h = np.dstack([np.clip(bg_h, 0, 255), np.clip(alpha_h * 255.0, 0, 255)]).astype(np.uint8)
+        Image.fromarray(rgba_h, mode="RGBA").save(COLLAGE_DIR / "handover-clouds-bg.png", "PNG", optimize=True)
+
+        # 4. Subtle Central Foreground Mist Veil (1800x240): gently mists lower ~18% rim of tumbler & side haze into stats bar
+        hv = 240
+        y_v = np.linspace(0.0, 1.0, hv, dtype=np.float32)[:, None]
+        n_v = fbm_noise(hv, w, ((200, 0.50), (88, 0.32), (34, 0.18)))
+        # Center puff dome at bottom center (tumbler base fade) + very low wisp haze outward
+        v_crest = 0.20 + 0.46 * np.exp(-((x_u - 0.50) / 0.14) ** 2) + 0.10 * np.sin(x_u * np.pi * 5.0)
+        dist_v = (y_v - (1.0 - v_crest)) + (n_v - 0.5) * 0.26
+        alpha_v = np.clip(dist_v / 0.34, 0.0, 1.0) ** 1.35 * 0.62
+        alpha_v *= np.clip((1.0 - y_v) / 0.18, 0.0, 1.0) + np.clip((y_v - 0.84) / 0.16, 0.0, 1.0) * 0.22
+        alpha_v = cv2.GaussianBlur(np.clip(alpha_v, 0.0, 0.68), (19, 19), 5.0)
+
+        col_vl = np.array([154.0, 192.0, 232.0], dtype=np.float32)
+        col_vm = np.array([218.0, 224.0, 238.0], dtype=np.float32)
+        col_vr = np.array([232.0, 206.0, 192.0], dtype=np.float32)
+        rgb_v = np.where(
+            x_u[..., None] < 0.5,
+            col_vl * (1.0 - x_u[..., None] * 2.0) + col_vm * (x_u[..., None] * 2.0),
+            col_vm * (2.0 - x_u[..., None] * 2.0) + col_vr * (x_u[..., None] * 2.0 - 1.0),
+        )
+        rgb_v = rgb_v * (0.88 + 0.20 * n_v[:, :, None])
+        rgba_v = np.dstack([np.clip(rgb_v, 0, 255), np.clip(alpha_v * 255.0, 0, 255)]).astype(np.uint8)
+        Image.fromarray(rgba_v, mode="RGBA").save(COLLAGE_DIR / "handover-mist-veil.png", "PNG", optimize=True)
+        print("MIST & BACKDROP LAYERS OK: mist-back, mist-front, handover-clouds-bg, handover-mist-veil")
 
     results = []
     for name, src, kw in jobs:

@@ -30,13 +30,14 @@ $activityList = $recentActivities ?? [];
   </div>
 
   <!-- Plane 3: Cutout Mount Bromo Caldera Skyline -->
-  <img
-    src="<?= asset('images/collage/campus-horizon.png') ?>"
-    alt=""
-    class="collage-horizon-backdrop"
-    aria-hidden="true"
-  >
-  <div class="collage-bottom-scrim" aria-hidden="true"></div>
+  <div class="collage-horizon-wrap" aria-hidden="true">
+    <img
+      src="<?= asset('images/collage/campus-horizon.png') ?>"
+      alt=""
+      class="collage-horizon-backdrop"
+    >
+    <div class="collage-horizon-fade"></div>
+  </div>
 
   <!-- Plane 4: Back Alpine Mist Cloud Layer Behind Wallet & Sunglasses -->
   <img
@@ -68,7 +69,7 @@ $activityList = $recentActivities ?? [];
     </figure>
   </div>
 
-  <!-- Plane 6: Front Wispy Cloud Veil Over Lower Wallet/Sunglasses Transition -->
+  <!-- Plane 6: Seamless Two-Way Front Cloud Seam Spanning Into Handover Backdrop -->
   <img
     src="<?= asset('images/collage/mist-front.png') ?>"
     alt=""
@@ -174,8 +175,14 @@ $activityList = $recentActivities ?? [];
   </div>
 </section>
 
-<!-- Handover Bridge Seam: Two Hands Exchanging Tumbler Overlapping Top Edge of Stats Strip -->
+<!-- Handover Bridge Seam: Rich Dusk Horizon, Halftone Sky, Clouds & Exchanging Hands -->
 <section class="handover-seam" aria-label="Serah Terima Lost and Claim Kampus">
+  <img
+    src="<?= asset('images/collage/handover-clouds-bg.png') ?>"
+    alt=""
+    class="handover-clouds-bg"
+    aria-hidden="true"
+  >
   <div class="handover-seam-stage" data-reveal="handover">
     <img
       src="<?= asset('images/cutouts/handover_tumbler.png') ?>"
@@ -183,6 +190,12 @@ $activityList = $recentActivities ?? [];
       class="handover-seam-img"
     >
   </div>
+  <img
+    src="<?= asset('images/collage/handover-mist-veil.png') ?>"
+    alt=""
+    class="handover-mist-veil"
+    aria-hidden="true"
+  >
 </section>
 
 <!-- Anchored Operational Stats Bar (Below Handover Hands) -->

@@ -454,6 +454,28 @@
   - **HTTP E2E (`tests/e2e/run_e2e.py --reseed`)**: **17 / 17 PASS** (`AppLog delta bytes: 0`, `AppLog errors: 0`).
   - **Static & Playwright UI Audit (`scripts/capture_ui_review.py`)**: Static **PASS** (`0` violations); Chrome **44 / 44** rute **PASS**; **9 / 9** `320x720` (`overflow=0px`) **PASS**; **6 / 6** interactive checks **PASS**; diverifikasi visual pada `landing_desktop.png` dan `landing_full_desktop.png`.
 
+---
+
+### SESSION 015 — 2026-11-27
+
+**Agent**: Antigravity Principal Design Engineer & Full-Stack Architect  
+**Task**: Menghilangkan total garis batas horizontal keras antara hero landing page dan zona tangan, memperkaya latar di belakang lengan dengan aurora senja/siluet punggung Bromo/awan hanyut/halftone, memperluas jembatan kabut melewati sisi tengah di antara dompet & kacamata hingga ke bawah belakang lengan, serta menambahkan cadar kabut depan di area tengah agar pangkal bawah tumbler memudar halus ke dalam awan.
+
+#### Actions Taken
+- ✅ **Penghapusan Total Garis Batas Linear Hero ↔ Handover ([cutout_pipeline.py](file:///d:/PROJECT/TitikTemu/scripts/cutout_pipeline.py), [home.php](file:///d:/PROJECT/TitikTemu/app/Views/public/home.php), [main.css](file:///d:/PROJECT/TitikTemu/public/assets/css/main.css)):**
+  - Mengubah `.collage-stage` menjadi `overflow: visible` dan membungkus `campus-horizon.png` di dalam `.collage-horizon-wrap` (`overflow: clip`) beserta `.collage-horizon-fade`.
+  - Memperpanjang `mist-front.png` (`1800x440`) agar menjorok melintasi perbatasan bawah hero (`bottom: clamp(-165px, -11.5vw, -54px)`, `z-index: 7`) ke belakang zona tangan dengan pinggiran awan meluruh alami tanpa garis lurus pemotong.
+- ✅ **Latar Belakang Rich Multi-Layer di Belakang Lengan + Cadar Kabut Tengah ([cutout_pipeline.py](file:///d:/PROJECT/TitikTemu/scripts/cutout_pipeline.py), [home.php](file:///d:/PROJECT/TitikTemu/app/Views/public/home.php), [main.css](file:///d:/PROJECT/TitikTemu/public/assets/css/main.css)):**
+  - Menghasilkan `handover-clouds-bg.png` (`1800x560` di `z-index: 6` belakang lengan) yang memadukan gradien senja kobalt-senja, aurora hangat keemasan di belakang tumbler, siluet punggung gunung berhias titik halftone 6px, dan selendang awan kobalt–peach di kiri/kanan.
+  - Menambahkan `handover-mist-veil.png` (`1800x240` di `z-index: 13`) pada tepi bawah jembatan tangan untuk melembutkan pangkal bawah tumbler serta menyatukan kabut tengah dengan dasar `.stats-ribbon`.
+- ✅ **Hasil Verifikasi Akhir (Pasca-Edit Terakhir):**
+  - **Multi-Viewport & Windows `reduced_motion="reduce"` Audit (`probe_home.py`)**: `OVERLAPS = []` di `1920x1080`, `1440x900`, `1280x800`, `1024x768`, `390x844`, `320x720`; di `no-preference` & `reduce` (`1440x900`), `preScroll = (False, op=0, cat=False)` dan `AFTER SCROLL = (revealed=True, op=1)`, dengan `btnBot=601` vs `handTop=785` (`+184px` bersih di bawah tombol).
+  - **PHP Lint**: `0` error sintaks (`app/Views/public/home.php`).
+  - **Integration Tests (`tests/run_tests.php`)**: **34 / 34 PASS (100%)**.
+  - **HTTP E2E (`tests/e2e/run_e2e.py --reseed`)**: **17 / 17 PASS** (`AppLog delta bytes: 0`, `AppLog errors: 0`).
+  - **Static & Playwright UI Audit (`scripts/capture_ui_review.py`)**: Static **PASS** (`0` violations); Chrome **44 / 44** rute **PASS**; **9 / 9** `320x720` (`overflow=0px`) **PASS**; **6 / 6** interactive checks **PASS**; inspeksi visual penuh memastikan `0` garis patah antara hero, kabut, tangan, dan strip `.stats-ribbon`.
+
+
 
 
 
