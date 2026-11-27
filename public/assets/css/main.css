@@ -4644,6 +4644,36 @@ textarea.form-control-modern {
   fill: #0369a1;
 }
 
+.map-glass-label {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 10px;
+  fill: #0284c7;
+  letter-spacing: 0.04em;
+}
+
+.map-pov-hint {
+  font-size: 0.7rem;
+  color: var(--tt-ink-muted);
+  padding: 0 0.45rem;
+  white-space: nowrap;
+}
+
+@keyframes mapPanelFade {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.map-2d-panel.is-active-panel {
+  animation: mapPanelFade 320ms var(--ease-out) both;
+}
+
 .map-floor-dot--neutral {
   background: var(--tt-surface-muted);
   color: var(--tt-ink-muted);

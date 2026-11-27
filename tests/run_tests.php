@@ -1112,6 +1112,7 @@ class TestSuite
         $lt1 = CampusMap::getFloorPlan('K2', 1);
         $lt2 = CampusMap::getFloorPlan('K2', 2);
         $lt12 = CampusMap::getFloorPlan('K2', 12);
+        $lt1Codes = array_column($lt1['rooms'] ?? [], 'room_code');
         $lt2Void = null;
         foreach (($lt2['rooms'] ?? []) as $r) {
             if ($r['room_code'] === 'K2-2VOID') {
@@ -1119,6 +1120,7 @@ class TestSuite
             }
         }
         $lt12Stage = null;
+        $lt12Codes = array_column($lt12['rooms'] ?? [], 'room_code');
         foreach (($lt12['rooms'] ?? []) as $r) {
             if ($r['room_code'] === 'K2-1202') {
                 $lt12Stage = $r;
@@ -1127,14 +1129,19 @@ class TestSuite
 
         $this->assert(
             'TC-37',
-            'Inverted-L footprint, facing elevator doors, Floor 2 Void Atrium, and Floor 12 Panggung Auditorium are properly modeled',
+            'Inverted-L footprint, facing elevator doors, West-only staircases, glass windows, East bridges (Lt3 & Lt6), Void Atrium Lt2 & Panggung Lt12',
             !empty($lt1['geometry']['footprintPolygon'])
                 && !empty($lt1['geometry']['outdoorLot'])
                 && !empty($lt1['geometry']['liftFacingDoors'])
+                && count($lt1['geometry']['windows'] ?? []) === 2
+                && !in_array('K2-1ST2', $lt1Codes, true)
+                && ($lt3['geometry']['skybridge']['side'] ?? '') === 'east'
+                && ($lt6['geometry']['skybridge']['side'] ?? '') === 'east'
                 && $lt2Void !== null && !empty($lt2Void['metadata']['is_void'])
-                && $lt12Stage !== null && $lt12Stage['category'] === 'stage' && str_contains($lt12Stage['room_name'], 'Panggung'),
-            'Inverted-L + outdoorLot + facing lifts + Lt2 Void Atrium + Lt12 Stage',
-            'void=' . ($lt2Void ? 'ok' : 'missing') . ', stage=' . ($lt12Stage['room_name'] ?? 'none')
+                && $lt12Stage !== null && $lt12Stage['category'] === 'stage' && str_contains($lt12Stage['room_name'], 'Panggung')
+                && !in_array('K2-12FOY', $lt12Codes, true),
+            'Inverted-L + West stairs + North/Stair glass + East bridge + Void Lt2 + Panggung Lt12 (no Foy)',
+            'void=' . ($lt2Void ? 'ok' : 'missing') . ', bridgeSide=' . ($lt3['geometry']['skybridge']['side'] ?? 'none') . ', stage=' . ($lt12Stage['room_name'] ?? 'none')
         );
 
         $resPanggung = CampusMap::searchRooms('panggung');

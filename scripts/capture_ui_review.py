@@ -1094,22 +1094,22 @@ def run_interactive_checks(
         p.goto(f"{base_url}/map.php", wait_until="networkidle")
         time.sleep(0.35)
 
-        # Verify Gedung 2 active, zero placeholder/sketch disclaimer labels
+        # Verify 2 clean mode tabs ("3D Gedung", "Denah 2D") and zero placeholder labels
+        mode_tabs_count = p.locator("[data-mode-tab]").count()
+        assert mode_tabs_count == 2, f"Expected 2 mode tabs (3D Gedung, Denah 2D), got {mode_tabs_count}"
         body_txt = p.locator("#campus-map-app").inner_text()
         assert "Direkonstruksi" not in body_txt and "Placeholder" not in body_txt, (
             "Found unexpected Direkonstruksi/Placeholder text in map UI"
         )
 
-        p.locator("[data-select-building='K2']").first.click()
-        time.sleep(0.2)
         floor_btns = p.locator("[data-floor-btn]").count()
         assert floor_btns == 12, f"Expected 12 floor buttons for Gedung 2, got {floor_btns}"
 
-        # Select Lantai 3 -> Enter Level C 2D Floor Plan
+        # Select Lantai 3 -> Enter Level C 2D Floor Plan (allowing 620ms 3D overhead fly transition)
         p.locator("[data-floor-btn='3']").first.click()
         time.sleep(0.15)
         p.locator("#map-enter-2d-btn").first.click()
-        time.sleep(0.25)
+        time.sleep(0.85)
 
         assert p.locator("#campus-floor-svg .map-svg-compass").count() == 1, "Compass Rose missing from 2D SVG"
         assert p.locator("#campus-floor-svg [data-room-code='K2-3PRK']").count() == 1, "Ruang Praktikum missing on Lt 3"
@@ -1126,24 +1126,30 @@ def run_interactive_checks(
         p.locator("#map-room-search").fill("panggung")
         time.sleep(0.45)
         p.locator(".map-search-item").first.click()
-        time.sleep(0.25)
+        time.sleep(0.85)
         jumped_code = p.locator("#map-info-code").first.inner_text().strip()
         jumped_floor = p.locator("#map-info-floor").first.inner_text().strip()
         assert jumped_code == "K2-1202" and "12" in jumped_floor, (
             f"Search jump failed: code={jumped_code}, floor={jumped_floor}"
         )
+        assert p.locator("#campus-floor-svg [data-room-code='K2-12FOY']").count() == 0, "Foyer should not exist on Lt 12"
         p.screenshot(path=str(DEFAULT_OUT_DIR / "campus_map_lt12_desktop.png"), full_page=False)
 
         # Verify Lantai 2 Void Atrium & Lantai 4 9-classroom consistency
         p.locator("[data-floor-btn='2']").first.click()
-        time.sleep(0.25)
+        time.sleep(0.85)
         assert p.locator("#campus-floor-svg [data-room-code='K2-2VOID']").count() == 1, "Missing Void Atrium on Lt 2"
 
         p.locator("[data-floor-btn='4']").first.click()
-        time.sleep(0.25)
+        time.sleep(0.85)
         cls4 = p.locator("#campus-floor-svg .map-svg-room--classroom").count()
         assert cls4 == 9, f"Expected 9 classrooms on Lantai 4, got {cls4}"
         p.screenshot(path=str(DEFAULT_OUT_DIR / "campus_map_lt4_desktop.png"), full_page=False)
+
+        # Return to Fixed 3D POV button check
+        p.locator("#map-2d-back-3d").first.click()
+        time.sleep(0.35)
+        assert p.locator("#map-3d-panel").first.is_visible(), "Did not return to 3D panel"
 
         assert not map_errors, f"Campus map runtime console/page errors: {map_errors}"
         checks.append({

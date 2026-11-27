@@ -33,10 +33,7 @@ $initialFloorJson = json_encode($initialFloor, JSON_UNESCAPED_UNICODE | JSON_UNE
     </div>
 
     <div class="map-topbar-center" role="tablist" aria-label="Mode visualisasi peta kampus">
-      <button type="button" class="map-mode-tab is-active" role="tab" aria-selected="true" data-mode-tab="campus">
-        <span>3D Kampus</span>
-      </button>
-      <button type="button" class="map-mode-tab" role="tab" aria-selected="false" data-mode-tab="building">
+      <button type="button" class="map-mode-tab is-active" role="tab" aria-selected="true" data-mode-tab="building">
         <span>3D Gedung</span>
       </button>
       <button type="button" class="map-mode-tab" role="tab" aria-selected="false" data-mode-tab="floor">
@@ -81,9 +78,9 @@ $initialFloorJson = json_encode($initialFloor, JSON_UNESCAPED_UNICODE | JSON_UNE
           </button>
         </div>
 
-        <div class="map-floor-section" id="map-floor-dock" hidden>
+        <div class="map-floor-section" id="map-floor-dock">
           <div class="map-floor-dock-head">
-            <span class="map-dock-heading mb-0" id="map-floor-dock-title">Lantai 1 – 12</span>
+            <span class="map-dock-heading mb-0" id="map-floor-dock-title">Lantai Gedung 2 (1–12)</span>
             <button type="button" class="map-mini-btn" id="map-explode-btn" aria-pressed="false" title="Pisahkan lantai secara vertikal di 3D">
               Terurai
             </button>
@@ -92,9 +89,6 @@ $initialFloorJson = json_encode($initialFloor, JSON_UNESCAPED_UNICODE | JSON_UNE
           <div class="map-dock-actions">
             <button type="button" class="btn-tt btn-tt-primary btn-tt-sm w-100" id="map-enter-2d-btn">
               Buka Denah Lantai 3 &rarr;
-            </button>
-            <button type="button" class="btn-tt btn-tt-secondary btn-tt-sm w-100" data-map-nav="campus">
-              &larr; Kembali ke 3D Kampus
             </button>
           </div>
         </div>
@@ -149,11 +143,10 @@ $initialFloorJson = json_encode($initialFloor, JSON_UNESCAPED_UNICODE | JSON_UNE
       <!-- Hover Tooltip for 3D Campus & Building -->
       <div class="map-hover-pill" id="map-3d-hover-tooltip" hidden></div>
 
-      <!-- Canvas Controls Bottom-Left -->
-      <div class="map-canvas-controls" role="group" aria-label="Kontrol kamera 3D">
-        <button type="button" class="map-ctrl-btn" id="map-3d-zoom-in" title="Perbesar kamera 3D" aria-label="Perbesar kamera 3D">+</button>
-        <button type="button" class="map-ctrl-btn" id="map-3d-zoom-out" title="Perkecil kamera 3D" aria-label="Perkecil kamera 3D">&minus;</button>
-        <button type="button" class="map-ctrl-btn map-ctrl-btn--wide" id="map-3d-reset" title="Reset sudut kamera" aria-label="Reset sudut kamera">Reset</button>
+      <!-- Canvas Controls Bottom-Left (Fixed POV Drag-Rotate) -->
+      <div class="map-canvas-controls" role="group" aria-label="Kontrol rotasi kamera 3D">
+        <span class="map-pov-hint font-mono">Seret untuk memutar 3D</span>
+        <button type="button" class="map-ctrl-btn map-ctrl-btn--wide" id="map-3d-reset" title="Kembalikan POV kamera awal" aria-label="Kembalikan POV kamera awal">Reset POV</button>
       </div>
     </div>
 

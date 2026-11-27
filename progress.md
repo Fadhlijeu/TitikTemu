@@ -481,6 +481,26 @@
 
 ---
 
+### SESSION 019 — 2026-11-27
+
+**Agent**: Antigravity Principal Design Engineer & Full-Stack Architect  
+**Task**: Finalisasi koreksi tangga Barat, penempatan Jembatan Timur (`Lantai 3` antara Musholla–Ruangan Timur & `Lantai 6`), penghapusan gap belakang Timur & `Selasar Foyer Lt. 12`, kaca luar Tangga Barat + kaca utara koridor Lift, kamera fixed 3D drag-rotate, serta transisi animasi kamera naik ke skema 2D saat klik lantai di 3D.
+
+#### Actions Taken
+- ✅ **Koreksi Arsitektural & Konsistensi Final ([campus_map_data.php](file:///d:/PROJECT/TitikTemu/database/campus_map_data.php)):**
+  - Menempatkan seluruh tangga di sisi **Barat** (menghapus tangga timur Lantai 1–2) serta melebarkan selasar pemisah ke Pos Security Lt. 1 & Ruangan Tengah Lt. 2 (`110px`), menyambung semua garis tembok kontinu.
+  - Memindahkan **Jembatan Penghubung (`Lt. 3` & `Lt. 6`)** ke sisi **Timur** tepat di antara `Musholla Lantai 3` (`K2-605` di Lt. 6) dan `Ruangan Timur`, serta merapatkan 4 ruangan Timur (`y=60..1180`) pada Lantai `4, 5, 7, 8, 9, 10, 11` dengan nol celah mati.
+  - Menghapus ruang `Selasar Foyer Auditorium` terpisah di Lantai 12 serta menambahkan elemen `windows` (kaca luar sisi Barat `Tangga Barat` dan kaca ke Utara di ujung lorong antar-lift `Lift 1`/`Lift 2`) pada seluruh 12 lantai.
+- ✅ **3D Kamera Fixed Drag-Rotate, Desain Tangga & Transisi Fly-to-2D ([map.php](file:///d:/PROJECT/TitikTemu/app/Views/public/map.php), [campus-map.js](file:///d:/PROJECT/TitikTemu/public/assets/js/campus-map.js), [main.css](file:///d:/PROJECT/TitikTemu/public/assets/css/main.css)):**
+  - Menggabungkan tab 3D menjadi **2 tab bersih** (`3D Gedung` & `Denah 2D`) dan mengunci kamera `OrbitControls` (`enablePan = false`, `enableZoom = false`) pada POV tetap yang menampilkan Gedung 2 utuh hanya untuk drag-rotate.
+  - Menambahkan jendela kaca utara antar-lift & jendela kaca tanggam di 3D + 2D, memperhalus detail anak tangga batu & lengkung *U-turn* di SVG, serta membangun transisi *slice* lantai atas + tampilan pratinjau denah 2D di atas pelat 3D saat kamera melayang vertikal membuka `Denah 2D` dan kembali halus ke POV fixed 3D saat keluar.
+- ✅ **Hasil Verifikasi Akhir (Pasca-Edit Terakhir):**
+  - **Integration Tests (`tests/run_tests.php`)**: **38 / 38 PASS (100%)**.
+  - **HTTP E2E (`tests/e2e/run_e2e.py --reseed`)**: **17 / 17 PASS** (`AppLog delta bytes: 0`, `AppLog errors: 0`).
+  - **Static & Playwright Audit (`scripts/capture_ui_review.py`)**: Static **PASS** (`0` violations); Chrome **46 / 46** rute **PASS**; **10 / 10** `320x720` **PASS**; **7 / 7** interactive checks **PASS**.
+
+---
+
 ### SESSION 014 — 2026-11-27
 
 **Agent**: Antigravity Principal Design Engineer & Full-Stack Architect  
@@ -591,6 +611,26 @@
   - **Unit & Integration (`tests/run_tests.php`)**: **38 / 38 PASS (100%)** (`TC-35`..`TC-38` memvalidasi L-terbalik, pintu lift berhadapan, Void Atrium Lt. 2, Jembatan Lt. 3 & 6, konsistensi 5B/4T kelas Lt. 4–11, dan Panggung Lt. 12).
   - **HTTP E2E (`tests/e2e/run_e2e.py --reseed`)**: **17 / 17 PASS** (`AppLog delta bytes: 0`, `AppLog errors: 0`).
   - **Static & Playwright UI Audit (`scripts/capture_ui_review.py`)**: Static **PASS** (`0` violations); Chrome **46 / 46** rute **PASS** (`0px` overflow); **10 / 10** `320x720` **PASS**; **7 / 7** interactive checks **PASS** (`K2 floors=12, compass+lt3_prk=ok, search_jump=K2-1202, lt2_void=ok, lt4_classes=9`); render 3D & 2D diverifikasi visual pada desktop & mobile.
+
+---
+
+### SESSION 019 — 2026-11-27
+
+**Agent**: Antigravity Principal Design Engineer & Full-Stack Architect  
+**Task**: Finalisasi koreksi tangga Barat, penempatan Jembatan Timur (`Lantai 3` antara Musholla–Ruangan Timur & `Lantai 6`), penghapusan gap belakang Timur & `Selasar Foyer Lt. 12`, kaca luar Tangga Barat + kaca utara koridor Lift, kamera fixed 3D drag-rotate, serta transisi animasi kamera naik ke skema 2D saat klik lantai di 3D.
+
+#### Actions Taken
+- ✅ **Koreksi Arsitektural & Konsistensi Final ([campus_map_data.php](file:///d:/PROJECT/TitikTemu/database/campus_map_data.php)):**
+  - Menempatkan seluruh tangga di sisi **Barat** (menghapus tangga timur Lantai 1–2) serta melebarkan selasar pemisah ke Pos Security Lt. 1 & Ruangan Tengah Lt. 2 (`110px`), menyambung semua garis tembok kontinu.
+  - Memindahkan **Jembatan Penghubung (`Lt. 3` & `Lt. 6`)** ke sisi **Timur** tepat di antara `Musholla Lantai 3` (`K2-605` di Lt. 6) dan `Ruangan Timur`, serta merapatkan 4 ruangan Timur (`y=60..1180`) pada Lantai `4, 5, 7, 8, 9, 10, 11` dengan nol celah mati.
+  - Menghapus ruang `Selasar Foyer Auditorium` terpisah di Lantai 12 serta menambahkan elemen `windows` (kaca luar sisi Barat `Tangga Barat` dan kaca ke Utara di ujung lorong antar-lift `Lift 1`/`Lift 2`) pada seluruh 12 lantai.
+- ✅ **3D Kamera Fixed Drag-Rotate, Desain Tangga & Transisi Fly-to-2D ([map.php](file:///d:/PROJECT/TitikTemu/app/Views/public/map.php), [campus-map.js](file:///d:/PROJECT/TitikTemu/public/assets/js/campus-map.js), [main.css](file:///d:/PROJECT/TitikTemu/public/assets/css/main.css)):**
+  - Menggabungkan tab 3D menjadi **2 tab bersih** (`3D Gedung` & `Denah 2D`) dan mengunci kamera `OrbitControls` (`enablePan = false`, `enableZoom = false`) pada POV tetap yang menampilkan Gedung 2 utuh hanya untuk drag-rotate.
+  - Menambahkan jendela kaca utara antar-lift & jendela kaca tanggam di 3D + 2D, memperhalus detail anak tangga batu & lengkung *U-turn* di SVG, serta membangun transisi *slice* lantai atas + tampilan pratinjau denah 2D di atas pelat 3D saat kamera melayang vertikal membuka `Denah 2D` dan kembali halus ke POV fixed 3D saat keluar.
+- ✅ **Hasil Verifikasi Akhir (Pasca-Edit Terakhir):**
+  - **Integration Tests (`tests/run_tests.php`)**: **38 / 38 PASS (100%)**.
+  - **HTTP E2E (`tests/e2e/run_e2e.py --reseed`)**: **17 / 17 PASS** (`AppLog delta bytes: 0`, `AppLog errors: 0`).
+  - **Static & Playwright Audit (`scripts/capture_ui_review.py`)**: Static **PASS** (`0` violations); Chrome **46 / 46** rute **PASS**; **10 / 10** `320x720` **PASS**; **7 / 7** interactive checks **PASS**.
 
 
 

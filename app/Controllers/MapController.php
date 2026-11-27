@@ -17,9 +17,9 @@ class MapController
         $reqBuilding = 'K2';
         $reqFloor = max(1, min(12, (int)Request::get('floor', 3)));
         $reqRoomCode = trim((string)Request::get('room', ''));
-        $reqView = trim((string)Request::get('view', 'campus'));
-        if (!in_array($reqView, ['campus', 'building', 'floor'], true)) {
-            $reqView = 'campus';
+        $reqView = trim((string)Request::get('view', 'building'));
+        if (!in_array($reqView, ['building', 'floor'], true)) {
+            $reqView = 'building';
         }
 
         $initialFloor = CampusMap::getFloorPlan($reqBuilding, $reqFloor)
