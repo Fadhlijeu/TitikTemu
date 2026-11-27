@@ -30,7 +30,7 @@
           <div class="mb-3">
             <label class="form-label-modern" for="prof-email">Email Kampus (Identitas Login)</label>
             <input type="email" id="prof-email" value="<?= e($user['email']) ?>" class="form-control-modern" disabled>
-            <div class="form-hint">Email kampus digunakan sebagai identitas terverifikasi dan tidak dapat diubah mandiri.</div>
+            <div class="form-helper-text">Email kampus digunakan sebagai identitas terverifikasi dan tidak dapat diubah mandiri.</div>
           </div>
 
           <div class="mb-4">

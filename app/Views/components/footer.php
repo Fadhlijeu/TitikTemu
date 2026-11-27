@@ -1,21 +1,13 @@
 <footer class="app-footer">
   <div class="app-footer-inner">
-    <div class="app-footer-brand">
-      <span class="brand-badge app-footer-brand-name">
-        <span class="brand-icon brand-icon--sm">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
-            <circle cx="12" cy="12" r="10"></circle>
-            <circle cx="12" cy="12" r="3"></circle>
-          </svg>
-        </span>
-        <span>TitikTemu</span>
-      </span>
-      <span class="app-footer-dot" aria-hidden="true">&bull;</span>
-      <span>Sistem Informasi Rekonsiliasi &amp; Lost and Found Kampus</span>
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <span class="app-footer-brand">titiktemu</span>
+      <span aria-hidden="true">&bull;</span>
+      <span class="small">Sistem Informasi Rekonsiliasi &amp; Lost and Found Kampus</span>
     </div>
 
-    <div class="app-footer-meta">
-      <span class="app-footer-note">Database MySQL (3NF) &bull; Zero External AI</span>
+    <div class="d-flex align-items-center gap-3 flex-wrap small font-mono">
+      <span>MySQL 3NF &bull; Internal Matcher</span>
       <span>&copy; <?= date('Y') ?> TitikTemu</span>
     </div>
   </div>

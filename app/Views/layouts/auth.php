@@ -7,34 +7,47 @@
   <link rel="stylesheet" href="<?= asset('vendor/coreui/css/coreui.min.css') ?>">
   <link rel="stylesheet" href="<?= asset('css/main.css') ?>">
 </head>
-<body class="auth-shell">
+<body>
   <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
 
-  <main class="auth-container" id="main-content" tabindex="-1">
-    <div class="auth-header">
-      <a href="<?= url('/') ?>" class="brand-badge auth-brand">
-        <span class="brand-icon auth-brand-icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
-            <circle cx="12" cy="12" r="10"></circle>
-            <circle cx="12" cy="12" r="3"></circle>
-          </svg>
-        </span>
-        <span>TitikTemu</span>
-      </a>
-      <p class="auth-tagline">Platform Rekonsiliasi &amp; Lost and Found Kampus</p>
-    </div>
+  <div class="auth-split-shell">
+    <aside class="auth-collage-pane" aria-hidden="true">
+      <div class="position-relative z-2">
+        <a href="<?= url('/') ?>" class="nav-brand text-decoration-none">
+          <span class="nav-brand-badge">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <circle cx="12" cy="12" r="10"></circle>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </span>
+          <span class="nav-brand-name text-white">titiktemu</span>
+        </a>
+      </div>
 
-    <div class="surface-card auth-card">
-      <?php require dirname(__DIR__) . '/components/alert.php'; ?>
-      <?= $content ?>
-    </div>
+      <div class="position-relative z-2">
+        <h2 class="h2 fw-bold font-display text-white mb-2">Rekonsiliasi Barang Kampus yang Terverifikasi.</h2>
+        <p class="small text-white mb-0">Setiap ciri rahasia disimpan privat untuk mencegah klaim palsu hingga serah terima di Posko Satpam.</p>
+      </div>
 
-    <div class="auth-footer-link">
-      <a href="<?= url('/') ?>">&larr; Kembali ke Portal Publik</a>
-    </div>
-  </main>
+      <img src="<?= asset('images/cutouts/headphones.png') ?>" alt="" class="auth-collage-cutout-a">
+      <img src="<?= asset('images/cutouts/wallet.png') ?>" alt="" class="auth-collage-cutout-b">
+      <img src="<?= asset('images/collage/campus-horizon.png') ?>" alt="" class="auth-collage-horizon">
+    </aside>
 
-  <script src="<?= asset('vendor/coreui/js/coreui.bundle.min.js') ?>"></script>
+    <main class="auth-form-pane" id="main-content" tabindex="-1">
+      <div class="w-100 d-flex flex-column align-items-center">
+        <div class="auth-card">
+          <?php require dirname(__DIR__) . '/components/alert.php'; ?>
+          <?= $content ?>
+        </div>
+
+        <div class="mt-3 small">
+          <a href="<?= url('/') ?>" class="tt-link-primary">&larr; Kembali ke Portal Publik</a>
+        </div>
+      </div>
+    </main>
+  </div>
+
   <script src="<?= asset('js/main.js') ?>"></script>
 </body>
 </html>

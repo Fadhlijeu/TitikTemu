@@ -112,10 +112,12 @@
               rows="4"
               class="form-control-modern"
               minlength="15"
-              data-char-counter
-              data-min-length="15"
               required
             ><?= e(old('description', (string)$report['description'])) ?></textarea>
+            <div class="form-meta-row">
+              <span class="form-helper-text">Minimal 15 karakter agar mudah dicocokkan sistem.</span>
+              <span class="form-char-counter" data-char-target="edit-desc" data-char-min="15">0 karakter (min 15)</span>
+            </div>
           </div>
 
           <div class="secret-box-modern">
@@ -129,10 +131,10 @@
           <?php if (!empty($report['images'])): ?>
             <div class="mb-3">
               <span class="form-label-modern">Foto Saat Ini (Centang untuk menghapus)</span>
-              <div class="tt-upload-preview">
+              <div class="upload-preview-grid">
                 <?php foreach ($report['images'] as $img): ?>
-                  <label class="tt-upload-thumb">
-                    <img src="<?= asset($img['image_path']) ?>" alt="Lampiran <?= e($report['title']) ?>" class="tt-upload-thumb-img">
+                  <label class="upload-preview-card">
+                    <img src="<?= asset($img['image_path']) ?>" alt="Lampiran <?= e($report['title']) ?>" class="upload-preview-img">
                     <span class="small tt-muted d-inline-flex align-items-center gap-1">
                       <input type="checkbox" name="delete_images[]" value="<?= (int)$img['id'] ?>">
                       Hapus
@@ -145,7 +147,8 @@
 
           <div class="mb-4">
             <label class="form-label-modern" for="image-input">Tambah Foto Lampiran Baru (Maks Total 4 Gambar, JPG/PNG/WebP)</label>
-            <div class="tt-upload-dropzone">
+            <div class="upload-zone">
+              <div class="upload-zone-prompt">Pilih atau seret foto baru ke area ini</div>
               <input
                 type="file"
                 name="images[]"
@@ -158,9 +161,9 @@
                 data-max-size-mb="5"
                 data-upload-preview="#image-preview"
               >
-              <div class="form-hint">Maksimal 4 berkas total per laporan. SVG tidak diizinkan.</div>
-              <div id="image-preview" class="tt-upload-preview" data-upload-preview></div>
+              <div class="form-helper-text">Maksimal 4 berkas total per laporan. SVG tidak diizinkan.</div>
             </div>
+            <div id="image-preview" class="upload-preview-grid" data-upload-preview></div>
           </div>
 
           <div class="d-flex justify-content-end gap-2 border-top pt-3">

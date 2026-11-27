@@ -84,6 +84,6 @@
 
   <div class="mt-4 pt-3 border-top text-center small tt-muted">
     Sudah memiliki akun?
-    <a href="<?= url('/login.php') ?>" class="fw-bold text-decoration-none font-display">Masuk di sini</a>
+    <a href="<?= url('/login.php') ?>" class="tt-link-primary font-display">Masuk di sini</a>
   </div>
 </form>

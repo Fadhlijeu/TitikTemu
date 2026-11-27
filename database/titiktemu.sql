@@ -236,16 +236,16 @@ INSERT INTO `reports` (`id`, `user_id`, `category_id`, `location_id`, `report_ty
 (10, 3, 6, 6, 'found', 'Smartwatch Samsung Galaxy Watch 4 Hitam 44mm', 'Ditemukan di loker penyimpanan barang area gelanggang olahraga.', 'Samsung', 'Hitam', 'Strap silikon hitam original dengan pelindung layar kaca tempered', '2026-11-19', '18:00:00', 'published', 'TT-202611-0010', '2026-11-19 18:30:00');
 
 INSERT INTO `report_images` (`id`, `report_id`, `image_path`, `original_name`, `mime_type`, `size_bytes`, `sort_order`, `created_at`) VALUES
-(1, 1, 'assets/images/demo_iphone13.svg', 'iphone_sierra.svg', 'image/svg+xml', 15420, 1, '2026-11-18 13:30:00'),
-(2, 2, 'assets/images/demo_wallet.svg', 'dompet_eiger.svg', 'image/svg+xml', 12340, 1, '2026-11-17 16:30:00'),
-(3, 3, 'assets/images/demo_laptop.svg', 'asus_vivobook.svg', 'image/svg+xml', 16800, 1, '2026-11-19 12:00:00'),
-(4, 4, 'assets/images/demo_keys.svg', 'kunci_honda.svg', 'image/svg+xml', 9800, 1, '2026-11-15 17:45:00'),
-(5, 5, 'assets/images/demo_idcard.svg', 'ktm_fadhlur.svg', 'image/svg+xml', 11200, 1, '2026-11-16 10:30:00'),
-(6, 6, 'assets/images/demo_backpack.svg', 'jansport_navy.svg', 'image/svg+xml', 14500, 1, '2026-11-19 16:40:00'),
-(7, 7, 'assets/images/demo_tumbler.svg', 'hydro_flask.svg', 'image/svg+xml', 8900, 1, '2026-11-20 10:15:00'),
-(8, 8, 'assets/images/demo_headphone.svg', 'sony_headphone.svg', 'image/svg+xml', 13700, 1, '2026-11-20 14:45:00'),
-(9, 9, 'assets/images/demo_hoodie.svg', 'uniqlo_hoodie.svg', 'image/svg+xml', 11900, 1, '2026-11-18 13:00:00'),
-(10, 10, 'assets/images/demo_smartwatch.svg', 'galaxy_watch.svg', 'image/svg+xml', 10400, 1, '2026-11-19 18:30:00');
+(1, 1, 'assets/images/cutouts/iphone.png', 'iphone_13_pro.png', 'image/png', 184200, 1, '2026-11-18 13:30:00'),
+(2, 2, 'assets/images/cutouts/wallet.png', 'dompet_kulit.png', 'image/png', 162400, 1, '2026-11-17 16:30:00'),
+(3, 3, 'assets/images/cutouts/laptop.png', 'laptop_kampus.png', 'image/png', 196800, 1, '2026-11-19 12:00:00'),
+(4, 4, 'assets/images/cutouts/smartkeys.png', 'kunci_smartkey.png', 'image/png', 149800, 1, '2026-11-15 17:45:00'),
+(5, 5, 'assets/images/cutouts/ktm_lanyard.png', 'ktm_holder.png', 'image/png', 112000, 1, '2026-11-16 10:30:00'),
+(6, 6, 'assets/images/cutouts/backpack.png', 'ransel_navy.png', 'image/png', 174500, 1, '2026-11-19 16:40:00'),
+(7, 7, 'assets/images/cutouts/tumbler.png', 'hydro_flask.png', 'image/png', 128900, 1, '2026-11-20 10:15:00'),
+(8, 8, 'assets/images/cutouts/headphones.png', 'sony_headphones.png', 'image/png', 183700, 1, '2026-11-20 14:45:00'),
+(9, 9, 'assets/images/cutouts/hoodie.png', 'sweater_abu.png', 'image/png', 191900, 1, '2026-11-18 13:00:00'),
+(10, 10, 'assets/images/cutouts/smartwatch.png', 'galaxy_watch.png', 'image/png', 110400, 1, '2026-11-19 18:30:00');
 
 INSERT INTO `claims` (`id`, `report_id`, `claimant_id`, `related_lost_report_id`, `claim_message`, `status`, `reviewed_by`, `review_note`, `created_at`, `reviewed_at`) VALUES
 (1, 4, 3, NULL, 'Kunci tersebut milik saya yang terjatuh saat main basket. Gantungan kulit memiliki inisial B.S. singkatan dari Budi Santoso.', 'approved', 1, 'Identitas inisial dan remote fisik cocok dengan STNK yang ditunjukkan oleh Budi Santoso.', '2026-11-15 18:30:00', '2026-11-16 09:00:00'),

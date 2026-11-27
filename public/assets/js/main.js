@@ -1,838 +1,443 @@
 /**
- * TitikTemu — Interactive JS & Motion Engine
- * Reduced-motion aware, zero blocking native dialogs, zero inline style mutations.
+ * TitikTemu — Accessible Interactive & Motion Engine
+ * Supports prefers-reduced-motion, responsive drawers (inert + focus restore),
+ * native <dialog> confirmations, mosaic filtering, gallery, upload previews & parallax.
  */
 (() => {
   'use strict';
 
-  const prefersReduced = () =>
-    Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const prefersReducedMotion = () =>
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const isDesktopViewport = () =>
-    Boolean(window.matchMedia && window.matchMedia('(min-width: 992px)').matches);
+  const isDesktopLg = () => window.innerWidth >= 992;
 
-  const FOCUSABLE_SELECTOR =
-    'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
-  /* --------------------------------------------------------------------------
-     1. Off-Canvas Drawers ([data-drawer-open], [data-drawer-close], [data-drawer])
-     -------------------------------------------------------------------------- */
+  /* ------------------------------------------------------------------------
+   * 1. Responsive Drawers (Public Nav Drawer & Admin Sidebar Drawer)
+   * --------------------------------------------------------------------- */
   function initDrawers() {
-    const drawers = Array.from(document.querySelectorAll('[data-drawer]'));
-    if (drawers.length === 0) return;
+    const backdrop = document.getElementById('tt-drawer-backdrop');
+    let activeDrawer = null;
+    let lastTrigger = null;
 
-    let activeDrawerId = null;
-    const lastTriggerMap = new Map();
-    const closeTimers = new Map();
-    const inertAppliedElements = new Set();
-
-    function getBackdrop(drawerId) {
-      return document.querySelector(`.tt-drawer-backdrop[data-drawer-close="${CSS.escape(drawerId)}"]`);
-    }
-
-    function setOpenersExpanded(drawerId, expanded) {
-      document.querySelectorAll(`[data-drawer-open="${CSS.escape(drawerId)}"]`).forEach((btn) => {
-        btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-      });
-    }
-
-    function restoreBackgroundInert() {
-      inertAppliedElements.forEach((el) => {
-        el.inert = false;
-      });
-      inertAppliedElements.clear();
-    }
-
-    function applyBackgroundInert(drawer, backdrop) {
-      restoreBackgroundInert();
-      let current = drawer;
-      while (current && current !== document.body && current.parentElement) {
-        const siblings = Array.from(current.parentElement.children);
-        siblings.forEach((sibling) => {
-          if (
-            sibling === current ||
-            sibling === backdrop ||
-            sibling.tagName === 'SCRIPT' ||
-            sibling.tagName === 'STYLE' ||
-            sibling.tagName === 'DIALOG'
-          ) {
-            return;
-          }
-          if (!sibling.inert) {
-            sibling.inert = true;
-            inertAppliedElements.add(sibling);
-          }
-        });
-        current = current.parentElement;
+    const closeDrawer = (restoreFocus = true) => {
+      if (!activeDrawer) return;
+      activeDrawer.classList.remove('is-open');
+      if (activeDrawer.id === 'public-nav-drawer' || !isDesktopLg()) {
+        activeDrawer.setAttribute('aria-hidden', 'true');
+        activeDrawer.inert = true;
       }
-    }
-
-    function getDrawerFocusables(drawer) {
-      return Array.from(drawer.querySelectorAll(FOCUSABLE_SELECTOR)).filter(
-        (el) => !el.closest('[hidden]') && el.getClientRects().length > 0
-      );
-    }
-
-    function clearPendingCloseTimer(drawerId) {
-      const pendingTimer = closeTimers.get(drawerId);
-      if (pendingTimer) {
-        clearTimeout(pendingTimer);
-        closeTimers.delete(drawerId);
-      }
-    }
-
-    function syncResponsiveDrawers() {
-      const publicNav = document.querySelector('[data-drawer="public-nav-drawer"]');
-      const adminSidebar = document.querySelector('[data-drawer="admin-sidebar-drawer"]');
-
-      if (isDesktopViewport()) {
-        restoreBackgroundInert();
-
-        if (publicNav) {
-          clearPendingCloseTimer('public-nav-drawer');
-          publicNav.classList.remove('is-open');
-          publicNav.setAttribute('aria-hidden', 'true');
-          publicNav.hidden = true;
-          publicNav.inert = false;
-          const publicBackdrop = getBackdrop('public-nav-drawer');
-          if (publicBackdrop) {
-            publicBackdrop.classList.remove('is-open');
-            publicBackdrop.hidden = true;
-          }
-          setOpenersExpanded('public-nav-drawer', false);
-          if (activeDrawerId === 'public-nav-drawer') {
-            activeDrawerId = null;
-          }
-        }
-
-        if (adminSidebar) {
-          clearPendingCloseTimer('admin-sidebar-drawer');
-          adminSidebar.classList.remove('is-open');
-          adminSidebar.removeAttribute('aria-hidden');
-          adminSidebar.inert = false;
-          const adminBackdrop = getBackdrop('admin-sidebar-drawer');
-          if (adminBackdrop) {
-            adminBackdrop.classList.remove('is-open');
-            adminBackdrop.hidden = true;
-          }
-          setOpenersExpanded('admin-sidebar-drawer', false);
-          if (activeDrawerId === 'admin-sidebar-drawer') {
-            activeDrawerId = null;
-          }
-        }
-
-        document.body.classList.remove('tt-scroll-lock');
-      } else if (adminSidebar && !adminSidebar.classList.contains('is-open')) {
-        adminSidebar.setAttribute('aria-hidden', 'true');
-        adminSidebar.inert = true;
-      }
-    }
-
-    function openDrawer(drawerId, triggerEl) {
-      if (isDesktopViewport() && (drawerId === 'public-nav-drawer' || drawerId === 'admin-sidebar-drawer')) {
-        return;
-      }
-
-      const drawer = document.querySelector(`[data-drawer="${CSS.escape(drawerId)}"]`);
-      if (!drawer) return;
-
-      if (activeDrawerId && activeDrawerId !== drawerId) {
-        closeDrawer(activeDrawerId, { restoreFocus: false, immediate: true });
-      }
-
-      clearPendingCloseTimer(drawerId);
-
-      if (triggerEl) {
-        lastTriggerMap.set(drawerId, triggerEl);
-      }
-
-      const backdrop = getBackdrop(drawerId);
-      if (drawer.hasAttribute('hidden')) {
-        drawer.hidden = false;
-      }
-      if (backdrop) {
-        backdrop.hidden = false;
-      }
-
-      drawer.inert = false;
-      drawer.setAttribute('aria-hidden', 'false');
-      applyBackgroundInert(drawer, backdrop);
-
-      void drawer.offsetHeight;
-
-      drawer.classList.add('is-open');
-      if (backdrop) {
-        backdrop.classList.add('is-open');
-      }
-      document.body.classList.add('tt-scroll-lock');
-      setOpenersExpanded(drawerId, true);
-      activeDrawerId = drawerId;
-
-      const focusTarget =
-        drawer.querySelector(`[data-drawer-close="${CSS.escape(drawerId)}"]`) ||
-        drawer.querySelector(FOCUSABLE_SELECTOR);
-      if (focusTarget && typeof focusTarget.focus === 'function') {
-        focusTarget.focus();
-      }
-    }
-
-    function closeDrawer(drawerId, options = { restoreFocus: true, immediate: false }) {
-      const drawer = document.querySelector(`[data-drawer="${CSS.escape(drawerId)}"]`);
-      if (!drawer) return;
-
-      clearPendingCloseTimer(drawerId);
-
-      const backdrop = getBackdrop(drawerId);
-      drawer.classList.remove('is-open');
       if (backdrop) {
         backdrop.classList.remove('is-open');
       }
-      document.body.classList.remove('tt-scroll-lock');
-      setOpenersExpanded(drawerId, false);
-      restoreBackgroundInert();
-
-      if (activeDrawerId === drawerId) {
-        activeDrawerId = null;
+      document.body.style.overflow = '';
+      if (restoreFocus && lastTrigger && typeof lastTrigger.focus === 'function') {
+        lastTrigger.focus();
       }
+      activeDrawer = null;
+      lastTrigger = null;
+    };
 
-      const finalizeClose = () => {
-        if (drawer.classList.contains('is-open')) return;
-        if (backdrop) {
-          backdrop.hidden = true;
+    const syncResponsiveDrawers = () => {
+      const publicDrawer = document.getElementById('public-nav-drawer');
+      const adminSidebar = document.querySelector('[data-drawer="admin-sidebar-drawer"]');
+      if (isDesktopLg()) {
+        if (activeDrawer) {
+          closeDrawer(false);
         }
-        if (drawerId === 'admin-sidebar-drawer') {
-          if (!isDesktopViewport()) {
-            drawer.setAttribute('aria-hidden', 'true');
-            drawer.inert = true;
-          } else {
-            drawer.removeAttribute('aria-hidden');
-            drawer.inert = false;
-          }
-        } else {
-          drawer.setAttribute('aria-hidden', 'true');
-          drawer.hidden = true;
+        if (publicDrawer) {
+          publicDrawer.setAttribute('aria-hidden', 'true');
+          publicDrawer.inert = true;
         }
-      };
-
-      if (options.immediate || prefersReduced()) {
-        finalizeClose();
+        if (adminSidebar) {
+          adminSidebar.removeAttribute('aria-hidden');
+          adminSidebar.inert = false;
+        }
       } else {
-        const timer = setTimeout(finalizeClose, 300);
-        closeTimers.set(drawerId, timer);
-        drawer.addEventListener(
-          'transitionend',
-          (e) => {
-            if (e.target === drawer) {
-              clearTimeout(timer);
-              closeTimers.delete(drawerId);
-              finalizeClose();
-            }
-          },
-          { once: true }
-        );
-      }
-
-      if (options.restoreFocus) {
-        const trigger = lastTriggerMap.get(drawerId);
-        if (trigger && typeof trigger.focus === 'function') {
-          trigger.focus();
+        if (publicDrawer && !publicDrawer.classList.contains('is-open')) {
+          publicDrawer.setAttribute('aria-hidden', 'true');
+          publicDrawer.inert = true;
+        }
+        if (adminSidebar && !adminSidebar.classList.contains('is-open')) {
+          adminSidebar.setAttribute('aria-hidden', 'true');
+          adminSidebar.inert = true;
         }
       }
-    }
+    };
 
     document.addEventListener('click', (e) => {
-      const openTrigger = e.target.closest('[data-drawer-open]');
-      if (openTrigger) {
-        const id = openTrigger.getAttribute('data-drawer-open');
-        if (id) openDrawer(id, openTrigger);
-        return;
-      }
-
-      const closeTrigger = e.target.closest('[data-drawer-close]');
-      if (closeTrigger) {
-        const id = closeTrigger.getAttribute('data-drawer-close');
-        if (id) closeDrawer(id, { restoreFocus: true });
-        return;
-      }
-
-      const drawerLink = e.target.closest('[data-drawer] .tt-drawer-link[href]');
-      if (drawerLink) {
-        const parentDrawer = drawerLink.closest('[data-drawer]');
-        if (parentDrawer) {
-          closeDrawer(parentDrawer.getAttribute('data-drawer'), { restoreFocus: false });
+      const openBtn = e.target.closest('[data-drawer-open]');
+      if (openBtn) {
+        const targetName = openBtn.getAttribute('data-drawer-open');
+        const drawer = document.querySelector(`[data-drawer="${targetName}"]`) || document.getElementById(targetName);
+        if (!drawer) return;
+        lastTrigger = openBtn;
+        activeDrawer = drawer;
+        drawer.removeAttribute('aria-hidden');
+        drawer.inert = false;
+        drawer.classList.add('is-open');
+        if (backdrop) {
+          backdrop.classList.add('is-open');
         }
+        document.body.style.overflow = 'hidden';
+        const focusEl = drawer.querySelector('button, a, input');
+        if (focusEl) focusEl.focus();
+        return;
+      }
+
+      if (e.target.closest('[data-drawer-close]') || (backdrop && e.target === backdrop)) {
+        closeDrawer(true);
       }
     });
 
     document.addEventListener('keydown', (e) => {
-      if (!activeDrawerId) return;
-
-      if (e.key === 'Escape') {
-        closeDrawer(activeDrawerId, { restoreFocus: true });
-        return;
-      }
-
-      if (e.key === 'Tab') {
-        const drawer = document.querySelector(`[data-drawer="${CSS.escape(activeDrawerId)}"]`);
-        if (!drawer || !drawer.classList.contains('is-open')) return;
-
-        const focusables = getDrawerFocusables(drawer);
-        if (focusables.length === 0) {
-          e.preventDefault();
-          return;
-        }
-
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        const activeEl = document.activeElement;
-
-        if (!drawer.contains(activeEl)) {
-          e.preventDefault();
-          (e.shiftKey ? last : first).focus();
-          return;
-        }
-
-        if (e.shiftKey && activeEl === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && activeEl === last) {
-          e.preventDefault();
-          first.focus();
-        }
+      if (e.key === 'Escape' && activeDrawer) {
+        closeDrawer(true);
       }
     });
 
-    if (window.matchMedia) {
-      const mq = window.matchMedia('(min-width: 992px)');
-      mq.addEventListener('change', syncResponsiveDrawers);
-    }
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(syncResponsiveDrawers, 120);
+    });
+
     syncResponsiveDrawers();
   }
 
-  /* --------------------------------------------------------------------------
-     2. Accessible Confirmation <dialog> ([data-confirm])
-     -------------------------------------------------------------------------- */
-  function initConfirmDialogs() {
-    let dialogEl = null;
-    let activeConfirmHandler = null;
-    let activeTrigger = null;
-    const confirmedBypass = new WeakSet();
+  /* ------------------------------------------------------------------------
+   * 2. Navbar User Dropdown Toggle
+   * --------------------------------------------------------------------- */
+  function initDropdowns() {
+    document.addEventListener('click', (e) => {
+      const toggle = e.target.closest('.dropdown-toggle');
+      const allMenus = document.querySelectorAll('.dropdown-menu.show');
 
-    function ensureDialog() {
-      if (dialogEl) return dialogEl;
-
-      dialogEl = document.createElement('dialog');
-      dialogEl.id = 'tt-confirm-dialog';
-      dialogEl.className = 'tt-dialog';
-      dialogEl.setAttribute('aria-labelledby', 'tt-confirm-title');
-      dialogEl.setAttribute('aria-describedby', 'tt-confirm-message');
-
-      const header = document.createElement('div');
-      header.className = 'tt-dialog-header';
-      const title = document.createElement('h2');
-      title.id = 'tt-confirm-title';
-      title.className = 'tt-dialog-title';
-      header.appendChild(title);
-
-      const body = document.createElement('div');
-      body.className = 'tt-dialog-body';
-      const message = document.createElement('p');
-      message.id = 'tt-confirm-message';
-      message.className = 'mb-0';
-      body.appendChild(message);
-
-      const actions = document.createElement('div');
-      actions.className = 'tt-dialog-actions';
-
-      const cancelBtn = document.createElement('button');
-      cancelBtn.type = 'button';
-      cancelBtn.className = 'btn-tt btn-tt-secondary btn-tt-sm';
-      cancelBtn.setAttribute('data-dialog-cancel', '');
-
-      const okBtn = document.createElement('button');
-      okBtn.type = 'button';
-      okBtn.className = 'btn-tt btn-tt-primary btn-tt-sm';
-      okBtn.setAttribute('data-dialog-ok', '');
-
-      actions.appendChild(cancelBtn);
-      actions.appendChild(okBtn);
-
-      dialogEl.appendChild(header);
-      dialogEl.appendChild(body);
-      dialogEl.appendChild(actions);
-      document.body.appendChild(dialogEl);
-
-      cancelBtn.addEventListener('click', () => {
-        dialogEl.close('cancel');
-      });
-
-      okBtn.addEventListener('click', () => {
-        const handler = activeConfirmHandler;
-        activeConfirmHandler = null;
-        dialogEl.close('confirm');
-        if (typeof handler === 'function') {
-          handler();
+      if (toggle) {
+        e.preventDefault();
+        const wrap = toggle.closest('.dropdown');
+        const menu = wrap ? wrap.querySelector('.dropdown-menu') : null;
+        if (!menu) return;
+        const willOpen = !menu.classList.contains('show');
+        allMenus.forEach((m) => {
+          m.classList.remove('show');
+          const t = m.closest('.dropdown')?.querySelector('.dropdown-toggle');
+          if (t) t.setAttribute('aria-expanded', 'false');
+        });
+        if (willOpen) {
+          menu.classList.add('show');
+          toggle.setAttribute('aria-expanded', 'true');
         }
-      });
-
-      dialogEl.addEventListener('click', (e) => {
-        if (e.target === dialogEl) {
-          dialogEl.close('cancel');
-        }
-      });
-
-      dialogEl.addEventListener('close', () => {
-        activeConfirmHandler = null;
-        if (dialogEl.returnValue !== 'confirm' && activeTrigger && typeof activeTrigger.focus === 'function') {
-          activeTrigger.focus();
-        }
-        activeTrigger = null;
-      });
-
-      return dialogEl;
-    }
-
-    function openConfirm(targetEl, triggerEl, onConfirm) {
-      const dialog = ensureDialog();
-      const titleEl = dialog.querySelector('#tt-confirm-title');
-      const msgEl = dialog.querySelector('#tt-confirm-message');
-      const okBtn = dialog.querySelector('[data-dialog-ok]');
-      const cancelBtn = dialog.querySelector('[data-dialog-cancel]');
-
-      const message = targetEl.getAttribute('data-confirm') || 'Apakah Anda yakin ingin melanjutkan tindakan ini?';
-      const title = targetEl.getAttribute('data-confirm-title') || 'Konfirmasi Tindakan';
-      const okLabel = targetEl.getAttribute('data-confirm-ok') || 'Ya, Lanjutkan';
-      const cancelLabel = targetEl.getAttribute('data-confirm-cancel') || 'Batal';
-      const variant = targetEl.getAttribute('data-confirm-variant') || 'primary';
-
-      titleEl.textContent = title;
-      msgEl.textContent = message;
-      okBtn.textContent = okLabel;
-      cancelBtn.textContent = cancelLabel;
-      okBtn.className =
-        variant === 'danger' ? 'btn-tt btn-tt-danger btn-tt-sm' : 'btn-tt btn-tt-primary btn-tt-sm';
-
-      activeConfirmHandler = onConfirm;
-      activeTrigger = triggerEl || targetEl;
-
-      if (typeof dialog.showModal === 'function') {
-        dialog.showModal();
-        cancelBtn.focus();
-      }
-    }
-
-    document.addEventListener('submit', (e) => {
-      const form = e.target;
-      if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-confirm')) return;
-      if (confirmedBypass.has(form)) {
-        confirmedBypass.delete(form);
         return;
       }
 
-      e.preventDefault();
-      openConfirm(form, e.submitter || form.querySelector('button[type="submit"]'), () => {
-        confirmedBypass.add(form);
-        HTMLFormElement.prototype.submit.call(form);
-      });
+      if (!e.target.closest('.dropdown-menu')) {
+        allMenus.forEach((m) => {
+          m.classList.remove('show');
+          const t = m.closest('.dropdown')?.querySelector('.dropdown-toggle');
+          if (t) t.setAttribute('aria-expanded', 'false');
+        });
+      }
     });
 
-    document.addEventListener('click', (e) => {
-      const control = e.target.closest('button[data-confirm], a[data-confirm]');
-      if (!control) return;
-      if (confirmedBypass.has(control)) {
-        confirmedBypass.delete(control);
-        return;
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.dropdown-menu.show').forEach((m) => {
+          m.classList.remove('show');
+          const t = m.closest('.dropdown')?.querySelector('.dropdown-toggle');
+          if (t) {
+            t.setAttribute('aria-expanded', 'false');
+            t.focus();
+          }
+        });
       }
-
-      e.preventDefault();
-      openConfirm(control, control, () => {
-        if (control.tagName === 'A' && control.getAttribute('href')) {
-          window.location.assign(control.getAttribute('href'));
-          return;
-        }
-        confirmedBypass.add(control);
-        control.click();
-      });
     });
   }
 
-  /* --------------------------------------------------------------------------
-     3. Discovery Filter Tabs ([data-filter-tab] / [data-filter-item])
-     -------------------------------------------------------------------------- */
+  /* ------------------------------------------------------------------------
+   * 3. Accessible Confirmation <dialog>
+   * --------------------------------------------------------------------- */
+  function initConfirmDialogs() {
+    const dialog = document.getElementById('tt-confirm-dialog');
+    if (!dialog || typeof dialog.showModal !== 'function') return;
+
+    const titleEl = dialog.querySelector('[data-confirm-heading]');
+    const msgEl = dialog.querySelector('[data-confirm-message]');
+    const okBtn = dialog.querySelector('[data-confirm-submit]');
+    const cancelBtn = dialog.querySelector('[data-confirm-cancel]');
+    let pendingForm = null;
+
+    document.addEventListener('submit', (e) => {
+      const form = e.target;
+      if (!form || !form.hasAttribute('data-confirm')) return;
+      if (form.dataset.confirmed === 'true') {
+        form.dataset.confirmed = '';
+        return;
+      }
+      e.preventDefault();
+      pendingForm = form;
+      if (titleEl) titleEl.textContent = form.getAttribute('data-confirm-title') || 'Konfirmasi Tindakan';
+      if (msgEl) msgEl.textContent = form.getAttribute('data-confirm') || 'Lanjutkan tindakan ini?';
+      if (okBtn) {
+        okBtn.textContent = form.getAttribute('data-confirm-ok') || 'Ya, Lanjutkan';
+        const variant = form.getAttribute('data-confirm-variant') || 'primary';
+        okBtn.className = variant === 'danger' ? 'btn-tt btn-tt-danger-solid btn-tt-sm' : 'btn-tt btn-tt-primary btn-tt-sm';
+      }
+      dialog.showModal();
+    });
+
+    if (cancelBtn) {
+      cancelBtn.addEventListener('click', () => {
+        pendingForm = null;
+        dialog.close();
+      });
+    }
+
+    if (okBtn) {
+      okBtn.addEventListener('click', () => {
+        const target = pendingForm;
+        pendingForm = null;
+        dialog.close();
+        if (target) {
+          target.dataset.confirmed = 'true';
+          if (typeof target.requestSubmit === 'function') {
+            target.requestSubmit();
+          } else {
+            target.submit();
+          }
+        }
+      });
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+   * 4. Discovery Mosaic Filter Tabs
+   * --------------------------------------------------------------------- */
   function initDiscoveryTabs() {
-    const tabs = Array.from(document.querySelectorAll('[data-filter-tab]'));
-    const items = Array.from(document.querySelectorAll('[data-filter-item]'));
-    if (tabs.length === 0 || items.length === 0) return;
+    const tabs = document.querySelectorAll('[data-filter-tab]');
+    const items = document.querySelectorAll('[data-filter-item]');
+    if (!tabs.length || !items.length) return;
+
+    const applyFilter = (target) => {
+      tabs.forEach((t) => {
+        const active = t.getAttribute('data-filter-tab') === target;
+        t.classList.toggle('active', active);
+        t.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+
+      items.forEach((item) => {
+        const type = item.getAttribute('data-filter-type');
+        const show = target === 'all' || type === target;
+        item.classList.toggle('is-hidden', !show);
+        if (show && !prefersReducedMotion()) {
+          item.classList.remove('is-filtering-in');
+          void item.offsetWidth;
+          item.classList.add('is-filtering-in');
+        }
+      });
+    };
 
     tabs.forEach((tab) => {
       tab.addEventListener('click', () => {
-        const filter = tab.getAttribute('data-filter-tab') || 'all';
-
-        tabs.forEach((t) => {
-          const isCurrent = t === tab;
-          t.classList.toggle('active', isCurrent);
-          t.setAttribute('aria-selected', isCurrent ? 'true' : 'false');
-        });
-
-        items.forEach((item) => {
-          const type = item.getAttribute('data-type') || '';
-          const matches = filter === 'all' || type === filter;
-
-          item.classList.remove('is-filtering-in', 'is-entering');
-          if (matches) {
-            item.classList.remove('is-hidden');
-            void item.offsetWidth;
-            item.classList.add('is-filtering-in');
-          } else {
-            item.classList.add('is-hidden');
-          }
-        });
+        applyFilter(tab.getAttribute('data-filter-tab') || 'all');
       });
     });
   }
 
-  /* --------------------------------------------------------------------------
-     4. Item Gallery Switcher ([data-gallery-thumb] / [data-gallery-main])
-     -------------------------------------------------------------------------- */
+  /* ------------------------------------------------------------------------
+   * 5. Item Gallery Thumbnail Switcher
+   * --------------------------------------------------------------------- */
   function initGallerySwitcher() {
-    const mainImg = document.querySelector('[data-gallery-main]');
-    const thumbs = Array.from(document.querySelectorAll('[data-gallery-thumb]'));
-    if (!mainImg || thumbs.length === 0) return;
+    const mainImg = document.querySelector('[data-gallery-main], #main-item-img');
+    const thumbs = document.querySelectorAll('[data-gallery-thumb]');
+    if (!mainImg || !thumbs.length) return;
 
-    let swapTimer = null;
-
-    thumbs.forEach((thumb) => {
-      thumb.addEventListener('click', () => {
-        const nextSrc = thumb.getAttribute('data-gallery-src') || thumb.getAttribute('src');
-        if (!nextSrc || mainImg.getAttribute('src') === nextSrc) {
-          thumbs.forEach((t) => {
-            t.classList.toggle('is-active', t === thumb);
-            t.setAttribute('aria-current', t === thumb ? 'true' : 'false');
-          });
-          return;
+    thumbs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextSrc = btn.getAttribute('data-gallery-src');
+        if (nextSrc) {
+          mainImg.setAttribute('src', nextSrc);
         }
-
-        thumbs.forEach((t) => {
-          const isCurrent = t === thumb;
-          t.classList.toggle('is-active', isCurrent);
-          t.setAttribute('aria-current', isCurrent ? 'true' : 'false');
+        thumbs.forEach((b) => {
+          b.classList.remove('is-active');
+          b.setAttribute('aria-current', 'false');
         });
-
-        if (prefersReduced()) {
-          mainImg.src = nextSrc;
-          return;
-        }
-
-        if (swapTimer) clearTimeout(swapTimer);
-        mainImg.classList.add('is-swapping');
-        swapTimer = setTimeout(() => {
-          mainImg.src = nextSrc;
-          mainImg.classList.remove('is-swapping');
-        }, 90);
+        btn.classList.add('is-active');
+        btn.setAttribute('aria-current', 'true');
       });
     });
   }
 
-  /* --------------------------------------------------------------------------
-     5. Non-Blocking Upload Previews ([data-upload-input], #image-input)
-     -------------------------------------------------------------------------- */
+  /* ------------------------------------------------------------------------
+   * 6. Upload Dropzone & Image Preview
+   * --------------------------------------------------------------------- */
   function initUploadPreviews() {
-    const inputs = new Set([
-      ...document.querySelectorAll('input[type="file"][data-upload-input]'),
-      ...document.querySelectorAll('#image-input'),
-    ]);
+    document.querySelectorAll('[data-upload-input]').forEach((input) => {
+      const scope = input.closest('form') || document;
+      const previewBox = scope.querySelector('[data-upload-preview]');
+      const zone = input.closest('.upload-zone');
 
-    inputs.forEach((input) => {
-      const previewSelector = input.getAttribute('data-upload-preview');
-      const previewEl =
-        (previewSelector ? document.querySelector(previewSelector) : null) ||
-        input.parentElement?.querySelector('[data-upload-preview]') ||
-        document.querySelector('#image-preview');
-
-      if (!previewEl) return;
-
-      const errorSelector = input.getAttribute('data-upload-error');
-      let errorEl =
-        (errorSelector ? document.querySelector(errorSelector) : null) ||
-        input.parentElement?.querySelector('[data-upload-error]');
-
-      if (!errorEl) {
-        errorEl = document.createElement('div');
-        errorEl.className = 'tt-upload-error';
-        errorEl.setAttribute('role', 'alert');
-        errorEl.hidden = true;
-        previewEl.insertAdjacentElement('afterend', errorEl);
+      if (zone) {
+        zone.addEventListener('click', (e) => {
+          if (e.target !== input) input.click();
+        });
+        zone.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          zone.classList.add('is-dragover');
+        });
+        ['dragleave', 'drop'].forEach((ev) => {
+          zone.addEventListener(ev, () => zone.classList.remove('is-dragover'));
+        });
+        zone.addEventListener('drop', (e) => {
+          if (e.dataTransfer && e.dataTransfer.files.length) {
+            e.preventDefault();
+            input.files = e.dataTransfer.files;
+            input.dispatchEvent(new Event('change'));
+          }
+        });
       }
 
-      const maxFiles = Number(input.getAttribute('data-max-files') || 4);
-      const maxSizeMb = Number(input.getAttribute('data-max-size-mb') || 5);
-      const maxBytes = maxSizeMb * 1024 * 1024;
-
-      const rawAccept = input.getAttribute('data-accept') || input.getAttribute('accept') || 'image/jpeg,image/png,image/webp';
-      const allowedTypes = rawAccept
-        .split(',')
-        .map((s) => s.trim().toLowerCase())
-        .filter((s) => s && s !== 'image/svg+xml' && s !== '.svg');
-
-      function showError(msg) {
-        errorEl.textContent = msg;
-        errorEl.hidden = false;
-        input.classList.add('is-invalid');
-      }
-
-      function clearError() {
-        errorEl.textContent = '';
-        errorEl.hidden = true;
-        input.classList.remove('is-invalid');
-      }
-
-      input.addEventListener('change', (e) => {
-        previewEl.innerHTML = '';
-        clearError();
-
-        const files = Array.from(e.target.files || []);
-        if (files.length === 0) return;
-
-        if (files.length > maxFiles) {
-          showError(`Maksimal ${maxFiles} berkas yang dapat diunggah sekaligus.`);
-          e.target.value = '';
-          return;
-        }
-
-        const rejected = [];
-        const validFiles = [];
-
+      input.addEventListener('change', () => {
+        if (!previewBox) return;
+        previewBox.innerHTML = '';
+        const files = Array.from(input.files || []);
         files.forEach((file) => {
-          const mime = (file.type || '').toLowerCase();
-          const nameLower = (file.name || '').toLowerCase();
-
-          if (mime === 'image/svg+xml' || nameLower.endsWith('.svg')) {
-            rejected.push(`${file.name}: format SVG tidak diizinkan demi keamanan.`);
-            return;
-          }
-
-          const typeAllowed =
-            allowedTypes.length === 0 ||
-            allowedTypes.some((allowed) => {
-              if (allowed === 'image/*') return mime.startsWith('image/');
-              if (allowed.startsWith('.')) return nameLower.endsWith(allowed);
-              return mime === allowed;
-            });
-
-          if (!typeAllowed) {
-            rejected.push(`${file.name}: format berkas tidak didukung.`);
-            return;
-          }
-
-          if (file.size > maxBytes) {
-            rejected.push(`${file.name}: ukuran melebihi batas ${maxSizeMb} MB.`);
-            return;
-          }
-
-          validFiles.push(file);
-        });
-
-        if (rejected.length > 0) {
-          showError(rejected[0]);
-          e.target.value = '';
-          return;
-        }
-
-        validFiles.forEach((file) => {
-          const item = document.createElement('div');
-          item.className = 'tt-upload-thumb';
-
+          const card = document.createElement('div');
+          card.className = 'upload-preview-card';
           if (file.type.startsWith('image/')) {
-            const reader = new FileReader();
-            reader.onload = (evt) => {
-              const img = document.createElement('img');
-              img.className = 'tt-upload-thumb-img';
-              img.alt = file.name;
-              img.src = String(evt.target?.result || '');
-              item.appendChild(img);
-              previewEl.appendChild(item);
-            };
-            reader.readAsDataURL(file);
-          } else {
-            const chip = document.createElement('span');
-            chip.className = 'tt-upload-file-chip';
-            chip.textContent = file.name;
-            item.appendChild(chip);
-            previewEl.appendChild(item);
+            const img = document.createElement('img');
+            img.className = 'upload-preview-img';
+            img.alt = file.name;
+            img.src = URL.createObjectURL(file);
+            img.onload = () => URL.revokeObjectURL(img.src);
+            card.appendChild(img);
           }
+          const meta = document.createElement('div');
+          meta.className = 'upload-preview-meta';
+          meta.textContent = `${file.name} (${(file.size / 1024).toFixed(0)} KB)`;
+          card.appendChild(meta);
+          previewBox.appendChild(card);
         });
       });
     });
   }
 
-  /* --------------------------------------------------------------------------
-     6. Live Character Counters ([data-char-counter])
-     -------------------------------------------------------------------------- */
+  /* ------------------------------------------------------------------------
+   * 7. Live Character Counters & Alert Dismiss & Anti-Double Submit
+   * --------------------------------------------------------------------- */
   function initCharCounters() {
-    const fields = document.querySelectorAll('[data-char-counter]');
-    fields.forEach((field) => {
-      const targetSelector = field.getAttribute('data-char-target');
-      let counterEl =
-        (targetSelector ? document.querySelector(targetSelector) : null) ||
-        field.parentElement?.querySelector('.tt-char-counter, .form-char-counter');
+    document.querySelectorAll('[data-char-target]').forEach((counter) => {
+      const id = counter.getAttribute('data-char-target');
+      const min = parseInt(counter.getAttribute('data-char-min') || '0', 10);
+      const field = document.getElementById(id);
+      if (!field) return;
 
-      if (!counterEl) {
-        counterEl = document.createElement('div');
-        counterEl.className = 'tt-char-counter';
-        field.insertAdjacentElement('afterend', counterEl);
-      }
-
-      const minLen = Number(field.getAttribute('data-min-length') || 0);
-      const maxLen = Number(field.getAttribute('maxlength') || field.getAttribute('data-max-length') || 0);
-
-      function updateCounter() {
-        const len = (field.value || '').length;
-        counterEl.classList.remove('is-warning', 'is-valid', 'is-over');
-
-        if (maxLen > 0) {
-          counterEl.textContent = minLen > 0 ? `${len} / ${maxLen} karakter (min ${minLen})` : `${len} / ${maxLen} karakter`;
-          if (len > maxLen) {
-            counterEl.classList.add('is-over');
-          } else if (len >= maxLen * 0.9) {
-            counterEl.classList.add('is-warning');
-          } else if (minLen > 0 && len >= minLen) {
-            counterEl.classList.add('is-valid');
-          }
-        } else if (minLen > 0) {
-          counterEl.textContent = `${len} karakter (min ${minLen})`;
-          if (len >= minLen) {
-            counterEl.classList.add('is-valid');
-          } else if (len > 0) {
-            counterEl.classList.add('is-warning');
-          }
-        } else {
-          counterEl.textContent = `${len} karakter`;
-        }
-      }
-
-      field.addEventListener('input', updateCounter);
-      updateCounter();
-    });
-  }
-
-  /* --------------------------------------------------------------------------
-     7. Dismissible Alerts ([data-dismiss-alert], .alert.alert-dismissible)
-     -------------------------------------------------------------------------- */
-  function initAlerts() {
-    function dismissAlert(alertEl) {
-      if (!alertEl || alertEl.classList.contains('is-dismissing')) return;
-      if (prefersReduced()) {
-        alertEl.remove();
-        return;
-      }
-      alertEl.classList.add('is-dismissing');
-      const cleanup = () => {
-        if (alertEl.parentNode) alertEl.remove();
+      const update = () => {
+        const len = field.value.length;
+        counter.textContent = min > 0 ? `${len} karakter (min ${min})` : `${len} karakter`;
+        counter.classList.toggle('is-ok', min > 0 && len >= min);
+        counter.classList.toggle('is-warn', min > 0 && len > 0 && len < min);
       };
-      const timer = setTimeout(cleanup, 220);
-      alertEl.addEventListener(
-        'transitionend',
-        (e) => {
-          if (e.target === alertEl) {
-            clearTimeout(timer);
-            cleanup();
-          }
-        },
-        { once: true }
-      );
-    }
-
-    document.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-dismiss-alert]');
-      if (!btn) return;
-      const alertEl = btn.closest('.tt-alert, .alert');
-      dismissAlert(alertEl);
-    });
-
-    const autoAlerts = document.querySelectorAll('.tt-alert.alert-dismissible, .alert.alert-dismissible');
-    autoAlerts.forEach((alertEl) => {
-      let timerId = null;
-
-      function startTimer() {
-        if (timerId) clearTimeout(timerId);
-        timerId = setTimeout(() => dismissAlert(alertEl), 6000);
-      }
-
-      function pauseTimer() {
-        if (timerId) {
-          clearTimeout(timerId);
-          timerId = null;
-        }
-      }
-
-      alertEl.addEventListener('mouseenter', pauseTimer);
-      alertEl.addEventListener('focusin', pauseTimer);
-      alertEl.addEventListener('mouseleave', startTimer);
-      alertEl.addEventListener('focusout', startTimer);
-      startTimer();
+      field.addEventListener('input', update);
+      update();
     });
   }
 
-  /* --------------------------------------------------------------------------
-     8. Form Submit Loading States (Respects e.defaultPrevented)
-     -------------------------------------------------------------------------- */
-  function initSubmitStates() {
-    const disableTimers = new Set();
+  function initAlerts() {
+    document.querySelectorAll('.alert').forEach((alertEl) => {
+      const btn = alertEl.querySelector('.alert-dismiss-btn');
+      if (btn) {
+        btn.addEventListener('click', () => {
+          alertEl.classList.add('is-dismissing');
+          setTimeout(() => alertEl.remove(), 200);
+        });
+      }
+      if (alertEl.classList.contains('alert-success')) {
+        setTimeout(() => {
+          if (document.body.contains(alertEl)) {
+            alertEl.classList.add('is-dismissing');
+            setTimeout(() => alertEl.remove(), 220);
+          }
+        }, 6500);
+      }
+    });
+  }
 
-    function resetSubmitLoadingStates() {
-      disableTimers.forEach((timerId) => clearTimeout(timerId));
-      disableTimers.clear();
-      document.querySelectorAll('.is-loading').forEach((btn) => {
+  function initSubmitStates() {
+    const resetLoading = () => {
+      document.querySelectorAll('button.is-loading').forEach((btn) => {
         btn.classList.remove('is-loading');
-        btn.removeAttribute('aria-busy');
-        if ('disabled' in btn) {
-          btn.disabled = false;
-        }
+        btn.disabled = false;
+        if (btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml;
       });
-    }
+    };
 
     document.addEventListener('submit', (e) => {
       const form = e.target;
-      if (!(form instanceof HTMLFormElement) || e.defaultPrevented) return;
-
-      const submitBtn = e.submitter || form.querySelector('button[type="submit"]');
-      if (!submitBtn || submitBtn.disabled) return;
-
-      submitBtn.classList.add('is-loading');
-      submitBtn.setAttribute('aria-busy', 'true');
-      const timerId = setTimeout(() => {
-        disableTimers.delete(timerId);
-        if (submitBtn.classList.contains('is-loading')) {
-          submitBtn.disabled = true;
-        }
-      }, 50);
-      disableTimers.add(timerId);
+      if (!form || form.hasAttribute('data-no-loading')) return;
+      if (form.hasAttribute('data-confirm') && form.dataset.confirmed !== 'true') return;
+      const btn = form.querySelector('button[type="submit"]:not([data-no-loading])');
+      if (!btn || btn.classList.contains('is-loading')) return;
+      btn.dataset.origHtml = btn.innerHTML;
+      btn.classList.add('is-loading');
+      btn.innerHTML = '<span class="tt-spinner" aria-hidden="true"></span><span>Memproses...</span>';
     });
 
     window.addEventListener('pageshow', (e) => {
       if (e.persisted || document.querySelector('.is-loading')) {
-        resetSubmitLoadingStates();
+        resetLoading();
       }
     });
   }
 
-  /* --------------------------------------------------------------------------
-     9. Navbar Scroll Elevation (.app-navbar.is-scrolled)
-     -------------------------------------------------------------------------- */
-  function initNavbarScroll() {
-    const navbar = document.querySelector('.app-navbar');
-    if (!navbar) return;
+  /* ------------------------------------------------------------------------
+   * 8. Scroll Navbar + Subtle Hero Cutout Depth Parallax (Desktop Fine Pointer)
+   * --------------------------------------------------------------------- */
+  function initNavbarAndParallax() {
+    const nav = document.querySelector('.app-navbar');
+    if (nav) {
+      const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 36);
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    }
 
-    const updateScrollState = () => {
-      navbar.classList.toggle('is-scrolled', window.scrollY > 10);
-    };
+    const stage = document.querySelector('.collage-stage');
+    if (
+      stage
+      && !prefersReducedMotion()
+      && window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    ) {
+      const cutouts = Array.from(stage.querySelectorAll('.collage-obj[data-parallax-depth]'));
+      if (!cutouts.length) return;
+      let rafId = null;
+      let nx = 0;
+      let ny = 0;
 
-    window.addEventListener('scroll', updateScrollState, { passive: true });
-    updateScrollState();
+      stage.addEventListener('pointermove', (e) => {
+        const rect = stage.getBoundingClientRect();
+        nx = (e.clientX - rect.left) / rect.width - 0.5;
+        ny = (e.clientY - rect.top) / rect.height - 0.5;
+        if (rafId) return;
+        rafId = requestAnimationFrame(() => {
+          rafId = null;
+          cutouts.forEach((el) => {
+            const depth = parseFloat(el.getAttribute('data-parallax-depth') || '12');
+            const rot = el.getAttribute('data-base-rotate') || '0deg';
+            el.style.transform = `translate3d(${(nx * depth).toFixed(1)}px, ${(ny * depth).toFixed(1)}px, 0) rotate(${rot})`;
+          });
+        });
+      });
+
+      stage.addEventListener('pointerleave', () => {
+        cutouts.forEach((el) => {
+          el.style.transform = '';
+        });
+      });
+    }
   }
 
   document.addEventListener('DOMContentLoaded', () => {
     initDrawers();
+    initDropdowns();
     initConfirmDialogs();
     initDiscoveryTabs();
     initGallerySwitcher();
@@ -840,6 +445,6 @@
     initCharCounters();
     initAlerts();
     initSubmitStates();
-    initNavbarScroll();
+    initNavbarAndParallax();
   });
 })();

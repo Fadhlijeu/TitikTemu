@@ -1,5 +1,6 @@
 <?php
 $currentUri = $_SERVER['REQUEST_URI'] ?? '/';
+$isHomeHero = (basename($_SERVER['SCRIPT_NAME'] ?? 'index.php') === 'index.php');
 $authClass = auth();
 $isLoggedIn = $authClass::check();
 $user = $isLoggedIn ? $authClass::user() : null;
@@ -15,10 +16,10 @@ if ($isLoggedIn && !empty($user['id']) && class_exists(\App\Models\Notification:
     }
 }
 ?>
-<nav class="app-navbar" aria-label="Navigasi utama">
+<nav class="app-navbar <?= $isHomeHero ? 'app-navbar--hero' : '' ?>" aria-label="Navigasi utama">
   <div class="app-navbar-inner">
-    <a href="<?= url('/') ?>" class="brand-badge">
-      <span class="brand-icon">
+    <a href="<?= url('/') ?>" class="nav-brand">
+      <span class="nav-brand-badge">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="10"></circle>
           <path d="m4.93 4.93 4.24 4.24"></path>
@@ -28,47 +29,48 @@ if ($isLoggedIn && !empty($user['id']) && class_exists(\App\Models\Notification:
           <circle cx="12" cy="12" r="3"></circle>
         </svg>
       </span>
-      <span>TitikTemu</span>
-      <span class="brand-campus-pill d-none d-sm-inline-block">KAMPUS</span>
+      <span class="nav-brand-name">titiktemu</span>
+      <span class="nav-campus-tag d-none d-sm-inline-block">KAMPUS</span>
     </a>
 
     <div class="nav-pill-group d-none d-lg-flex">
       <a href="<?= url('/') ?>" class="nav-pill-link <?= ($currentUri === '/' || $currentUri === '/index.php') ? 'active' : '' ?>">
-        Overview
+        Beranda
       </a>
       <a href="<?= url('/browse.php') ?>" class="nav-pill-link <?= strpos($currentUri, '/browse.php') !== false ? 'active' : '' ?>">
-        Katalog Barang
+        Katalog
       </a>
-      <a href="<?= url('/report-create.php?type=lost') ?>" class="nav-pill-link nav-pill-link--lost <?= strpos($currentUri, 'type=lost') !== false ? 'active' : '' ?>">
+      <a href="<?= url('/report-create.php?type=lost') ?>" class="nav-pill-link link-lost <?= strpos($currentUri, 'type=lost') !== false ? 'active' : '' ?>">
         + Lapor Hilang
       </a>
-      <a href="<?= url('/report-create.php?type=found') ?>" class="nav-pill-link nav-pill-link--found <?= strpos($currentUri, 'type=found') !== false ? 'active' : '' ?>">
+      <a href="<?= url('/report-create.php?type=found') ?>" class="nav-pill-link link-found <?= strpos($currentUri, 'type=found') !== false ? 'active' : '' ?>">
         + Lapor Temuan
       </a>
       <?php if ($isLoggedIn && !$isAdmin): ?>
         <a href="<?= url('/dashboard.php') ?>" class="nav-pill-link <?= strpos($currentUri, '/dashboard.php') !== false ? 'active' : '' ?>">
-          Dashboard Saya
+          Dashboard
           <?php if ($unreadNotifications > 0): ?>
-            <span class="nav-notif-badge" aria-label="<?= $unreadNotifications ?> notifikasi belum dibaca"><?= $unreadNotifications ?></span>
+            <span class="nav-notif-badge ms-1" aria-label="<?= $unreadNotifications ?> notifikasi belum dibaca"><?= $unreadNotifications ?></span>
           <?php endif; ?>
         </a>
       <?php endif; ?>
     </div>
 
     <div class="nav-actions">
-      <form action="<?= url('/browse.php') ?>" method="GET" class="d-none d-md-flex nav-search-form" role="search">
-        <input type="text" name="q" value="<?= $query ?>" placeholder="Cari barang / ref..." aria-label="Cari barang atau kode referensi" class="form-control-modern nav-search-input">
-        <span class="nav-search-icon" aria-hidden="true">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-        </span>
-      </form>
+      <?php if (!$isHomeHero): ?>
+        <form action="<?= url('/browse.php') ?>" method="GET" class="d-none d-md-flex nav-search-form" role="search">
+          <input type="text" name="q" value="<?= $query ?>" placeholder="Cari barang / ref..." aria-label="Cari barang atau kode referensi" class="form-control-modern nav-search-input">
+          <span class="nav-search-icon" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </span>
+        </form>
+      <?php endif; ?>
 
       <?php if ($isLoggedIn && $user): ?>
         <?php if ($isAdmin): ?>
-          <a href="<?= url('/admin/index.php') ?>" class="btn-tt btn-tt-sm nav-admin-btn d-none d-sm-inline-flex">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+          <a href="<?= url('/admin/index.php') ?>" class="btn-tt btn-tt-sm btn-tt-sun d-none d-sm-inline-flex">
             Panel Admin
           </a>
         <?php endif; ?>
@@ -77,8 +79,6 @@ if ($isLoggedIn && !empty($user['id']) && class_exists(\App\Models\Notification:
           <button
             class="nav-user-btn dropdown-toggle"
             type="button"
-            data-coreui-toggle="dropdown"
-            data-coreui-display="static"
             aria-expanded="false"
             aria-label="Menu pengguna <?= e($user['full_name']) ?>"
           >
@@ -94,49 +94,45 @@ if ($isLoggedIn && !empty($user['id']) && class_exists(\App\Models\Notification:
                 ? mb_strtoupper($avatarInitial, 'UTF-8')
                 : strtoupper($avatarInitial);
             ?>
-            <span class="nav-avatar" aria-hidden="true">
-              <?= e($avatarInitial) ?>
-            </span>
-            <span class="d-none d-sm-inline nav-user-name">
-              <?= e($user['full_name']) ?>
-            </span>
+            <span class="nav-avatar" aria-hidden="true"><?= e($avatarInitial) ?></span>
+            <span class="d-none d-sm-inline nav-user-name"><?= e($user['full_name']) ?></span>
             <?php if ($unreadNotifications > 0): ?>
               <span class="nav-notif-badge" aria-label="<?= $unreadNotifications ?> notifikasi baru"><?= $unreadNotifications ?></span>
             <?php endif; ?>
           </button>
-          <ul class="dropdown-menu dropdown-menu-end nav-dropdown-menu">
+          <ul class="dropdown-menu nav-dropdown-menu">
             <li class="nav-dropdown-header">
               <div class="nav-dropdown-fullname"><?= e($user['full_name']) ?></div>
               <div class="nav-dropdown-email"><?= e($user['email']) ?></div>
               <span class="nav-role-badge"><?= strtoupper((string)($user['role'] ?? 'student')) ?></span>
             </li>
             <?php if ($isAdmin): ?>
-              <li><a class="dropdown-item py-2" href="<?= url('/admin/index.php') ?>">Pusat Kontrol Administrator</a></li>
-              <li><a class="dropdown-item py-2" href="<?= url('/admin/reports.php') ?>">Moderasi Seluruh Laporan</a></li>
+              <li><a class="dropdown-item" href="<?= url('/admin/index.php') ?>">Pusat Kontrol Admin</a></li>
+              <li><a class="dropdown-item" href="<?= url('/admin/reports.php') ?>">Moderasi Laporan</a></li>
             <?php else: ?>
               <li>
-                <a class="dropdown-item py-2 d-flex align-items-center justify-content-between" href="<?= url('/dashboard.php') ?>">
+                <a class="dropdown-item" href="<?= url('/dashboard.php') ?>">
                   <span>Dashboard Mahasiswa</span>
                   <?php if ($unreadNotifications > 0): ?>
                     <span class="nav-notif-badge"><?= $unreadNotifications ?></span>
                   <?php endif; ?>
                 </a>
               </li>
-              <li><a class="dropdown-item py-2" href="<?= url('/claims.php') ?>">Riwayat Klaim Saya</a></li>
-              <li><a class="dropdown-item py-2" href="<?= url('/profile.php') ?>">Pengaturan Profil</a></li>
+              <li><a class="dropdown-item" href="<?= url('/claims.php') ?>">Riwayat Klaim Saya</a></li>
+              <li><a class="dropdown-item" href="<?= url('/profile.php') ?>">Pengaturan Profil</a></li>
             <?php endif; ?>
             <li><hr class="dropdown-divider my-1"></li>
             <li>
               <form action="<?= url('/logout.php') ?>" method="POST" class="tt-logout-form">
                 <?= csrf_field() ?>
-                <button type="submit" class="dropdown-item py-2 tt-dropdown-danger">Keluar (Logout)</button>
+                <button type="submit" class="dropdown-item tt-dropdown-danger">Keluar (Logout)</button>
               </form>
             </li>
           </ul>
         </div>
       <?php else: ?>
         <a href="<?= url('/login.php') ?>" class="btn-tt btn-tt-sm btn-tt-secondary d-none d-sm-inline-flex">Masuk</a>
-        <a href="<?= url('/register.php') ?>" class="btn-tt btn-tt-sm btn-tt-primary d-none d-sm-inline-flex">Daftar Mahasiswa</a>
+        <a href="<?= url('/register.php') ?>" class="btn-tt btn-tt-sm <?= $isHomeHero ? 'btn-tt-sun' : 'btn-tt-primary' ?> d-none d-sm-inline-flex">Daftar</a>
       <?php endif; ?>
 
       <button
@@ -157,25 +153,24 @@ if ($isLoggedIn && !empty($user['id']) && class_exists(\App\Models\Notification:
   </div>
 </nav>
 
-<div class="tt-drawer-backdrop d-lg-none" data-drawer-close="public-nav-drawer" hidden></div>
+<div id="tt-drawer-backdrop" class="tt-drawer-backdrop d-lg-none" data-drawer-close="public-nav-drawer"></div>
 
 <aside
   id="public-nav-drawer"
-  class="tt-drawer tt-drawer--right d-lg-none"
+  class="tt-drawer d-lg-none"
   data-drawer="public-nav-drawer"
   aria-hidden="true"
   aria-label="Navigasi Utama"
-  hidden
 >
   <div class="tt-drawer-header">
-    <a href="<?= url('/') ?>" class="brand-badge">
-      <span class="brand-icon brand-icon--sm">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+    <a href="<?= url('/') ?>" class="nav-brand">
+      <span class="nav-brand-badge">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
           <circle cx="12" cy="12" r="10"></circle>
           <circle cx="12" cy="12" r="3"></circle>
         </svg>
       </span>
-      <span>TitikTemu</span>
+      <span class="nav-brand-name">titiktemu</span>
     </a>
     <button
       type="button"
@@ -190,61 +185,59 @@ if ($isLoggedIn && !empty($user['id']) && class_exists(\App\Models\Notification:
     </button>
   </div>
 
-  <div class="tt-drawer-body">
-    <form action="<?= url('/browse.php') ?>" method="GET" class="tt-drawer-search" role="search">
-      <input type="text" name="q" value="<?= $query ?>" placeholder="Cari barang / kode ref..." aria-label="Cari barang" class="form-control-modern">
-      <button type="submit" class="btn-tt btn-tt-primary btn-tt-sm">Cari</button>
-    </form>
+  <form action="<?= url('/browse.php') ?>" method="GET" class="d-flex gap-2" role="search">
+    <input type="text" name="q" value="<?= $query ?>" placeholder="Cari barang / kode ref..." aria-label="Cari barang" class="form-control-modern">
+    <button type="submit" class="btn-tt btn-tt-primary btn-tt-sm">Cari</button>
+  </form>
 
-    <div class="tt-drawer-nav">
-      <div class="tt-drawer-section-title">Jelajah &amp; Pelaporan</div>
-      <a href="<?= url('/') ?>" class="tt-drawer-link <?= ($currentUri === '/' || $currentUri === '/index.php') ? 'active' : '' ?>">
-        <span>Overview</span>
-      </a>
-      <a href="<?= url('/browse.php') ?>" class="tt-drawer-link <?= strpos($currentUri, '/browse.php') !== false ? 'active' : '' ?>">
-        <span>Katalog Barang</span>
-      </a>
-      <a href="<?= url('/report-create.php?type=lost') ?>" class="tt-drawer-link tt-drawer-link--lost <?= strpos($currentUri, 'type=lost') !== false ? 'active' : '' ?>">
-        <span>+ Lapor Hilang</span>
-      </a>
-      <a href="<?= url('/report-create.php?type=found') ?>" class="tt-drawer-link tt-drawer-link--found <?= strpos($currentUri, 'type=found') !== false ? 'active' : '' ?>">
-        <span>+ Lapor Temuan</span>
-      </a>
+  <div class="tt-drawer-nav">
+    <div class="admin-nav-section-title px-0">Jelajah &amp; Pelaporan</div>
+    <a href="<?= url('/') ?>" class="tt-drawer-link <?= ($currentUri === '/' || $currentUri === '/index.php') ? 'active' : '' ?>">
+      <span>Beranda</span>
+    </a>
+    <a href="<?= url('/browse.php') ?>" class="tt-drawer-link <?= strpos($currentUri, '/browse.php') !== false ? 'active' : '' ?>">
+      <span>Katalog Barang</span>
+    </a>
+    <a href="<?= url('/report-create.php?type=lost') ?>" class="tt-drawer-link tt-lost-text <?= strpos($currentUri, 'type=lost') !== false ? 'active' : '' ?>">
+      <span>+ Lapor Hilang</span>
+    </a>
+    <a href="<?= url('/report-create.php?type=found') ?>" class="tt-drawer-link tt-found-text <?= strpos($currentUri, 'type=found') !== false ? 'active' : '' ?>">
+      <span>+ Lapor Temuan</span>
+    </a>
+  </div>
+
+  <?php if ($isLoggedIn && $user): ?>
+    <div class="admin-inset-card">
+      <div class="nav-dropdown-fullname"><?= e($user['full_name']) ?></div>
+      <div class="nav-dropdown-email"><?= e($user['email']) ?></div>
+      <span class="nav-role-badge"><?= strtoupper((string)($user['role'] ?? 'student')) ?></span>
     </div>
 
-    <?php if ($isLoggedIn && $user): ?>
-      <div class="tt-drawer-user">
-        <div class="nav-dropdown-fullname"><?= e($user['full_name']) ?></div>
-        <div class="nav-dropdown-email"><?= e($user['email']) ?></div>
-        <span class="nav-role-badge"><?= strtoupper((string)($user['role'] ?? 'student')) ?></span>
-      </div>
-
-      <div class="tt-drawer-nav">
-        <div class="tt-drawer-section-title">Akun Saya</div>
-        <?php if ($isAdmin): ?>
-          <a href="<?= url('/admin/index.php') ?>" class="tt-drawer-link <?= strpos($currentUri, '/admin/index.php') !== false ? 'active' : '' ?>">
-            <span>Pusat Kontrol Administrator</span>
-          </a>
-          <a href="<?= url('/admin/reports.php') ?>" class="tt-drawer-link <?= strpos($currentUri, '/admin/reports.php') !== false ? 'active' : '' ?>">
-            <span>Moderasi Seluruh Laporan</span>
-          </a>
-        <?php else: ?>
-          <a href="<?= url('/dashboard.php') ?>" class="tt-drawer-link <?= strpos($currentUri, '/dashboard.php') !== false ? 'active' : '' ?>">
-            <span>Dashboard Saya</span>
-            <?php if ($unreadNotifications > 0): ?>
-              <span class="nav-notif-badge"><?= $unreadNotifications ?></span>
-            <?php endif; ?>
-          </a>
-          <a href="<?= url('/claims.php') ?>" class="tt-drawer-link <?= strpos($currentUri, '/claims.php') !== false ? 'active' : '' ?>">
-            <span>Riwayat Klaim Saya</span>
-          </a>
-          <a href="<?= url('/profile.php') ?>" class="tt-drawer-link <?= strpos($currentUri, '/profile.php') !== false ? 'active' : '' ?>">
-            <span>Pengaturan Profil</span>
-          </a>
-        <?php endif; ?>
-      </div>
-    <?php endif; ?>
-  </div>
+    <div class="tt-drawer-nav">
+      <div class="admin-nav-section-title px-0">Akun Saya</div>
+      <?php if ($isAdmin): ?>
+        <a href="<?= url('/admin/index.php') ?>" class="tt-drawer-link <?= strpos($currentUri, '/admin/index.php') !== false ? 'active' : '' ?>">
+          <span>Pusat Kontrol Admin</span>
+        </a>
+        <a href="<?= url('/admin/reports.php') ?>" class="tt-drawer-link <?= strpos($currentUri, '/admin/reports.php') !== false ? 'active' : '' ?>">
+          <span>Moderasi Laporan</span>
+        </a>
+      <?php else: ?>
+        <a href="<?= url('/dashboard.php') ?>" class="tt-drawer-link <?= strpos($currentUri, '/dashboard.php') !== false ? 'active' : '' ?>">
+          <span>Dashboard Saya</span>
+          <?php if ($unreadNotifications > 0): ?>
+            <span class="nav-notif-badge"><?= $unreadNotifications ?></span>
+          <?php endif; ?>
+        </a>
+        <a href="<?= url('/claims.php') ?>" class="tt-drawer-link <?= strpos($currentUri, '/claims.php') !== false ? 'active' : '' ?>">
+          <span>Riwayat Klaim Saya</span>
+        </a>
+        <a href="<?= url('/profile.php') ?>" class="tt-drawer-link <?= strpos($currentUri, '/profile.php') !== false ? 'active' : '' ?>">
+          <span>Pengaturan Profil</span>
+        </a>
+      <?php endif; ?>
+    </div>
+  <?php endif; ?>
 
   <div class="tt-drawer-footer">
     <?php if ($isLoggedIn && $user): ?>

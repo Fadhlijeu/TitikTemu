@@ -32,7 +32,7 @@ if (!empty($filters['color'])) {
     $activeChipLabels['color'] = 'Warna: ' . $filters['color'];
 }
 if (!empty($filters['status'])) {
-    $activeChipLabels['status'] = 'Status: ' . str_replace('_', ' ', $filters['status']);
+    $activeChipLabels['status'] = 'Status: ' . status_label((string)$filters['status']);
 }
 if (!empty($filters['date_from'])) {
     $activeChipLabels['date_from'] = 'Dari: ' . $filters['date_from'];
@@ -56,7 +56,6 @@ if (!empty($filters['date_to'])) {
   </div>
 </div>
 
-<!-- Unified Search & Advanced Filter Panel -->
 <section class="filter-panel" aria-label="Filter pencarian katalog">
   <form action="<?= url('/browse.php') ?>" method="GET">
     <div class="row g-3 mb-3">
@@ -120,7 +119,7 @@ if (!empty($filters['date_to'])) {
       <div class="col-6 col-md-2">
         <label class="form-label-modern" for="browse-status">Status</label>
         <select id="browse-status" name="status" class="form-select-modern">
-          <option value="">Semua Status Publik</option>
+          <option value="">Semua Status</option>
           <option value="published" <?= ($filters['status'] ?? '') === 'published' ? 'selected' : '' ?>>Terbit (Aktif)</option>
           <option value="claim_pending" <?= ($filters['status'] ?? '') === 'claim_pending' ? 'selected' : '' ?>>Klaim Diproses</option>
           <option value="returned" <?= ($filters['status'] ?? '') === 'returned' ? 'selected' : '' ?>>Sudah Dikembalikan</option>
@@ -153,44 +152,28 @@ if (!empty($filters['date_to'])) {
 <?php if (!empty($activeChipLabels)): ?>
   <div class="filter-chips" aria-label="Filter aktif">
     <span class="tt-muted small fw-semibold">Filter Aktif:</span>
-    <?php foreach ($activeChipLabels as $paramKey => $chipLabel): ?>
-      <?php
-      $removeParams = $_GET;
-      unset($removeParams[$paramKey], $removeParams['page']);
-      $removeUrl = url('/browse.php') . (!empty($removeParams) ? '?' . http_build_query($removeParams) : '');
-      ?>
-      <a href="<?= e($removeUrl) ?>" class="filter-chip" title="Hapus filter <?= e($chipLabel) ?>">
-        <span><?= e($chipLabel) ?></span>
-        <span aria-hidden="true">&times;</span>
-      </a>
+    <?php foreach ($activeChipLabels as $label): ?>
+      <span class="filter-chip"><?= e($label) ?></span>
     <?php endforeach; ?>
-    <a href="<?= url('/browse.php') ?>" class="btn-tt btn-tt-ghost btn-tt-sm">Hapus Semua Filter</a>
+    <a href="<?= url('/browse.php') ?>" class="btn-tt btn-tt-ghost btn-tt-sm">Hapus Filter &times;</a>
   </div>
 <?php endif; ?>
 
 <?php if (!empty($reportList)): ?>
-  <div class="discovery-grid">
+  <div class="catalog-grid">
     <?php foreach ($reportList as $item): ?>
-      <?php
-      $report = $item;
-      require dirname(__DIR__) . '/components/item-card.php';
-      ?>
+      <?php $report = $item; require dirname(__DIR__) . '/components/item-card.php'; ?>
     <?php endforeach; ?>
   </div>
 
   <?php require dirname(__DIR__) . '/components/pagination.php'; ?>
 <?php else: ?>
   <div class="empty-state">
-    <div class="empty-state-icon">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+    <div class="empty-state-icon" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
     </div>
-    <h2 class="empty-state-title">Tidak Ada Laporan yang Cocok</h2>
-    <p class="empty-state-desc">
-      Coba perluas kata kunci pencarian, hapus salah satu filter gedung/warna, atau buat laporan kehilangan baru agar sistem otomatis mencocokkan.
-    </p>
-    <div class="d-flex justify-content-center gap-2 flex-wrap">
-      <a href="<?= url('/browse.php') ?>" class="btn-tt btn-tt-secondary btn-tt-sm">Reset Filter Pencarian</a>
-      <a href="<?= url('/report-create.php?type=lost') ?>" class="btn-tt btn-tt-primary btn-tt-sm">Buat Laporan Kehilangan</a>
-    </div>
+    <h2 class="h5 fw-bold mb-1">Tidak Ada Barang yang Cocok</h2>
+    <p class="tt-muted small mb-3">Ubah kata kunci pencarian, longgarkan filter tanggal, atau reset seluruh filter aktif.</p>
+    <a href="<?= url('/browse.php') ?>" class="btn-tt btn-tt-secondary btn-tt-sm">Reset Pencarian</a>
   </div>
 <?php endif; ?>

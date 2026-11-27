@@ -31,40 +31,42 @@
                 </td>
                 <td class="small tt-muted" data-label="Deskripsi"><?= e($cat['description'] ?: '-') ?></td>
                 <td class="text-end" data-label="Aksi">
-                  <div class="d-inline-flex flex-wrap justify-content-end gap-1">
-                    <form
-                      action="<?= url('/admin/categories.php') ?>"
-                      method="POST"
-                      class="d-inline"
-                      data-confirm="Hapus kategori &quot;<?= e($cat['name']) ?>&quot;?"
-                      data-confirm-title="Hapus Kategori"
-                      data-confirm-ok="Ya, Hapus"
-                      data-confirm-variant="danger"
-                    >
-                      <?= csrf_field() ?>
-                      <input type="hidden" name="action" value="delete">
-                      <input type="hidden" name="id" value="<?= (int)$cat['id'] ?>">
-                      <button type="submit" class="btn-tt btn-tt-danger btn-tt-sm">Hapus</button>
-                    </form>
-                  </div>
+                  <div class="admin-table-actions">
+                    <div class="d-inline-flex flex-wrap justify-content-end gap-1">
+                      <form
+                        action="<?= url('/admin/categories.php') ?>"
+                        method="POST"
+                        class="d-inline"
+                        data-confirm="Hapus kategori &quot;<?= e($cat['name']) ?>&quot;?"
+                        data-confirm-title="Hapus Kategori"
+                        data-confirm-ok="Ya, Hapus"
+                        data-confirm-variant="danger"
+                      >
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="action" value="delete">
+                        <input type="hidden" name="id" value="<?= (int)$cat['id'] ?>">
+                        <button type="submit" class="btn-tt btn-tt-danger btn-tt-sm">Hapus</button>
+                      </form>
+                    </div>
 
-                  <details class="mt-2 text-start">
-                    <summary class="btn-tt btn-tt-secondary btn-tt-sm">Edit</summary>
-                    <form action="<?= url('/admin/categories.php') ?>" method="POST" class="admin-inset-card mt-2">
-                      <?= csrf_field() ?>
-                      <input type="hidden" name="action" value="update">
-                      <input type="hidden" name="id" value="<?= (int)$cat['id'] ?>">
-                      <div class="mb-2">
-                        <label class="form-label-modern" for="cat-name-<?= (int)$cat['id'] ?>">Nama *</label>
-                        <input type="text" id="cat-name-<?= (int)$cat['id'] ?>" name="name" value="<?= e($cat['name']) ?>" maxlength="80" class="form-control-modern" required>
-                      </div>
-                      <div class="mb-2">
-                        <label class="form-label-modern" for="cat-desc-<?= (int)$cat['id'] ?>">Deskripsi</label>
-                        <input type="text" id="cat-desc-<?= (int)$cat['id'] ?>" name="description" value="<?= e((string)($cat['description'] ?? '')) ?>" class="form-control-modern">
-                      </div>
-                      <button type="submit" class="btn-tt btn-tt-primary btn-tt-sm w-100">Simpan Perubahan</button>
-                    </form>
-                  </details>
+                    <details class="admin-edit-details text-start">
+                      <summary class="btn-tt btn-tt-secondary btn-tt-sm">Edit</summary>
+                      <form action="<?= url('/admin/categories.php') ?>" method="POST" class="admin-inset-card mt-2">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="action" value="update">
+                        <input type="hidden" name="id" value="<?= (int)$cat['id'] ?>">
+                        <div class="mb-2">
+                          <label class="form-label-modern" for="cat-name-<?= (int)$cat['id'] ?>">Nama *</label>
+                          <input type="text" id="cat-name-<?= (int)$cat['id'] ?>" name="name" value="<?= e($cat['name']) ?>" maxlength="80" class="form-control-modern" required>
+                        </div>
+                        <div class="mb-2">
+                          <label class="form-label-modern" for="cat-desc-<?= (int)$cat['id'] ?>">Deskripsi</label>
+                          <input type="text" id="cat-desc-<?= (int)$cat['id'] ?>" name="description" value="<?= e((string)($cat['description'] ?? '')) ?>" class="form-control-modern">
+                        </div>
+                        <button type="submit" class="btn-tt btn-tt-primary btn-tt-sm w-100">Simpan Perubahan</button>
+                      </form>
+                    </details>
+                  </div>
                 </td>
               </tr>
             <?php endforeach; ?>

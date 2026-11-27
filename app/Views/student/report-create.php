@@ -42,7 +42,7 @@
               required
               autofocus
             >
-            <div class="form-hint">Sebutkan nama barang, model, atau warna utama secara jelas (min 5 karakter).</div>
+            <div class="form-helper-text">Sebutkan nama barang, model, atau warna utama secara jelas (min 5 karakter).</div>
           </div>
 
           <div class="form-grid-2 mb-3">
@@ -133,10 +133,12 @@
               class="form-control-modern"
               placeholder="Jelaskan kondisi fisik barang, lokasi spesifik, dan kronologi singkat..."
               minlength="15"
-              data-char-counter
-              data-min-length="15"
               required
             ><?= e(old('description')) ?></textarea>
+            <div class="form-meta-row">
+              <span class="form-helper-text">Minimal 15 karakter agar mudah dicocokkan sistem.</span>
+              <span class="form-char-counter" data-char-target="rep-desc" data-char-min="15">0 karakter (min 15)</span>
+            </div>
           </div>
 
           <!-- Private Verification Details Box -->
@@ -160,7 +162,8 @@
           <!-- Upload Dropzone -->
           <div class="mb-4">
             <label class="form-label-modern" for="image-input">Unggah Foto Bukti Barang (Maks 4 Gambar, JPG/PNG/WebP)</label>
-            <div class="tt-upload-dropzone">
+            <div class="upload-zone">
+              <div class="upload-zone-prompt">Pilih atau seret foto barang ke area ini</div>
               <input
                 type="file"
                 name="images[]"
@@ -173,9 +176,9 @@
                 data-max-size-mb="5"
                 data-upload-preview="#image-preview"
               >
-              <div class="form-hint">Maksimal 4 berkas gambar (masing-masing maks 5 MB). SVG tidak diizinkan.</div>
-              <div id="image-preview" class="tt-upload-preview" data-upload-preview></div>
+              <div class="form-helper-text">Maksimal 4 berkas gambar (masing-masing maks 5 MB). SVG tidak diizinkan.</div>
             </div>
+            <div id="image-preview" class="upload-preview-grid" data-upload-preview></div>
           </div>
 
           <div class="d-flex justify-content-end gap-2 border-top pt-3">

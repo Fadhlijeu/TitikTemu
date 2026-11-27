@@ -22,7 +22,6 @@ $editableByOwner = !empty($isOwner) && !in_array($report['status'], ['claim_pend
 </div>
 
 <div class="row g-4 mb-5">
-  <!-- Left Column: Interactive Gallery -->
   <div class="col-12 col-lg-5">
     <div class="surface-card p-3">
       <div class="item-gallery-main">
@@ -53,7 +52,6 @@ $editableByOwner = !empty($isOwner) && !in_array($report['status'], ['claim_pend
     </div>
   </div>
 
-  <!-- Right Column: Details, Claim Callout, Specs & Private Box -->
   <div class="col-12 col-lg-7">
     <div class="surface-card">
       <div class="surface-card-body">
@@ -68,7 +66,6 @@ $editableByOwner = !empty($isOwner) && !in_array($report['status'], ['claim_pend
         <h1 class="h3 fw-bold font-display mb-3"><?= e($report['title']) ?></h1>
         <p class="tt-muted mb-4 tt-prose"><?= nl2br(e($report['description'])) ?></p>
 
-        <!-- Claim Action Callouts -->
         <?php if ($report['report_type'] === 'found' && in_array($report['status'], ['published', 'claim_pending'], true)): ?>
           <?php if (!empty($hasClaimed)): ?>
             <div class="callout-box callout-box--info mb-4">
@@ -125,7 +122,6 @@ $editableByOwner = !empty($isOwner) && !in_array($report['status'], ['claim_pend
           <?php endif; ?>
         <?php endif; ?>
 
-        <!-- Specs Table -->
         <div class="surface-card mb-4">
           <div class="table-responsive-wrap">
             <table class="table-modern table-modern--stackable">
@@ -161,7 +157,6 @@ $editableByOwner = !empty($isOwner) && !in_array($report['status'], ['claim_pend
           </div>
         </div>
 
-        <!-- Private Verification Details (Owner / Admin Only) -->
         <?php if (!empty($report['private_details'])): ?>
           <div class="secret-box-modern">
             <div class="secret-box-header">
@@ -178,7 +173,6 @@ $editableByOwner = !empty($isOwner) && !in_array($report['status'], ['claim_pend
   </div>
 </div>
 
-<!-- Status Audit Timeline -->
 <?php if (!empty($statusHistories)): ?>
   <section class="surface-card mb-5" aria-label="Linimasa status laporan">
     <div class="surface-card-header">
@@ -212,7 +206,6 @@ $editableByOwner = !empty($isOwner) && !in_array($report['status'], ['claim_pend
   </section>
 <?php endif; ?>
 
-<!-- ItemMatcher Recommendations -->
 <?php if (!empty($similarMatches)): ?>
   <section class="mb-4" aria-label="Rekomendasi laporan serupa">
     <div class="section-header-row">

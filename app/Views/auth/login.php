@@ -38,12 +38,12 @@
 
   <div class="mt-4 pt-3 border-top text-center small tt-muted">
     Belum memiliki akun mahasiswa?
-    <a href="<?= url('/register.php') ?>" class="fw-bold text-decoration-none font-display">Daftar Sekarang</a>
+    <a href="<?= url('/register.php') ?>" class="tt-link-primary font-display">Daftar Sekarang</a>
   </div>
 
   <div class="auth-demo-box">
     <div class="fw-bold font-mono mb-1">AKUN DEMO PENGUJIAN</div>
-    <div>&bull; Admin: <code class="auth-demo-code">admin@titiktemu.test</code> / <code class="auth-demo-code">admin123</code></div>
-    <div>&bull; Mahasiswa: <code class="auth-demo-code">student@titiktemu.test</code> / <code class="auth-demo-code">student123</code></div>
+    <div>&bull; Admin: <code class="tt-code">admin@titiktemu.test</code> / <code class="tt-code">admin123</code></div>
+    <div>&bull; Mahasiswa: <code class="tt-code">student@titiktemu.test</code> / <code class="tt-code">student123</code></div>
   </div>
 </form>

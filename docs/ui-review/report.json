@@ -1,13 +1,35 @@
 {
-  "timestamp": "2026-11-27T00:40:25.324322+00:00",
+  "timestamp": "2026-11-27T06:21:33.853098+00:00",
   "base_url": "http://127.0.0.1:8000",
   "passed": true,
   "static_checks": {
     "passed": true,
     "violations_count": 0,
     "violations": [],
-    "advisories_count": 0,
-    "advisories": [],
+    "advisories_count": 3,
+    "advisories": [
+      {
+        "rule": "S2-advisory",
+        "file": "public/assets/css/main.css",
+        "active": true,
+        "line": 311,
+        "message": "Box-shadow transition detected (`transition: background-color var(--duration-fast) var(--ease-out),\n             `)"
+      },
+      {
+        "rule": "S2-advisory",
+        "file": "public/assets/css/main.css",
+        "active": true,
+        "line": 795,
+        "message": "Box-shadow transition detected (`transition: transform var(--duration-press) var(--ease-out),\n              backg`)"
+      },
+      {
+        "rule": "S2-advisory",
+        "file": "public/assets/css/main.css",
+        "active": true,
+        "line": 1538,
+        "message": "Box-shadow transition detected (`transition: transform var(--duration-fast) var(--ease-out),\n              box-sh`)"
+      }
+    ],
     "scanned_css": [
       {
         "file": "public/assets/css/main.css",
@@ -55,7 +77,9 @@
         "same_origin_failures": [],
         "external_failures": [],
         "broken_images": [],
-        "missing_alt_images": [],
+        "missing_alt_images": [
+          "/assets/images/collage/campus-horizon.png"
+        ],
         "zero_svgs": 0,
         "overflow_px": 0,
         "screenshots": [
@@ -77,7 +101,9 @@
         "same_origin_failures": [],
         "external_failures": [],
         "broken_images": [],
-        "missing_alt_images": [],
+        "missing_alt_images": [
+          "/assets/images/collage/campus-horizon.png"
+        ],
         "zero_svgs": 0,
         "overflow_px": 0,
         "screenshots": [
@@ -231,7 +257,11 @@
         "same_origin_failures": [],
         "external_failures": [],
         "broken_images": [],
-        "missing_alt_images": [],
+        "missing_alt_images": [
+          "/assets/images/cutouts/headphones.png",
+          "/assets/images/cutouts/wallet.png",
+          "/assets/images/collage/campus-horizon.png"
+        ],
         "zero_svgs": 0,
         "overflow_px": 0,
         "screenshots": [
@@ -252,7 +282,10 @@
         "same_origin_failures": [],
         "external_failures": [],
         "broken_images": [],
-        "missing_alt_images": [],
+        "missing_alt_images": [
+          "/assets/images/cutouts/headphones.png",
+          "/assets/images/collage/campus-horizon.png"
+        ],
         "zero_svgs": 0,
         "overflow_px": 0,
         "screenshots": [
@@ -273,7 +306,11 @@
         "same_origin_failures": [],
         "external_failures": [],
         "broken_images": [],
-        "missing_alt_images": [],
+        "missing_alt_images": [
+          "/assets/images/cutouts/headphones.png",
+          "/assets/images/cutouts/wallet.png",
+          "/assets/images/collage/campus-horizon.png"
+        ],
         "zero_svgs": 0,
         "overflow_px": 0,
         "screenshots": [
@@ -294,7 +331,10 @@
         "same_origin_failures": [],
         "external_failures": [],
         "broken_images": [],
-        "missing_alt_images": [],
+        "missing_alt_images": [
+          "/assets/images/cutouts/headphones.png",
+          "/assets/images/collage/campus-horizon.png"
+        ],
         "zero_svgs": 0,
         "overflow_px": 0,
         "screenshots": [

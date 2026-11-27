@@ -9,17 +9,17 @@
 </head>
 <body>
   <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
-  <div class="tt-drawer-backdrop d-lg-none" data-drawer-close="admin-sidebar-drawer" hidden></div>
+  <div id="tt-drawer-backdrop" class="tt-drawer-backdrop d-lg-none" data-drawer-close="admin-sidebar-drawer"></div>
 
   <div class="admin-layout">
     <?php require dirname(__DIR__) . '/components/sidebar.php'; ?>
 
-    <div class="admin-content-area">
+    <div class="admin-main">
       <header class="admin-topbar">
         <div class="admin-topbar-left">
           <button
             type="button"
-            class="admin-drawer-toggle d-lg-none"
+            class="nav-drawer-toggle d-lg-none"
             data-drawer-open="admin-sidebar-drawer"
             aria-controls="sidebar"
             aria-expanded="false"
@@ -32,7 +32,7 @@
             </svg>
           </button>
           <span class="admin-env-badge">WORKSPACE ADMIN</span>
-          <span class="admin-topbar-sep" aria-hidden="true">&bull;</span>
+          <span class="tt-subtle" aria-hidden="true">&bull;</span>
           <span class="admin-topbar-title"><?= e($pageTitle ?? 'Pusat Kontrol') ?></span>
         </div>
 
@@ -41,8 +41,8 @@
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
             Buka Portal Publik &nearr;
           </a>
-          <span class="admin-topbar-sep d-none d-sm-inline" aria-hidden="true">|</span>
-          <span class="admin-topbar-user d-none d-sm-inline"><?= e(\App\Core\Auth::user()['full_name'] ?? 'Admin') ?></span>
+          <span class="tt-subtle d-none d-sm-inline" aria-hidden="true">|</span>
+          <span class="small fw-semibold tt-muted d-none d-sm-inline"><?= e(\App\Core\Auth::user()['full_name'] ?? 'Admin') ?></span>
         </div>
       </header>
 
@@ -53,7 +53,17 @@
     </div>
   </div>
 
-  <script src="<?= asset('vendor/coreui/js/coreui.bundle.min.js') ?>"></script>
+  <dialog id="tt-confirm-dialog" class="tt-dialog" aria-labelledby="tt-confirm-title">
+    <div class="tt-dialog-body">
+      <h2 id="tt-confirm-title" class="h5 fw-bold font-display mb-2" data-confirm-heading>Konfirmasi Tindakan</h2>
+      <p class="tt-muted small mb-0" data-confirm-message>Lanjutkan tindakan ini?</p>
+    </div>
+    <div class="tt-dialog-footer">
+      <button type="button" class="btn-tt btn-tt-secondary btn-tt-sm" data-confirm-cancel>Batal</button>
+      <button type="button" class="btn-tt btn-tt-primary btn-tt-sm" data-confirm-submit>Ya, Lanjutkan</button>
+    </div>
+  </dialog>
+
   <script src="<?= asset('js/main.js') ?>"></script>
 </body>
 </html>

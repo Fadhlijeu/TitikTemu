@@ -31,44 +31,46 @@
                 </td>
                 <td class="small tt-muted font-display" data-label="Gedung"><?= e($loc['building']) ?></td>
                 <td class="text-end" data-label="Aksi">
-                  <div class="d-inline-flex flex-wrap justify-content-end gap-1">
-                    <form
-                      action="<?= url('/admin/locations.php') ?>"
-                      method="POST"
-                      class="d-inline"
-                      data-confirm="Hapus lokasi &quot;<?= e($loc['name']) ?>&quot;?"
-                      data-confirm-title="Hapus Lokasi"
-                      data-confirm-ok="Ya, Hapus"
-                      data-confirm-variant="danger"
-                    >
-                      <?= csrf_field() ?>
-                      <input type="hidden" name="action" value="delete">
-                      <input type="hidden" name="id" value="<?= (int)$loc['id'] ?>">
-                      <button type="submit" class="btn-tt btn-tt-danger btn-tt-sm">Hapus</button>
-                    </form>
-                  </div>
+                  <div class="admin-table-actions">
+                    <div class="d-inline-flex flex-wrap justify-content-end gap-1">
+                      <form
+                        action="<?= url('/admin/locations.php') ?>"
+                        method="POST"
+                        class="d-inline"
+                        data-confirm="Hapus lokasi &quot;<?= e($loc['name']) ?>&quot;?"
+                        data-confirm-title="Hapus Lokasi"
+                        data-confirm-ok="Ya, Hapus"
+                        data-confirm-variant="danger"
+                      >
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="action" value="delete">
+                        <input type="hidden" name="id" value="<?= (int)$loc['id'] ?>">
+                        <button type="submit" class="btn-tt btn-tt-danger btn-tt-sm">Hapus</button>
+                      </form>
+                    </div>
 
-                  <details class="mt-2 text-start">
-                    <summary class="btn-tt btn-tt-secondary btn-tt-sm">Edit</summary>
-                    <form action="<?= url('/admin/locations.php') ?>" method="POST" class="admin-inset-card mt-2">
-                      <?= csrf_field() ?>
-                      <input type="hidden" name="action" value="update">
-                      <input type="hidden" name="id" value="<?= (int)$loc['id'] ?>">
-                      <div class="mb-2">
-                        <label class="form-label-modern" for="loc-name-<?= (int)$loc['id'] ?>">Nama Area *</label>
-                        <input type="text" id="loc-name-<?= (int)$loc['id'] ?>" name="name" value="<?= e($loc['name']) ?>" class="form-control-modern" required>
-                      </div>
-                      <div class="mb-2">
-                        <label class="form-label-modern" for="loc-bld-<?= (int)$loc['id'] ?>">Gedung *</label>
-                        <input type="text" id="loc-bld-<?= (int)$loc['id'] ?>" name="building" value="<?= e($loc['building']) ?>" class="form-control-modern" required>
-                      </div>
-                      <div class="mb-2">
-                        <label class="form-label-modern" for="loc-desc-<?= (int)$loc['id'] ?>">Keterangan</label>
-                        <input type="text" id="loc-desc-<?= (int)$loc['id'] ?>" name="description" value="<?= e((string)($loc['description'] ?? '')) ?>" class="form-control-modern">
-                      </div>
-                      <button type="submit" class="btn-tt btn-tt-primary btn-tt-sm w-100">Simpan Perubahan</button>
-                    </form>
-                  </details>
+                    <details class="admin-edit-details text-start">
+                      <summary class="btn-tt btn-tt-secondary btn-tt-sm">Edit</summary>
+                      <form action="<?= url('/admin/locations.php') ?>" method="POST" class="admin-inset-card mt-2">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="action" value="update">
+                        <input type="hidden" name="id" value="<?= (int)$loc['id'] ?>">
+                        <div class="mb-2">
+                          <label class="form-label-modern" for="loc-name-<?= (int)$loc['id'] ?>">Nama Area *</label>
+                          <input type="text" id="loc-name-<?= (int)$loc['id'] ?>" name="name" value="<?= e($loc['name']) ?>" class="form-control-modern" required>
+                        </div>
+                        <div class="mb-2">
+                          <label class="form-label-modern" for="loc-bld-<?= (int)$loc['id'] ?>">Gedung *</label>
+                          <input type="text" id="loc-bld-<?= (int)$loc['id'] ?>" name="building" value="<?= e($loc['building']) ?>" class="form-control-modern" required>
+                        </div>
+                        <div class="mb-2">
+                          <label class="form-label-modern" for="loc-desc-<?= (int)$loc['id'] ?>">Keterangan</label>
+                          <input type="text" id="loc-desc-<?= (int)$loc['id'] ?>" name="description" value="<?= e((string)($loc['description'] ?? '')) ?>" class="form-control-modern">
+                        </div>
+                        <button type="submit" class="btn-tt btn-tt-primary btn-tt-sm w-100">Simpan Perubahan</button>
+                      </form>
+                    </details>
+                  </div>
                 </td>
               </tr>
             <?php endforeach; ?>

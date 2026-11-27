@@ -4,11 +4,17 @@ $reportId = (int)($cardReport['id'] ?? 0);
 $reportType = (string)($cardReport['report_type'] ?? 'lost');
 $reportStatus = (string)($cardReport['status'] ?? 'published');
 $primaryImage = !empty($cardReport['primary_image']) ? (string)$cardReport['primary_image'] : 'assets/images/placeholder.svg';
+$isUploadedPhoto = str_starts_with(ltrim($primaryImage, '/'), 'uploads/');
 $detailUrl = url('/item.php?id=' . $reportId);
 ?>
 <article class="item-card">
   <div class="item-card-media">
-    <img src="<?= asset($primaryImage) ?>" alt="<?= e((string)($cardReport['title'] ?? 'Barang')) ?>" class="item-card-img" loading="lazy">
+    <img
+      src="<?= asset($primaryImage) ?>"
+      alt="<?= e((string)($cardReport['title'] ?? 'Barang')) ?>"
+      class="item-card-img <?= $isUploadedPhoto ? 'item-card-img--photo' : '' ?>"
+      loading="lazy"
+    >
     <div class="item-card-badges">
       <span class="badge-tag <?= $reportType === 'lost' ? 'badge-lost' : 'badge-found' ?>">
         <?= $reportType === 'lost' ? 'HILANG' : 'DITEMUKAN' ?>
@@ -17,10 +23,10 @@ $detailUrl = url('/item.php?id=' . $reportId);
     </div>
   </div>
 
-  <div class="item-card-content">
+  <div class="item-card-body">
     <div class="item-card-topline">
       <span class="item-card-category"><?= e((string)($cardReport['category_name'] ?? '')) ?></span>
-      <span class="item-card-date font-mono"><?= e(format_date($cardReport['event_date'] ?? null)) ?></span>
+      <span class="item-card-date"><?= e(format_date($cardReport['event_date'] ?? null)) ?></span>
     </div>
 
     <h3 class="item-card-title">
@@ -34,7 +40,7 @@ $detailUrl = url('/item.php?id=' . $reportId);
 
     <p class="item-card-desc"><?= e((string)($cardReport['description'] ?? '')) ?></p>
 
-    <div class="item-card-meta">
+    <div class="item-card-footer">
       <span class="item-card-ref">#<?= e((string)($cardReport['reference_code'] ?? '')) ?></span>
       <a href="<?= $detailUrl ?>" class="btn-tt btn-tt-secondary btn-tt-sm">Lihat Detail &rarr;</a>
     </div>

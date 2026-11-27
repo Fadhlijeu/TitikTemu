@@ -1,12 +1,12 @@
 # TitikTemu UI & Motion Verification Summary
 
-- **Timestamp (UTC)**: `2026-11-27T00:40:25.324322+00:00`
+- **Timestamp (UTC)**: `2026-11-27T06:21:33.853098+00:00`
 - **Base URL**: `http://127.0.0.1:8000`
 - **Mode**: `static + playwright (chrome)`
 - **Overall Passed**: `PASS`
 
 ## 1. Static CSS/JS Compliance (Rules S1-S7)
-- **Status**: `PASS` (0 violation(s), 0 advisory note(s))
+- **Status**: `PASS` (0 violation(s), 3 advisory note(s))
 
 | File | Role | Reduced Motion | Violations |
 |---|---|---|---:|

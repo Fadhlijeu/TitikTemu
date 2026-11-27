@@ -44,11 +44,12 @@ $selectedLostReportId = (string)old('related_lost_report_id', (string)($recommen
               class="form-control-modern"
               placeholder="Jelaskan ciri fisik, nomor seri, isi, stiker rahasia, atau tanda pengenal khusus yang membuktikan barang ini milik Anda..."
               minlength="20"
-              data-char-counter
-              data-min-length="20"
               required
             ><?= e(old('claim_message')) ?></textarea>
-            <div class="form-hint">Minimal 20 karakter. Semakin spesifik ciri rahasia yang cocok, semakin cepat proses verifikasi.</div>
+            <div class="form-meta-row">
+              <span class="form-helper-text">Minimal 20 karakter. Semakin spesifik ciri rahasia yang cocok, semakin cepat proses verifikasi.</span>
+              <span class="form-char-counter" data-char-target="claim-msg" data-char-min="20">0 karakter (min 20)</span>
+            </div>
           </div>
 
           <?php if (!empty($userLostReports)): ?>
@@ -62,7 +63,7 @@ $selectedLostReportId = (string)old('related_lost_report_id', (string)($recommen
                   </option>
                 <?php endforeach; ?>
               </select>
-              <div class="form-hint">
+              <div class="form-helper-text">
                 <?php if (!empty($recommendedLostReportId)): ?>
                   Sistem otomatis merekomendasikan laporan kehilangan Anda yang paling cocok.
                 <?php else: ?>
@@ -74,7 +75,8 @@ $selectedLostReportId = (string)old('related_lost_report_id', (string)($recommen
 
           <div class="mb-4">
             <label class="form-label-modern" for="evidence-file">Berkas Bukti Pendukung (Foto Faktur / Dus / ID, Maks 5MB)</label>
-            <div class="tt-upload-dropzone">
+            <div class="upload-zone">
+              <div class="upload-zone-prompt">Pilih atau seret berkas bukti ke area ini</div>
               <input
                 type="file"
                 id="evidence-file"
@@ -86,9 +88,9 @@ $selectedLostReportId = (string)old('related_lost_report_id', (string)($recommen
                 data-max-size-mb="5"
                 data-upload-preview="#evidence-preview"
               >
-              <div class="form-hint">Format yang diizinkan: JPG, PNG, WebP, atau PDF (SVG tidak diizinkan).</div>
-              <div id="evidence-preview" class="tt-upload-preview" data-upload-preview></div>
+              <div class="form-helper-text">Format yang diizinkan: JPG, PNG, WebP, atau PDF (SVG tidak diizinkan).</div>
             </div>
+            <div id="evidence-preview" class="upload-preview-grid" data-upload-preview></div>
           </div>
 
           <div class="callout-box callout-box--warning mb-4">
