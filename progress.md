@@ -455,6 +455,32 @@
 
 ---
 
+### SESSION 018 — 2026-11-27
+
+**Agent**: Antigravity Principal Design Engineer & Full-Stack Architect  
+**Task**: Perbaikan menyeluruh arsitektur **Peta Kampus 3D & Denah 2D Gedung 2 Gunadarma Kampus K** berdasarkan foto bangunan asli dan koreksi detail tiap lantai dari pengguna.
+
+#### Actions Taken
+- ✅ **Fokus Eksklusif Gedung 2 (Gedung 1 Tahap Berikutnya) & Bentuk Bangunan L-Terbalik ([campus_map_data.php](file:///d:/PROJECT/TitikTemu/database/campus_map_data.php), [map.php](file:///d:/PROJECT/TitikTemu/app/Views/public/map.php), [CampusMap.php](file:///d:/PROJECT/TitikTemu/app/Models/CampusMap.php)):**
+  - Menghapus gedung 1 sementara dari tampilan aktif agar fokus 100% pada **Gedung 2 Kampus K (12 Lantai)** berdenah konsisten **L-Terbalik** (`60,60 -> 940,60 -> 940,1180 -> 265,1180 -> 265,535 -> 60,535`) dengan sisi barat daya sebagai **Tanah Kosong (Area Luar Gedung)**, bukan selasar bangunan.
+  - Menghapus seluruh label *"Placeholder"*, *"Draft"*, *"Direkonstruksi dari Sketsa"*, serta menamai seluruh ruang kelas tak bernama sebagai `"Ruangan"`.
+- ✅ **Koreksi Detail Lantai 1 s.d. Lantai 12 & Konsistensi Koridor ([campus_map_data.php](file:///d:/PROJECT/TitikTemu/database/campus_map_data.php), [campus-map.js](file:///d:/PROJECT/TitikTemu/public/assets/js/campus-map.js)):**
+  - **Pintu Lift Saling Berhadapan**: Pintu `Lift 1` (timur) & `Lift 2` (barat) menghadap langsung satu sama lain di seluruh 12 lantai.
+  - **Lantai 1**: Pintu `Ruangan 2105` dipindahkan ke **samping (barat)** menghadap langsung lorong di sebelah Toilet (tanpa lorong tambahan di sisi luar timur).
+  - **Lantai 2**: Area sayap kanan tengah diganti menjadi **`Void Atrium (Pandangan ke Lobi)`** terbuka bergaris silang agar terlihat ke Lobi Lantai 1, beserta kontur perimeter L-terbalik tanpa penyekat dinding di samping tangga utama.
+  - **Lantai 3**: Menambahkan **`Jembatan Penghubung Lt. 3`**, 4 ruang non-kelas di sisi Barat (termasuk **`Ruangan 2305`** & **`Sekretariat Dosen (Sekdos)`**), serta 4 ruang di sisi Timur (**`Musholla`**, **`Ruangan`**, **`Perpustakaan`** berhadapan dengan Sekdos, dan **`Ruang Praktikum`** tepat di sebelah Perpustakaan).
+  - **Lantai 4–11**: Tata ruang konsisten penuh — koridor utama diperlebar (`130` unit) dengan **5 Kelas seragam di Barat** & **4 Kelas seragam di Timur** (kecuali **Lantai 6** yang memiliki **`Jembatan Penghubung Lt. 6`** sehingga Barat menjadi **4 Kelas** & Timur tetap **4 Kelas**).
+  - **Lantai 12**: Zona selatan Auditorium diubah menjadi **`Panggung Auditorium`**.
+  - Menambahkan **Kompas U / S / B / T** baik di peta 3D maupun di denah 2D SVG.
+- ✅ **Upgrade Total Model 3D Three.js Gedung 2 Kampus K ([campus-map.js](file:///d:/PROJECT/TitikTemu/public/assets/js/campus-map.js)):**
+  - Mengganti blok kotak putih generik menjadi **ekstrusi massa L-terbalik realistis** menyerupai foto asli Gedung 2 Kampus K: kolom struktural **ungu Gunadarma** (`#5c3270`), fasad bawah kaca podium gelap Lt. 1–2 + kanopi lobi, lantai tengah hijau limau (`#cbe5a8`), lantai 10–12 aprikot/persik (`#e6aa79`), jendela gelap + kanopi pelindung matahari putih (*eyebrow ledges*), poros **kaca biru vertikal** (`#3b82c4`), serta **dua jembatan penghubung** menonjol di **Lantai 3 & Lantai 6**.
+- ✅ **Hasil Verifikasi Akhir (Pasca-Edit Terakhir):**
+  - **Unit & Integration (`tests/run_tests.php`)**: **38 / 38 PASS (100%)** (`TC-35`..`TC-38` memvalidasi L-terbalik, pintu lift berhadapan, Void Atrium Lt. 2, Jembatan Lt. 3 & 6, konsistensi 5B/4T kelas Lt. 4–11, dan Panggung Lt. 12).
+  - **HTTP E2E (`tests/e2e/run_e2e.py --reseed`)**: **17 / 17 PASS** (`AppLog delta bytes: 0`, `AppLog errors: 0`).
+  - **Static & Playwright UI Audit (`scripts/capture_ui_review.py`)**: Static **PASS** (`0` violations); Chrome **46 / 46** rute **PASS** (`0px` overflow); **10 / 10** `320x720` **PASS**; **7 / 7** interactive checks **PASS** (`K2 floors=12, compass+lt3_prk=ok, search_jump=K2-1202, lt2_void=ok, lt4_classes=9`); render 3D & 2D diverifikasi visual pada desktop & mobile.
+
+---
+
 ### SESSION 014 — 2026-11-27
 
 **Agent**: Antigravity Principal Design Engineer & Full-Stack Architect  
@@ -539,6 +565,32 @@
   - **Unit & Integration (`tests/run_tests.php`)**: **38 / 38 PASS (100%)** (`TC-35` s.d. `TC-38` peta kampus + seluruh 34 tes Lost & Found).
   - **HTTP E2E (`tests/e2e/run_e2e.py --reseed`)**: **17 / 17 PASS** (`AppLog delta bytes: 0`, `AppLog errors: 0`).
   - **Static & Playwright UI Audit (`scripts/capture_ui_review.py`)**: Static **PASS** (`0` violations); Chrome **46 / 46** rute **PASS**; **10 / 10** `320x720` (`overflow=0px`) **PASS**; **7 / 7** interactive checks **PASS** (`K2 floors=12, selected=2305, search_jump=K2-1201, lt7_placeholder=verified`).
+
+---
+
+### SESSION 018 — 2026-11-27
+
+**Agent**: Antigravity Principal Design Engineer & Full-Stack Architect  
+**Task**: Perbaikan menyeluruh arsitektur **Peta Kampus 3D & Denah 2D Gedung 2 Gunadarma Kampus K** berdasarkan foto bangunan asli dan koreksi detail tiap lantai dari pengguna.
+
+#### Actions Taken
+- ✅ **Fokus Eksklusif Gedung 2 (Gedung 1 Tahap Berikutnya) & Bentuk Bangunan L-Terbalik ([campus_map_data.php](file:///d:/PROJECT/TitikTemu/database/campus_map_data.php), [map.php](file:///d:/PROJECT/TitikTemu/app/Views/public/map.php), [CampusMap.php](file:///d:/PROJECT/TitikTemu/app/Models/CampusMap.php)):**
+  - Menghapus gedung 1 sementara dari tampilan aktif agar fokus 100% pada **Gedung 2 Kampus K (12 Lantai)** berdenah konsisten **L-Terbalik** (`60,60 -> 940,60 -> 940,1180 -> 265,1180 -> 265,535 -> 60,535`) dengan sisi barat daya sebagai **Tanah Kosong (Area Luar Gedung)**, bukan selasar bangunan.
+  - Menghapus seluruh label *"Placeholder"*, *"Draft"*, *"Direkonstruksi dari Sketsa"*, serta menamai seluruh ruang kelas tak bernama sebagai `"Ruangan"`.
+- ✅ **Koreksi Detail Lantai 1 s.d. Lantai 12 & Konsistensi Koridor ([campus_map_data.php](file:///d:/PROJECT/TitikTemu/database/campus_map_data.php), [campus-map.js](file:///d:/PROJECT/TitikTemu/public/assets/js/campus-map.js)):**
+  - **Pintu Lift Saling Berhadapan**: Pintu `Lift 1` (timur) & `Lift 2` (barat) menghadap langsung satu sama lain di seluruh 12 lantai.
+  - **Lantai 1**: Pintu `Ruangan 2105` dipindahkan ke **samping (barat)** menghadap langsung lorong di sebelah Toilet (tanpa lorong tambahan di sisi luar timur).
+  - **Lantai 2**: Area sayap kanan tengah diganti menjadi **`Void Atrium (Pandangan ke Lobi)`** terbuka bergaris silang agar terlihat ke Lobi Lantai 1, beserta kontur perimeter L-terbalik tanpa penyekat dinding di samping tangga utama.
+  - **Lantai 3**: Menambahkan **`Jembatan Penghubung Lt. 3`**, 4 ruang non-kelas di sisi Barat (termasuk **`Ruangan 2305`** & **`Sekretariat Dosen (Sekdos)`**), serta 4 ruang di sisi Timur (**`Musholla`**, **`Ruangan`**, **`Perpustakaan`** berhadapan dengan Sekdos, dan **`Ruang Praktikum`** tepat di sebelah Perpustakaan).
+  - **Lantai 4–11**: Tata ruang konsisten penuh — koridor utama diperlebar (`130` unit) dengan **5 Kelas seragam di Barat** & **4 Kelas seragam di Timur** (kecuali **Lantai 6** yang memiliki **`Jembatan Penghubung Lt. 6`** sehingga Barat menjadi **4 Kelas** & Timur tetap **4 Kelas**).
+  - **Lantai 12**: Zona selatan Auditorium diubah menjadi **`Panggung Auditorium`**.
+  - Menambahkan **Kompas U / S / B / T** baik di peta 3D maupun di denah 2D SVG.
+- ✅ **Upgrade Total Model 3D Three.js Gedung 2 Kampus K ([campus-map.js](file:///d:/PROJECT/TitikTemu/public/assets/js/campus-map.js)):**
+  - Mengganti blok kotak putih generik menjadi **ekstrusi massa L-terbalik realistis** menyerupai foto asli Gedung 2 Kampus K: kolom struktural **ungu Gunadarma** (`#5c3270`), fasad bawah kaca podium gelap Lt. 1–2 + kanopi lobi, lantai tengah hijau limau (`#cbe5a8`), lantai 10–12 aprikot/persik (`#e6aa79`), jendela gelap + kanopi pelindung matahari putih (*eyebrow ledges*), poros **kaca biru vertikal** (`#3b82c4`), serta **dua jembatan penghubung** menonjol di **Lantai 3 & Lantai 6**.
+- ✅ **Hasil Verifikasi Akhir (Pasca-Edit Terakhir):**
+  - **Unit & Integration (`tests/run_tests.php`)**: **38 / 38 PASS (100%)** (`TC-35`..`TC-38` memvalidasi L-terbalik, pintu lift berhadapan, Void Atrium Lt. 2, Jembatan Lt. 3 & 6, konsistensi 5B/4T kelas Lt. 4–11, dan Panggung Lt. 12).
+  - **HTTP E2E (`tests/e2e/run_e2e.py --reseed`)**: **17 / 17 PASS** (`AppLog delta bytes: 0`, `AppLog errors: 0`).
+  - **Static & Playwright UI Audit (`scripts/capture_ui_review.py`)**: Static **PASS** (`0` violations); Chrome **46 / 46** rute **PASS** (`0px` overflow); **10 / 10** `320x720` **PASS**; **7 / 7** interactive checks **PASS** (`K2 floors=12, compass+lt3_prk=ok, search_jump=K2-1202, lt2_void=ok, lt4_classes=9`); render 3D & 2D diverifikasi visual pada desktop & mobile.
 
 
 

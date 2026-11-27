@@ -53,7 +53,7 @@ class CampusMapSeeder
 
         $insFloor = $pdo->prepare(
             'INSERT INTO campus_floors (building_id, floor_number, label, source_status, is_typical_layout, source_note, viewbox_w, viewbox_h, geometry_json)
-             VALUES (?, ?, ?, ?, ?, ?, 1000, 1200, ?)'
+             VALUES (?, ?, ?, ?, ?, ?, 1000, 1240, ?)'
         );
         $insRoom = $pdo->prepare(
             'INSERT INTO campus_rooms (building_id, floor_id, room_code, room_name, category, status, description, geometry_json, metadata_json)
@@ -153,7 +153,7 @@ class CampusMapSeeder
             $bId = $bldgIds[$fl['building_code']];
             $geomJson = json_encode($fl['geometry'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
             $flRows[] = sprintf(
-                '(%d, %d, %d, %s, %s, %d, %s, 1000, 1200, %s)',
+                '(%d, %d, %d, %s, %s, %d, %s, 1000, 1240, %s)',
                 $fId,
                 $bId,
                 (int)$fl['floor_number'],

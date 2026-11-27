@@ -1,41 +1,26 @@
-# TitikTemu — Campus 3D & Interactive Indoor Map Architecture
+# TitikTemu — Arsitektur Peta Kampus 3D & Denah Lantai (Gunadarma Kampus K)
 
-Dokumen teknis ini menjelaskan arsitektur, format data geometri denah, model sumber data, dan prosedur pengembangan fitur **Peta Kampus 3D & Denah Lantai Interaktif** untuk **Universitas Gunadarma Kampus K (Karawaci)**.
-
----
-
-## 1. Sumber Data & Transparansi Informasi
-
-| Subjek | Status Verifikasi | Sumber & Catatan |
-|---|---|---|
-| Alamat Kampus K (`Jl. Kelapa Dua Raya No. 93`) | **Terverifikasi Resmi** | Halaman lokasi resmi `gunadarma.ac.id` |
-| Keberadaan Gedung 1 & Gedung 2 bersebelahan (Gedung 2 = 12 Lantai) | **Terverifikasi Resmi** | Pengumuman Fakultas Psikologi Gunadarma (`fpsi.gunadarma.ac.id`, Mei 2023) |
-| Ruang LEPKOM `K174` (Gedung 1 Lt. 7), `K275` & `K276` (Gedung 2 Lt. 7) | **Terverifikasi Eksistensi** | Jadwal kursus LEPKOM PTA 2026/2027 (`vm.lepkom.gunadarma.ac.id`); posisi tepat dinding belum disurvei |
-| Denah Gedung 2 Lantai `1, 2, 3, 9, 11, 12` | **Direkonstruksi dari Sketsa** | Rekonstruksi vektor aproksimatif dari 2 foto sketsa pengguna; kode seperti `2105` & `2305` adalah *placeholder* |
-| Denah Gedung 2 Lantai `4–8, 10` & Gedung 1 Lantai `1–8` | **UNVERIFIED / PLACEHOLDER** | Belum memiliki referensi denah resmi; hanya menampilkan poros lift/tangga + blok zona sementara |
+Dokumen teknis ini menjelaskan arsitektur visualisasi **3D Gedung 2 Kampus K** dan **Denah Lantai 2D SVG Interaktif** pada route `/map.php`.
 
 ---
 
-## 2. Arsitektur 4 Level Visualisasi (`public/map.php` + `public/assets/js/campus-map.js`)
+## 1. Fokus & Struktur Bangunan (Gedung 2 Kampus K — 12 Lantai)
 
-- **Level A (`campus`) — 3D Kampus Overview**:
-  Menggunakan **Three.js v0.147.0** (lokal di `public/assets/vendor/three/`, nol CDN runtime) dengan pencahayaan siang hari, bayangan terukur (`1024x1024`), tapak Kampus K + Jl. Kelapa Dua Raya, **Gedung 1 (8 lantai)**, dan **Gedung 2 (12 lantai)** yang masing-masing dapat di-hover dan diklik via `THREE.Raycaster`. Jika WebGL tidak tersedia, sistem otomatis beralih ke **2D Isometric SVG Fallback**.
-- **Level B (`building`) — Eksplorasi Vertikal Gedung & Exploded View**:
-  Memusatkan `OrbitControls` ke gedung terpilih, menampilkan daftar lantai vertikal, menyorot lantai aktif, dan menyediakan mode **Terurai (Exploded View)** untuk melihat poros core lift dan pemisahan antar lantai.
-- **Level C (`floor`) — Engine Denah 2D SVG Data-Driven**:
-  Merender SVG arsitektural (`viewBox="0 0 1000 1200"`) langsung dari `geometry_json` MySQL: ketebalan dinding luar (`14px`) & partisi dalam (`8px`), koridor, simbol lift/toilet/tangga dua arah (`->` / `<-`), ayunan pintu (`D`), pola arsir khusus lantai *placeholder*, serta kontrol pan & zoom.
-- **Level D — Seleksi Ruangan & Pencarian Lintas Gedung/Lantai**:
-  Setiap `<g class="map-svg-room">` independen dapat di-hover dan diklik untuk memperbarui panel detail ruangan tanpa reload halaman. Pencarian cepat (`/api/map.php?action=search&q=...`) mendukung padanan Indonesia–Inggris (*lift/elevator*, *tangga/stairs*, *toilet/wc*, *perpus/library*, *musholla*, *auditorium*, *2305*, *K275*).
+- **Bentuk Massa L-Terbalik (*Inverted-L*)**:
+  Seluruh 12 lantai mengikuti bentuk L-terbalik (sayap utara penuh menampung inti `Lift 1` & `Lift 2` berhadapan, `Toilet`, `Tangga Utama`, dan ruang timur laut; batang selatan menampung koridor tengah lapang beserta ruang-ruang sayap Barat & Timur). Area sisi barat daya di luar lekukan dinding bangunan (`Tanah Kosong`) digambarkan di luar batas bangunan.
+- **Ringkasan Tata Letak Per Lantai**:
+  - **Lantai 1**: `Lobi Utama`, `Pos Security`, `Lift 1` & `Lift 2` (pintu saling berhadapan), `Toilet A/B`, lorong di samping toilet menuju `Ruangan 2105` (pintu akses samping), serta dua tangga.
+  - **Lantai 2**: `Selasar Lantai 2`, `Void Atrium` terbuka di sisi kanan untuk melihat ke arah `Lobi Utama Lantai 1`, `Ruangan Tengah` & `Ruangan Timur`, tanpa penyekat dinding di sebelah tangga utama.
+  - **Lantai 3**: Akses `Jembatan Penghubung` sisi barat (`Barat = 4 ruang non-kelas` termasuk `Sekdos` & `Ruangan`; `Timur = 4 ruang` meliputi `Musholla`, `Ruangan`, `Perpustakaan` berhadapan dengan `Sekdos`, dan `Ruang Praktikum` tepat di sebelah `Perpustakaan`).
+  - **Lantai 4, 5, 7, 8, 9, 10, 11**: Tata letak konsisten berisi ruang perkuliahan (**5 Kelas di sisi Barat**, **4 Kelas di sisi Timur**).
+  - **Lantai 6**: Terdapat `Jembatan Penghubung` di sisi barat sehingga tersusun atas **4 Kelas di sisi Barat** dan **4 Kelas di sisi Timur**.
+  - **Lantai 12**: `Auditorium Utama`, `Panggung Auditorium`, dua kompartemen `Toilet` luas, `Lift Berhadapan`, `Selasar Foyer`, dan `Tangga Utama`.
 
 ---
 
-## 3. Struktur Skema & Format JSON Denah
+## 2. Arsitektur 4 Level (`public/map.php`, `public/assets/js/campus-map.js`)
 
-Migrasi database tersimpan di [20261127_campus_map_tables.sql](file:///d:/PROJECT/TitikTemu/database/migrations/20261127_campus_map_tables.sql) dan di-sync ke [schema.sql](file:///d:/PROJECT/TitikTemu/database/schema.sql), [seed.sql](file:///d:/PROJECT/TitikTemu/database/seed.sql), dan [titiktemu.sql](file:///d:/PROJECT/TitikTemu/database/titiktemu.sql):
-
-- `campus_buildings`: Identitas gedung (`K1`, `K2`), koordinat massa 3D, jumlah lantai, dan catatan sumber.
-- `campus_floors`: Metadata lantai (`floor_number`, `source_status`, `source_note`) terpisah dari `geometry_json` (`footprint`, `corridors`, `walls`, `doors`, `stairs`, `entrances`).
-- `campus_rooms`: Metadata ruangan (`room_code` unik per gedung+lantai, `room_name`, `category`, `status`, `description`) terpisah dari bounding geometry (`{type, x, y, w, h}`).
-
-### Cara Menambah / Memperbarui Lantai Baru
-Edit definisi pada [campus_map_data.php](file:///d:/PROJECT/TitikTemu/database/campus_map_data.php) lalu sinkronkan ulang via `CampusMapSeeder::seed()` / `CampusMapSeeder::exportSql()` tanpa perlu mengubah logika interaksi JavaScript di [campus-map.js](file:///d:/PROJECT/TitikTemu/public/assets/js/campus-map.js).
+1. **Level A (`3D Kampus`)**: Model Three.js (`v0.147.0` lokal) berpenampilan Gedung 2 Gunadarma Kampus K (bentuk L-terbalik terekstrusi, kolom struktural ungu, fasad hijau limau & persik atas, kaca biru poros lift/tangga, pelindung matahari jendela, podium kaca lantai 1–2, jembatan Lantai 3 & Lantai 6, serta kompas). Dilengkapi fallback diagram isometrik 2D otomatis bila WebGL nonaktif.
+2. **Level B (`3D Gedung`)**: Fokus kamera ke Gedung 2, pemilih Lantai 1–12 vertikal, serta mode **Terurai (Exploded View)**.
+3. **Level C (`Denah 2D SVG`)**: Renderer SVG `1000x1240` dari `geometry_json` MySQL dengan dinding L-terbalik, pintu ayun (`D`), tangga dua arah (`->`/`<-`), simbol lift berhadapan, area Void Atrium, Panggung, Jembatan, serta **Kompas U/S/B/T**.
+4. **Level D & Pencarian**: Seleksi ruangan independen dan panel info kontekstual + endpoint `/api/map.php?action=search&q=...`.

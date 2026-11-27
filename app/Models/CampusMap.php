@@ -10,26 +10,27 @@ class CampusMap
 {
     public const CATEGORY_LABELS = [
         'classroom'   => 'Ruang Kelas',
-        'laboratory'  => 'Laboratorium / Kursus',
+        'laboratory'  => 'Ruang Praktikum',
         'auditorium'  => 'Auditorium',
-        'lobby'       => 'Lobi Utama',
+        'stage'       => 'Panggung Auditorium',
+        'lobby'       => 'Lobi / Atrium',
         'security'    => 'Pos Security',
         'toilet'      => 'Toilet',
         'elevator'    => 'Lift',
         'staircase'   => 'Tangga',
-        'corridor'    => 'Koridor / Selasar',
+        'corridor'    => 'Koridor / Jembatan',
         'library'     => 'Perpustakaan',
         'prayer_room' => 'Musholla',
-        'office'      => 'Ruang / Sekretariat',
-        'storage'     => 'Gudang / Penyimpanan',
-        'utility'     => 'Utilitas / Panggung',
-        'provisional' => 'Zona Placeholder',
+        'office'      => 'Ruangan / Sekdos',
+        'storage'     => 'Gudang',
+        'utility'     => 'Utilitas',
+        'provisional' => 'Ruangan',
     ];
 
     public const SOURCE_STATUS_LABELS = [
-        'confirmed'                 => 'Denah Dikonfirmasi',
-        'reconstructed_from_sketch' => 'Direkonstruksi dari Sketsa',
-        'unverified_placeholder'    => 'Placeholder (Belum Terverifikasi)',
+        'confirmed'                 => 'Denah Lantai Aktif',
+        'reconstructed_from_sketch' => 'Denah Lantai Aktif',
+        'unverified_placeholder'    => 'Menunggu Pemetaan',
     ];
 
     public static function getOverviewPayload(): array
@@ -156,10 +157,17 @@ class CampusMap
             'perpustakaan' => 'library',
             'classroom'    => 'classroom',
             'kelas'        => 'classroom',
+            'praktikum'    => 'laboratory',
             'laboratory'   => 'laboratory',
             'lab'          => 'laboratory',
             'auditorium'   => 'auditorium',
             'aula'         => 'auditorium',
+            'panggung'     => 'stage',
+            'stage'        => 'panggung',
+            'jembatan'     => 'jembatan',
+            'bridge'       => 'jembatan',
+            'void'         => 'lobby',
+            'atrium'       => 'lobby',
             'lobi'         => 'lobby',
             'lobby'        => 'lobby',
             'security'     => 'security',
@@ -175,7 +183,6 @@ class CampusMap
             $floorHint = (int)$m[1];
             $low = trim((string)preg_replace('/\b(?:lantai|lt\.?|floor)\s*\d{1,2}\b/i', ' ', $low));
         }
-        // Handle "find X" English phrasing gracefully
         $low = trim((string)preg_replace('/^(?:cari|find|locate|di|on)\s+/i', '', $low));
         $terms = array_values(array_filter(preg_split('/\s+/', $low) ?: []));
 

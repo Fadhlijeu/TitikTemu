@@ -1,6 +1,10 @@
 /**
- * TitikTemu — Gunadarma Kampus K 3D & Interactive 2D Indoor Map Engine
- * Self-hosted Three.js WebGL (with 2D Isometric SVG Fallback) + SVG Floor Plan Engine.
+ * TitikTemu — Gunadarma Kampus K Gedung 2 3D & Interactive 2D Indoor Map Engine
+ * Features:
+ * - Authentic Inverted-L Three.js Architectural Model of Gedung 2 Kampus K
+ *   (Gunadarma purple mullions, mint/peach concrete bays, eyebrow shades, blue glass shaft, Lt. 3 & 6 bridges)
+ * - Vertical Floor Explorer + Exploded View
+ * - Inverted-L 2D SVG Floor Plan Renderer with Compass Rose, Facing Elevator Doors, Void Atrium, Stage & Skybridges
  */
 (function () {
   'use strict';
@@ -29,13 +33,11 @@
   var browseUrl = root.getAttribute('data-browse-url') || '/browse.php';
 
   var state = {
-    view: root.getAttribute('data-initial-view') || 'campus', // 'campus' | 'building' | 'floor'
-    buildingCode: root.getAttribute('data-initial-building') || 'K2',
+    view: root.getAttribute('data-initial-view') || 'campus',
+    buildingCode: 'K2',
     floorNumber: parseInt(root.getAttribute('data-initial-floor') || '3', 10) || 3,
     selectedRoomCode: root.getAttribute('data-initial-room') || '',
     exploded: false,
-    hoveredBuilding: null,
-    hoveredFloor: null,
     floorCache: {},
     currentFloorData: initialFloor,
     panZoom: { scale: 1, tx: 0, ty: 0 }
@@ -116,6 +118,15 @@
     return el;
   }
 
+  function getFloorShortTag(flNum) {
+    if (flNum === 12) return 'Audit.';
+    if (flNum === 6) return 'Jemb.';
+    if (flNum === 3) return 'Jemb.';
+    if (flNum === 2) return 'Atrium';
+    if (flNum === 1) return 'Lobi';
+    return 'Kelas';
+  }
+
   // =========================================================================
   // LEVEL SWITCHING & FLOOR DOCK
   // =========================================================================
@@ -136,7 +147,7 @@
     var bldg = getBuilding(state.buildingCode);
     if (crumbBuilding) {
       crumbBuilding.hidden = (nextView === 'campus');
-      crumbBuilding.textContent = bldg ? bldg.name : state.buildingCode;
+      crumbBuilding.textContent = bldg ? bldg.name : 'Gedung 2 Kampus K';
     }
     if (crumbSepFloor && crumbFloor) {
       var showFloor = (nextView === 'floor');
@@ -147,8 +158,8 @@
 
     if (floorDock) {
       floorDock.hidden = (nextView === 'campus');
-      if (floorDockTitle && bldg) {
-        floorDockTitle.textContent = 'Lantai ' + (bldg.code === 'K1' ? 'Gedung 1' : 'Gedung 2');
+      if (floorDockTitle) {
+        floorDockTitle.textContent = 'Lantai Gedung 2 (1–12)';
       }
     }
 
@@ -189,7 +200,6 @@
     });
 
     floors.forEach(function (fl) {
-      var isSketch = fl.source_status === 'reconstructed_from_sketch' || fl.source_status === 'confirmed';
       var isSelected = fl.floor_number === state.floorNumber;
       var btn = document.createElement('button');
       btn.type = 'button';
@@ -198,11 +208,11 @@
       btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
       btn.setAttribute('data-floor-btn', String(fl.floor_number));
 
-      var dotClass = isSketch ? 'map-floor-dot--sketch' : 'map-floor-dot--placeholder';
-      var noteShort = isSketch ? 'Sketsa' : (fl.building_id && fl.floor_number === 7 ? 'LEPKOM' : 'Draft');
+      var tag = getFloorShortTag(fl.floor_number);
+      var isSpecial = (fl.floor_number === 3 || fl.floor_number === 6 || fl.floor_number === 12 || fl.floor_number === 2);
       btn.innerHTML =
         '<span class="map-floor-num">Lt. ' + fl.floor_number + '</span>' +
-        '<span class="map-floor-tag ' + dotClass + '">' + escHtml(noteShort) + '</span>';
+        '<span class="map-floor-tag ' + (isSpecial ? 'map-floor-dot--sketch' : 'map-floor-dot--neutral') + '">' + escHtml(tag) + '</span>';
 
       btn.addEventListener('click', function () {
         selectFloor(state.buildingCode, fl.floor_number, state.view === 'campus' ? 'building' : state.view);
@@ -213,26 +223,17 @@
   }
 
   function selectBuilding(code, targetView) {
-    var bldg = getBuilding(code);
-    if (!bldg) return;
-    state.buildingCode = bldg.code;
-    if (state.floorNumber > bldg.floors_count) {
-      state.floorNumber = 1;
-    }
-    if (bldg.code === 'K2' && targetView === 'building' && !root.getAttribute('data-user-picked-floor')) {
-      state.floorNumber = 3;
-    }
+    state.buildingCode = code || 'K2';
     state.selectedRoomCode = '';
     if (infoDrawer) infoDrawer.hidden = true;
     setView(targetView || 'building');
   }
 
   function selectFloor(code, floorNum, targetView, roomCodeToSelect) {
-    var bldg = getBuilding(code);
-    if (!bldg) return;
-    state.buildingCode = bldg.code;
-    state.floorNumber = Math.max(1, Math.min(bldg.floors_count, parseInt(floorNum, 10) || 1));
-    root.setAttribute('data-user-picked-floor', '1');
+    var bldg = getBuilding(code || 'K2');
+    state.buildingCode = bldg ? bldg.code : 'K2';
+    var maxFl = bldg ? bldg.floors_count : 12;
+    state.floorNumber = Math.max(1, Math.min(maxFl, parseInt(floorNum, 10) || 1));
     if (roomCodeToSelect !== undefined) {
       state.selectedRoomCode = roomCodeToSelect;
     } else {
@@ -243,7 +244,7 @@
   }
 
   // =========================================================================
-  // LEVEL C: DATA-DRIVEN 2D SVG ARCHITECTURAL FLOOR PLAN RENDERER
+  // LEVEL C: INVERTED-L 2D ARCHITECTURAL SVG FLOOR PLAN RENDERER
   // =========================================================================
 
   function loadAndRenderFloor(buildingCode, floorNumber, roomCodeToSelect) {
@@ -273,7 +274,6 @@
     var y = door.y;
     var r = door.r || 48;
     var d = door.dir || 'ne';
-    // Returns leaf line + swing arc SVG path d
     if (d === 'ne') {
       return 'M ' + x + ' ' + y + ' L ' + (x + r) + ' ' + y + ' A ' + r + ' ' + r + ' 0 0 0 ' + x + ' ' + (y - r) + ' Z';
     }
@@ -283,7 +283,6 @@
     if (d === 'se') {
       return 'M ' + x + ' ' + y + ' L ' + x + ' ' + (y + r) + ' A ' + r + ' ' + r + ' 0 0 0 ' + (x + r) + ' ' + y + ' Z';
     }
-    // sw
     return 'M ' + x + ' ' + y + ' L ' + x + ' ' + (y + r) + ' A ' + r + ' ' + r + ' 0 0 1 ' + (x - r) + ' ' + y + ' Z';
   }
 
@@ -295,17 +294,15 @@
     var h = stair.h - 16;
     var halfH = h / 2;
     var steps = stair.steps || 9;
-    var stepX = (w - 28) / steps;
+    var stepX = (w - 26) / steps;
 
-    // Divider handrail between flights
     g.appendChild(svgEl('line', {
-      x1: x + 22, y1: y + halfH, x2: x + w, y2: y + halfH,
+      x1: x + 20, y1: y + halfH, x2: x + w, y2: y + halfH,
       stroke: '#334155', 'stroke-width': 3
     }));
 
-    // Individual treads (upper + lower flight)
     for (var i = 0; i <= steps; i++) {
-      var tx = x + 22 + i * stepX;
+      var tx = x + 20 + i * stepX;
       g.appendChild(svgEl('line', {
         x1: tx, y1: y + 4, x2: tx, y2: y + halfH - 5,
         stroke: '#64748b', 'stroke-width': 2
@@ -316,15 +313,14 @@
       }));
     }
 
-    // Directional arrows matching sketch (upper flight right ->, lower flight left <-)
     var upY = y + halfH * 0.5;
     var loY = y + halfH * 1.5;
     g.appendChild(svgEl('line', {
-      x1: x + 28, y1: upY, x2: x + w - 12, y2: upY,
+      x1: x + 26, y1: upY, x2: x + w - 10, y2: upY,
       stroke: '#1d4ed8', 'stroke-width': 3, 'marker-end': 'url(#tt-arrow-blue)'
     }));
     g.appendChild(svgEl('line', {
-      x1: x + w - 12, y1: loY, x2: x + 28, y2: loY,
+      x1: x + w - 10, y1: loY, x2: x + 26, y2: loY,
       stroke: '#475569', 'stroke-width': 3, 'marker-end': 'url(#tt-arrow-slate)'
     }));
     return g;
@@ -333,7 +329,6 @@
   function renderCategoryGlyph(room, geom) {
     var g = svgEl('g', { 'class': 'map-svg-glyph', 'pointer-events': 'none' });
     var cx = geom.x + geom.w / 2;
-    var cy = geom.y + geom.h / 2;
     if (room.category === 'elevator') {
       var pad = 18;
       g.appendChild(svgEl('rect', {
@@ -348,56 +343,108 @@
         x1: geom.x + geom.w - pad, y1: geom.y + pad, x2: geom.x + pad, y2: geom.y + geom.h - pad,
         stroke: '#94a3b8', 'stroke-width': 1.4
       }));
+      // Draw facing sliding elevator doors on East wall (Lift 1) or West wall (Lift 2)
+      var facing = room.metadata && room.metadata.facing;
+      if (facing === 'east') {
+        g.appendChild(svgEl('line', {
+          x1: geom.x + geom.w, y1: geom.y + 46, x2: geom.x + geom.w, y2: geom.y + 134,
+          stroke: '#1d4ed8', 'stroke-width': 7
+        }));
+      } else if (facing === 'west') {
+        g.appendChild(svgEl('line', {
+          x1: geom.x, y1: geom.y + 46, x2: geom.x, y2: geom.y + 134,
+          stroke: '#1d4ed8', 'stroke-width': 7
+        }));
+      }
     } else if (room.category === 'toilet') {
       g.appendChild(svgEl('circle', {
-        cx: cx, cy: geom.y + 42, r: 10, fill: 'none', stroke: '#64748b', 'stroke-width': 1.8
+        cx: cx, cy: geom.y + 40, r: 10, fill: 'none', stroke: '#64748b', 'stroke-width': 1.8
       }));
       g.appendChild(svgEl('rect', {
-        x: cx - 10, y: geom.y + 56, width: 20, height: 14, rx: 4, fill: 'none', stroke: '#64748b', 'stroke-width': 1.8
+        x: cx - 10, y: geom.y + 54, width: 20, height: 14, rx: 4, fill: 'none', stroke: '#64748b', 'stroke-width': 1.8
       }));
     } else if (room.category === 'auditorium') {
-      // Subtle acoustic seating rows arc lines
-      for (var r = 1; r <= 4; r++) {
-        var ay = geom.y + 95 + r * 68;
+      for (var r = 1; r <= 5; r++) {
+        var ay = geom.y + 85 + r * 84;
         if (ay < geom.y + geom.h - 45) {
           g.appendChild(svgEl('line', {
             x1: geom.x + 65, y1: ay, x2: geom.x + geom.w - 65, y2: ay,
-            stroke: '#93c5fd', 'stroke-width': 2, 'stroke-dasharray': '10 6'
+            stroke: '#6366f1', 'stroke-opacity': '0.38', 'stroke-width': 2.5, 'stroke-dasharray': '12 7'
           }));
         }
       }
+    } else if (room.category === 'stage') {
+      // Proscenium stage apron lines
+      g.appendChild(svgEl('rect', {
+        x: geom.x + 36, y: geom.y + 24, width: geom.w - 72, height: geom.h - 56,
+        rx: 8, fill: 'none', stroke: '#a16207', 'stroke-width': 2, 'stroke-dasharray': '8 5'
+      }));
+      g.appendChild(svgEl('line', {
+        x1: geom.x + 36, y1: geom.y + 18, x2: geom.x + geom.w - 36, y2: geom.y + 18,
+        stroke: '#9a3412', 'stroke-width': 4
+      }));
     }
     return g;
+  }
+
+  function renderCompassRose() {
+    var cg = svgEl('g', { 'class': 'map-svg-compass', 'pointer-events': 'none' });
+    // Prominent architectural compass anchored in the open outdoor courtyard corner (x=158, y=710) or top corner!
+    var cx = 162;
+    var cy = 675;
+    cg.appendChild(svgEl('circle', {
+      cx: cx, cy: cy, r: 52,
+      fill: '#ffffff', stroke: '#94a3b8', 'stroke-width': 2
+    }));
+    cg.appendChild(svgEl('circle', {
+      cx: cx, cy: cy, r: 44,
+      fill: 'none', stroke: '#cbd5e1', 'stroke-width': 1.2, 'stroke-dasharray': '4 3'
+    }));
+    // Cardinal needles
+    cg.appendChild(svgEl('polygon', {
+      points: cx + ',' + (cy - 38) + ' ' + (cx + 8) + ',' + (cy - 4) + ' ' + cx + ',' + (cy - 10) + ' ' + (cx - 8) + ',' + (cy - 4),
+      fill: '#1d4ed8'
+    }));
+    cg.appendChild(svgEl('polygon', {
+      points: cx + ',' + (cy + 38) + ' ' + (cx + 7) + ',' + (cy + 4) + ' ' + cx + ',' + (cy + 10) + ' ' + (cx - 7) + ',' + (cy + 4),
+      fill: '#cbd5e1'
+    }));
+    cg.appendChild(svgEl('line', { x1: cx - 34, y1: cy, x2: cx + 34, y2: cy, stroke: '#94a3b8', 'stroke-width': 1.5 }));
+    cg.appendChild(svgEl('text', { x: cx, y: cy - 16, 'text-anchor': 'middle', 'class': 'map-svg-compass-n' }, 'U'));
+    cg.appendChild(svgEl('text', { x: cx, y: cy + 28, 'text-anchor': 'middle', 'class': 'map-svg-compass-dir' }, 'S'));
+    cg.appendChild(svgEl('text', { x: cx - 26, y: cy + 5, 'text-anchor': 'middle', 'class': 'map-svg-compass-dir' }, 'B'));
+    cg.appendChild(svgEl('text', { x: cx + 26, y: cy + 5, 'text-anchor': 'middle', 'class': 'map-svg-compass-dir' }, 'T'));
+    cg.appendChild(svgEl('text', { x: cx, y: cy + 72, 'text-anchor': 'middle', 'class': 'map-lot-caption' }, 'KOMPAS'));
+    return cg;
   }
 
   function renderFloorPlan(floorData, roomCodeToSelect) {
     state.currentFloorData = floorData;
     if (!svg2d || !floorData) return;
 
-    var isPlaceholder = floorData.source_status === 'unverified_placeholder';
     if (floorBadge) {
-      floorBadge.textContent = floorData.status_label || (isPlaceholder ? 'Placeholder' : 'Direkonstruksi dari Sketsa');
-      floorBadge.className = 'status-chip font-mono ' + (isPlaceholder ? 'chip-pending' : 'chip-published');
+      floorBadge.textContent = floorData.label || ('Lantai ' + state.floorNumber);
+      floorBadge.className = 'status-chip chip-published font-mono';
     }
     if (floorNote) {
-      floorNote.textContent = floorData.source_note || '';
+      floorNote.textContent = floorData.source_note || 'Denah Lantai Gedung 2 Kampus K';
     }
 
     var geom = floorData.geometry || {};
-    var fp = geom.footprint || { x: 60, y: 60, w: 880, h: 1080 };
+    var fp = geom.footprint || { x: 60, y: 60, w: 880, h: 1120 };
+    var polyPts = geom.footprintPolygon || '';
 
     svg2d.innerHTML = '';
-    svg2d.setAttribute('viewBox', '0 0 ' + (floorData.viewbox_w || 1000) + ' ' + (floorData.viewbox_h || 1200));
+    svg2d.setAttribute('viewBox', '0 0 ' + (floorData.viewbox_w || 1000) + ' ' + (floorData.viewbox_h || 1240));
 
-    // <defs> patterns & arrows
     var defs = svgEl('defs');
     var gridPat = svgEl('pattern', { id: 'tt-cad-grid', width: 40, height: 40, patternUnits: 'userSpaceOnUse' });
     gridPat.appendChild(svgEl('path', { d: 'M 40 0 L 0 0 0 40', fill: 'none', stroke: '#e2e8f0', 'stroke-width': 1 }));
     defs.appendChild(gridPat);
 
-    var hatchPat = svgEl('pattern', { id: 'tt-placeholder-hatch', width: 16, height: 16, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' });
-    hatchPat.appendChild(svgEl('line', { x1: 0, y1: 0, x2: 0, y2: 16, stroke: '#d97706', 'stroke-opacity': '0.16', 'stroke-width': 4 }));
-    defs.appendChild(hatchPat);
+    var outdoorPat = svgEl('pattern', { id: 'tt-outdoor-dots', width: 18, height: 18, patternUnits: 'userSpaceOnUse' });
+    outdoorPat.appendChild(svgEl('circle', { cx: 9, cy: 9, r: 1.5, fill: '#94a3b8', 'fill-opacity': '0.45' }));
+    defs.appendChild(outdoorPat);
 
     var arrowBlue = svgEl('marker', { id: 'tt-arrow-blue', markerWidth: 8, markerHeight: 8, refX: 6, refY: 3, orient: 'auto' });
     arrowBlue.appendChild(svgEl('path', { d: 'M0,0 L0,6 L7,3 z', fill: '#1d4ed8' }));
@@ -412,17 +459,62 @@
     var panZoomLayer = svgEl('g', { id: 'map-svg-panzoom' });
     svg2d.appendChild(panZoomLayer);
 
-    // 1. Background drafting sheet + slab shadow
-    panZoomLayer.appendChild(svgEl('rect', { x: 0, y: 0, width: 1000, height: 1200, fill: '#f8fafc', rx: 16 }));
-    panZoomLayer.appendChild(svgEl('rect', { x: 0, y: 0, width: 1000, height: 1200, fill: 'url(#tt-cad-grid)', rx: 16 }));
-    panZoomLayer.appendChild(svgEl('rect', {
-      x: fp.x + 8, y: fp.y + 10, width: fp.w, height: fp.h,
-      fill: 'rgba(11, 19, 36, 0.08)', rx: 4
-    }));
-    panZoomLayer.appendChild(svgEl('rect', {
-      x: fp.x, y: fp.y, width: fp.w, height: fp.h,
-      fill: '#ffffff'
-    }));
+    // 1. Site drafting background + Inverted-L Building Slab
+    panZoomLayer.appendChild(svgEl('rect', { x: 0, y: 0, width: 1000, height: 1240, fill: '#f8fafc', rx: 16 }));
+    panZoomLayer.appendChild(svgEl('rect', { x: 0, y: 0, width: 1000, height: 1240, fill: 'url(#tt-cad-grid)', rx: 16 }));
+
+    // Outdoor Tanah Kosong (Southwest notch OUTSIDE Inverted-L building)
+    if (geom.outdoorLot) {
+      var lot = geom.outdoorLot;
+      panZoomLayer.appendChild(svgEl('rect', {
+        x: lot.x, y: lot.y, width: lot.w, height: lot.h,
+        fill: '#eef3ee', stroke: '#cbd5e1', 'stroke-width': 1.5, 'stroke-dasharray': '6 6'
+      }));
+      panZoomLayer.appendChild(svgEl('rect', {
+        x: lot.x, y: lot.y, width: lot.w, height: lot.h,
+        fill: 'url(#tt-outdoor-dots)'
+      }));
+      panZoomLayer.appendChild(svgEl('text', {
+        x: lot.x + lot.w / 2, y: lot.y + lot.h * 0.56,
+        'text-anchor': 'middle', 'class': 'map-lot-caption'
+      }, 'TANAH KOSONG'));
+      panZoomLayer.appendChild(svgEl('text', {
+        x: lot.x + lot.w / 2, y: lot.y + lot.h * 0.56 + 18,
+        'text-anchor': 'middle', 'class': 'map-lot-sub'
+      }, '(Area Luar Gedung)'));
+    }
+
+    // Building shadow & white architectural slab in Inverted-L shape
+    if (polyPts) {
+      panZoomLayer.appendChild(svgEl('polygon', {
+        points: polyPts,
+        transform: 'translate(8 10)',
+        fill: 'rgba(11, 19, 36, 0.08)'
+      }));
+      panZoomLayer.appendChild(svgEl('polygon', {
+        points: polyPts,
+        fill: '#ffffff'
+      }));
+    } else {
+      panZoomLayer.appendChild(svgEl('rect', { x: fp.x, y: fp.y, width: fp.w, height: fp.h, fill: '#ffffff' }));
+    }
+
+    // Skybridge indicator on Lantai 3 & Lantai 6
+    if (geom.skybridge) {
+      var sb = geom.skybridge;
+      panZoomLayer.appendChild(svgEl('rect', {
+        x: sb.x, y: sb.y, width: sb.w, height: sb.h,
+        fill: '#e0f2fe', stroke: '#0284c7', 'stroke-width': 2.5
+      }));
+      panZoomLayer.appendChild(svgEl('line', {
+        x1: sb.x + 8, y1: sb.y + sb.h / 2, x2: sb.x + sb.w - 4, y2: sb.y + sb.h / 2,
+        stroke: '#0369a1', 'stroke-width': 2, 'stroke-dasharray': '5 4'
+      }));
+      panZoomLayer.appendChild(svgEl('text', {
+        x: Math.max(12, sb.x), y: sb.y - 10,
+        'text-anchor': 'start', 'class': 'map-bridge-label'
+      }, sb.label || 'JEMBATAN'));
+    }
 
     // 2. Corridors underlay
     (geom.corridors || []).forEach(function (c) {
@@ -436,10 +528,10 @@
     var roomsGroup = svgEl('g', { id: 'map-svg-rooms-layer' });
     (floorData.rooms || []).forEach(function (rm) {
       var rg = rm.geometry || {};
+      var isVoid = !!(rm.metadata && rm.metadata.is_void);
       var isSelected = state.selectedRoomCode && state.selectedRoomCode.toLowerCase() === rm.room_code.toLowerCase();
       var roomClass = 'map-svg-room map-svg-room--' + rm.category +
-        (rm.status === 'verified_lepkop' ? ' is-lepkop' : '') +
-        (rm.status === 'placeholder' ? ' is-placeholder' : '') +
+        (isVoid ? ' map-svg-room--void' : '') +
         (isSelected ? ' is-selected' : '');
 
       var g = svgEl('g', {
@@ -455,25 +547,33 @@
         x: rg.x, y: rg.y, width: rg.w, height: rg.h
       }));
 
-      if (rm.status === 'placeholder') {
+      // Void Atrium architectural crossed open-to-below diagonals (Lantai 2)
+      if (isVoid) {
         g.appendChild(svgEl('rect', {
-          x: rg.x, y: rg.y, width: rg.w, height: rg.h,
-          fill: 'url(#tt-placeholder-hatch)', 'pointer-events': 'none'
+          x: rg.x + 10, y: rg.y + 10, width: rg.w - 20, height: rg.h - 20,
+          fill: 'none', stroke: '#94a3b8', 'stroke-width': 2, 'pointer-events': 'none'
+        }));
+        g.appendChild(svgEl('line', {
+          x1: rg.x + 12, y1: rg.y + 12, x2: rg.x + rg.w - 12, y2: rg.y + rg.h - 12,
+          stroke: '#94a3b8', 'stroke-width': 1.8, 'stroke-dasharray': '10 8', 'pointer-events': 'none'
+        }));
+        g.appendChild(svgEl('line', {
+          x1: rg.x + rg.w - 12, y1: rg.y + 12, x2: rg.x + 12, y2: rg.y + rg.h - 12,
+          stroke: '#94a3b8', 'stroke-width': 1.8, 'stroke-dasharray': '10 8', 'pointer-events': 'none'
         }));
       }
 
       g.appendChild(renderCategoryGlyph(rm, rg));
 
-      // Collision-safe centered label
       var cx = rg.x + rg.w / 2;
       var cy = rg.y + rg.h / 2;
-      var labelWrapY = (rm.category === 'toilet' && rg.h >= 150) ? (cy + 16) : cy;
+      var labelWrapY = (rm.category === 'toilet' && rg.h >= 150) ? (cy + 20) : cy;
       if (rm.category !== 'staircase') {
-        var showSub = (rg.w >= 130 && rg.h >= 110);
+        var showSub = (rg.w >= 120 && rg.h >= 100);
         g.appendChild(svgEl('text', {
           'class': 'map-room-code-label',
           x: cx,
-          y: showSub ? labelWrapY - 8 : labelWrapY + 4,
+          y: showSub ? labelWrapY - 8 : labelWrapY + 5,
           'text-anchor': 'middle',
           'pointer-events': 'none'
         }, rm.room_code));
@@ -522,20 +622,20 @@
     });
     panZoomLayer.appendChild(roomsGroup);
 
-    // 4. Staircase treads & arrows
+    // 4. Staircases
     var stairsGroup = svgEl('g', { id: 'map-svg-stairs-layer', 'pointer-events': 'none' });
     (geom.stairs || []).forEach(function (st) {
       stairsGroup.appendChild(renderStaircaseSymbol(st));
       stairsGroup.appendChild(svgEl('text', {
         'class': 'map-stair-caption',
         x: st.x + st.w / 2,
-        y: st.y + st.h + 18,
+        y: st.y + st.h + 20,
         'text-anchor': 'middle'
       }, st.label || 'Tangga'));
     });
     panZoomLayer.appendChild(stairsGroup);
 
-    // 5. Door swing arcs (architectural 'D' indicators)
+    // 5. Door swing arcs ('D')
     var doorsGroup = svgEl('g', { id: 'map-svg-doors-layer', 'pointer-events': 'none' });
     (geom.doors || []).forEach(function (dr) {
       doorsGroup.appendChild(svgEl('path', {
@@ -549,17 +649,13 @@
     });
     panZoomLayer.appendChild(doorsGroup);
 
-    // 6. Architectural Structural Walls (outer thickness 14, inner thickness 8)
+    // 6. Structural Inverted-L Walls & Partitions
     var wallsGroup = svgEl('g', { id: 'map-svg-walls-layer', 'pointer-events': 'none' });
-    wallsGroup.appendChild(svgEl('rect', {
-      x: fp.x, y: fp.y, width: fp.w, height: fp.h,
-      fill: 'none', stroke: '#0f172a', 'stroke-width': 14
-    }));
     (geom.walls || []).forEach(function (w) {
       wallsGroup.appendChild(svgEl('line', {
         x1: w.x1, y1: w.y1, x2: w.x2, y2: w.y2,
-        stroke: '#1e293b',
-        'stroke-width': w.kind === 'structural' ? 12 : 8,
+        stroke: w.kind === 'structural' ? '#0f172a' : '#1e293b',
+        'stroke-width': w.kind === 'structural' ? 14 : 8,
         'stroke-linecap': 'square'
       }));
     });
@@ -575,13 +671,8 @@
     });
     panZoomLayer.appendChild(wallsGroup);
 
-    // 7. North Arrow & Approximation Stamp
-    var stampGroup = svgEl('g', { 'pointer-events': 'none' });
-    stampGroup.appendChild(svgEl('circle', { cx: 912, cy: 30, r: 16, fill: '#ffffff', stroke: '#cbd5e1', 'stroke-width': 1.5 }));
-    stampGroup.appendChild(svgEl('path', { d: 'M912 18 L918 35 L912 31 L906 35 Z', fill: '#1d4ed8' }));
-    stampGroup.appendChild(svgEl('text', { x: 888, y: 35, 'text-anchor': 'end', 'class': 'map-stamp-text' },
-      isPlaceholder ? 'SKEMATIK PLACEHOLDER (BELUM TERVERIFIKASI)' : 'SKETSA REKONSTRUKSI • PROPORSI APROKSIMATIF'));
-    panZoomLayer.appendChild(stampGroup);
+    // 7. Full Architectural Compass Rose (U / S / B / T)
+    panZoomLayer.appendChild(renderCompassRose());
 
     resetPanZoom();
 
@@ -600,8 +691,7 @@
   function selectRoom(room) {
     state.selectedRoomCode = room.room_code;
     if (svg2d) {
-      var nodes = svg2d.querySelectorAll('.map-svg-room');
-      nodes.forEach(function (el) {
+      svg2d.querySelectorAll('.map-svg-room').forEach(function (el) {
         el.classList.toggle('is-selected', el.getAttribute('data-room-code') === room.room_code);
       });
     }
@@ -612,23 +702,13 @@
     if (infoCode) infoCode.textContent = room.room_code;
     if (infoCatBadge) infoCatBadge.textContent = room.category_label || room.category;
     if (infoName) infoName.textContent = room.room_name;
-    if (infoDesc) infoDesc.textContent = room.description || 'Tidak ada deskripsi tambahan.';
-    if (infoBuilding) infoBuilding.textContent = bldg ? bldg.name : state.buildingCode;
+    if (infoDesc) infoDesc.textContent = room.description || 'Ruangan pada Gedung 2 Kampus K.';
+    if (infoBuilding) infoBuilding.textContent = bldg ? bldg.name : 'Gedung 2 Kampus K';
     if (infoFloor) infoFloor.textContent = fl ? fl.label : ('Lantai ' + state.floorNumber);
     if (infoCategory) infoCategory.textContent = room.category_label || room.category;
-
-    var statusText = 'Placeholder / Perkiraan';
-    if (room.status === 'verified_lepkop') statusText = 'Terkonfirmasi LEPKOM (Posisi Aproksimatif)';
-    else if (room.status === 'available') statusText = 'Tersedia (Berdasarkan Sketsa)';
-    else if (room.status === 'unknown') statusText = 'ID Placeholder / Status Belum Diketahui';
-    if (infoStatus) infoStatus.textContent = statusText;
-
-    if (infoProvenance) {
-      infoProvenance.textContent = fl ? fl.source_note : '';
-    }
-    if (infoBrowseLink) {
-      infoBrowseLink.href = browseUrl + '?q=' + encodeURIComponent(bldg && bldg.code === 'K1' ? 'Gedung 1' : 'Gedung 2');
-    }
+    if (infoStatus) infoStatus.textContent = 'Tersedia';
+    if (infoProvenance) infoProvenance.textContent = fl ? fl.source_note : '';
+    if (infoBrowseLink) infoBrowseLink.href = browseUrl + '?q=' + encodeURIComponent('Gedung 2');
 
     if (infoDrawer) infoDrawer.hidden = false;
   }
@@ -643,7 +723,6 @@
     if (infoDrawer) infoDrawer.hidden = true;
   }
 
-  // Pan & Zoom handlers for 2D SVG
   function applyPanZoom() {
     var g = document.getElementById('map-svg-panzoom');
     if (!g) return;
@@ -660,7 +739,7 @@
     var nextScale = Math.max(0.7, Math.min(3.5, oldScale * factor));
     if (nextScale === oldScale) return;
     var cx = 500;
-    var cy = 600;
+    var cy = 620;
     state.panZoom.tx = cx - (cx - state.panZoom.tx) * (nextScale / oldScale);
     state.panZoom.ty = cy - (cy - state.panZoom.ty) * (nextScale / oldScale);
     state.panZoom.scale = nextScale;
@@ -692,7 +771,7 @@
       if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
       var rect = svg2d.getBoundingClientRect();
       var ratioX = rect.width ? (1000 / rect.width) : 1;
-      var ratioY = rect.height ? (1200 / rect.height) : 1;
+      var ratioY = rect.height ? (1240 / rect.height) : 1;
       state.panZoom.tx = Math.max(-650, Math.min(650, baseTx + dx * ratioX));
       state.panZoom.ty = Math.max(-650, Math.min(650, baseTy + dy * ratioY));
       applyPanZoom();
@@ -785,7 +864,7 @@
   }
 
   // =========================================================================
-  // LEVEL A & B: THREE.JS 3D SCENE ENGINE (+ GRACEFUL FALLBACK)
+  // REALISTIC THREE.JS ARCHITECTURAL GEDUNG 2 KAMPUS K SCENE
   // =========================================================================
 
   var threeEngine = (function () {
@@ -798,13 +877,13 @@
     var rafId = null;
     var paused = false;
     var fallbackMode = false;
-    var bldgMeshes = [];
-    var floorSlabs = [];
-    var bldgGroups = {};
-    var hoverTarget = null;
+    var pickMeshes = [];
+    var floorGroups = [];
+    var bldgRootGroup = null;
+    var hoverFloorGroup = null;
     var targetCamPos = null;
     var targetLookAt = null;
-    var labelEls = {};
+    var labelEl = null;
     var pointerDownXY = { x: 0, y: 0 };
 
     function enableFallback() {
@@ -817,196 +896,292 @@
         el.addEventListener('click', function () {
           selectBuilding(el.getAttribute('data-iso-building'), 'building');
         });
-        el.addEventListener('keydown', function (ev) {
-          if (ev.key === 'Enter' || ev.key === ' ') {
-            ev.preventDefault();
-            selectBuilding(el.getAttribute('data-iso-building'), 'building');
-          }
-        });
       });
     }
 
-    function createTree(x, z, scale) {
-      var g = new window.THREE.Group();
-      var trunk = new window.THREE.Mesh(
-        new window.THREE.CylinderGeometry(0.25 * scale, 0.35 * scale, 1.8 * scale, 7),
-        new window.THREE.MeshLambertMaterial({ color: 0x6b4f3a })
+    function createPineTree(x, z, scale) {
+      var THREE = window.THREE;
+      var g = new THREE.Group();
+      var trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.24 * scale, 0.36 * scale, 2.5 * scale, 7),
+        new THREE.MeshStandardMaterial({ color: 0x5d4037, roughness: 0.9 })
       );
-      trunk.position.y = 0.9 * scale;
-      var crown = new window.THREE.Mesh(
-        new window.THREE.DodecahedronGeometry(1.4 * scale, 0),
-        new window.THREE.MeshLambertMaterial({ color: 0x2f7d5b })
+      trunk.position.y = 1.25 * scale;
+      var c1 = new THREE.Mesh(
+        new THREE.ConeGeometry(1.9 * scale, 3.6 * scale, 7),
+        new THREE.MeshStandardMaterial({ color: 0x2e6f40, roughness: 0.85 })
       );
-      crown.position.y = 2.6 * scale;
-      g.add(trunk, crown);
+      c1.position.y = 3.8 * scale;
+      var c2 = new THREE.Mesh(
+        new THREE.ConeGeometry(1.4 * scale, 3.0 * scale, 7),
+        new THREE.MeshStandardMaterial({ color: 0x388e52, roughness: 0.85 })
+      );
+      c2.position.y = 5.4 * scale;
+      g.add(trunk, c1, c2);
       g.position.set(x, 0, z);
       return g;
     }
 
-    function buildBuildingMesh(bInfo, posX, posZ) {
+    // Build Inverted-L Extrude Shape centered cleanly around (0, 0) on XZ
+    // Coordinates in meters: Total width ~22m (X: -11..+11), Total depth ~28m (Z: -14..+14)
+    // Notch Tanah Kosong at Southwest (X: -11..-4.8, Z: +0.5..+14)
+    function createInvertedLShape(inset) {
       var THREE = window.THREE;
-      var group = new THREE.Group();
-      group.position.set(posX, 0, posZ);
+      var pad = inset || 0;
+      var minX = -11 + pad;
+      var maxX = 11 - pad;
+      var notchX = -4.6 + pad;
+      var minZ = -14 + pad;  // Utara (Lift & Toilet)
+      var midZ = 0.0 - pad;  // Batas bawah Tangga Utama
+      var maxZ = 14 - pad;   // Selatan
 
-      var w = bInfo.code === 'K1' ? 14.5 : 16.0;
-      var d = bInfo.code === 'K1' ? 17.0 : 19.5;
-      var baseSlabH = 1.6;
+      var s = new THREE.Shape();
+      // Shape in 2D (x, y) will be rotated -PI/2 around X so y becomes -z (or rotated +PI/2 around X so y becomes z)
+      // Let's map Shape.x -> World.x, Shape.y -> World.-z (so rotating rx = -PI/2 maps (x, y) -> (x, 0, -y)):
+      // Therefore to get World Z, pass (-z) as Shape Y!
+      s.moveTo(minX, -minZ);
+      s.lineTo(maxX, -minZ);
+      s.lineTo(maxX, -maxZ);
+      s.lineTo(notchX, -maxZ);
+      s.lineTo(notchX, -midZ);
+      s.lineTo(minX, -midZ);
+      s.closePath();
+      return s;
+    }
+
+    function buildGunadarmaGedung2(bInfo) {
+      var THREE = window.THREE;
+      bldgRootGroup = new THREE.Group();
+      scene.add(bldgRootGroup);
+
+      // Materials matched to real photo (media_1795787515012_5edd733b.jpg)
+      var matPurple = new THREE.MeshStandardMaterial({ color: 0x5c3270, roughness: 0.58, metalness: 0.12 });
+      var matLimeWall = new THREE.MeshStandardMaterial({ color: 0xcbe5a8, roughness: 0.78, metalness: 0.05 });
+      var matPeachWall = new THREE.MeshStandardMaterial({ color: 0xe6aa79, roughness: 0.76, metalness: 0.05 });
+      var matLedge = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.6 });
+      var matGlassDark = new THREE.MeshStandardMaterial({ color: 0x162944, roughness: 0.16, metalness: 0.45 });
+      var matGlassBlue = new THREE.MeshStandardMaterial({
+        color: 0x3b82c4, roughness: 0.14, metalness: 0.35, transparent: true, opacity: 0.88
+      });
+      var matPodium = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.72 });
+      var matHighlight = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.42, metalness: 0.15 });
+      var matHover = new THREE.MeshStandardMaterial({ color: 0x93c5fd, roughness: 0.45 });
+
+      var floorH = 2.45;
+      var slabShape = createInvertedLShape(0);
+      var extGeo = new THREE.ExtrudeGeometry(slabShape, {
+        depth: floorH - 0.12,
+        bevelEnabled: false,
+        steps: 1
+      });
+      extGeo.rotateX(-Math.PI / 2);
+
       var floors = bInfo.floors || [];
 
-      // Podium apron
-      var plinth = new THREE.Mesh(
-        new THREE.BoxGeometry(w + 2.4, 0.6, d + 2.4),
-        new THREE.MeshLambertMaterial({ color: 0xdbe3ee })
+      // Courtyard site base (including green Tanah Kosong Southwest pocket inside outer lot rect)
+      var tanahKosong = new THREE.Mesh(
+        new THREE.BoxGeometry(6.4, 0.16, 14.0),
+        new THREE.MeshStandardMaterial({ color: 0x86efac, roughness: 0.92 })
       );
-      plinth.position.y = 0.3;
+      tanahKosong.position.set(-7.8, 0.08, 7.0);
+      tanahKosong.receiveShadow = true;
+      bldgRootGroup.add(tanahKosong);
+
+      // Stone plinth beneath Inverted-L footprint
+      var plinthGeo = new THREE.ExtrudeGeometry(createInvertedLShape(-0.6), { depth: 0.45, bevelEnabled: false });
+      plinthGeo.rotateX(-Math.PI / 2);
+      var plinth = new THREE.Mesh(plinthGeo, matPodium);
       plinth.receiveShadow = true;
-      group.add(plinth);
+      bldgRootGroup.add(plinth);
 
-      // Vertical elevator/stair core spine visible during Exploded View
-      var coreHeight = floors.length * (baseSlabH + 0.12);
-      var core = new THREE.Mesh(
-        new THREE.BoxGeometry(3.8, coreHeight, 4.4),
-        new THREE.MeshLambertMaterial({ color: 0x475569, transparent: true, opacity: 0.72 })
-      );
-      core.position.set(-w * 0.25, coreHeight * 0.5 + 0.6, -d * 0.28);
-      core.userData.isCore = true;
-      core.userData.baseHeight = coreHeight;
-      group.add(core);
-
-      // Entrance canopy
+      // Ground Floor Canopy & Lobi Entrance (South/East facade)
       var canopy = new THREE.Mesh(
-        new THREE.BoxGeometry(6.4, 0.38, 3.0),
-        new THREE.MeshLambertMaterial({ color: bInfo.code === 'K2' ? 0xfacc15 : 0x1d4ed8 })
+        new THREE.BoxGeometry(7.5, 0.32, 3.2),
+        matPurple
       );
-      canopy.position.set(0, 2.2, d / 2 + 1.5);
-      group.add(canopy);
+      canopy.position.set(3.2, 2.75, 15.6);
+      canopy.castShadow = true;
+      bldgRootGroup.add(canopy);
+      var canopyTrim = new THREE.Mesh(
+        new THREE.BoxGeometry(7.7, 0.12, 3.35),
+        new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4 })
+      );
+      canopyTrim.position.set(3.2, 2.95, 15.6);
+      bldgRootGroup.add(canopyTrim);
 
-      var slabGeo = new THREE.BoxGeometry(w, baseSlabH, d);
-      var edgeGeo = new THREE.EdgesGeometry(slabGeo);
+      // Continuous vertical Gunadarma Purple structural columns around Inverted-L perimeter bays
+      var pillarCoords = [
+        [11.05, -14.05], [11.05, -7.0], [11.05, 0.0], [11.05, 7.0], [11.05, 14.05],
+        [-4.65, 14.05], [3.2, 14.05],
+        [-4.65, 7.0], [-4.65, 0.0],
+        [-11.05, 0.0], [-11.05, -7.0], [-11.05, -14.05],
+        [-3.5, -14.05], [3.8, -14.05]
+      ];
+      var totalH = floors.length * (floorH + 0.08) + 0.5;
+      pillarCoords.forEach(function (pt) {
+        var col = new THREE.Mesh(new THREE.BoxGeometry(0.78, totalH, 0.78), matPurple);
+        col.position.set(pt[0], totalH / 2 + 0.35, pt[1]);
+        col.castShadow = true;
+        col.userData.isSpineCol = true;
+        bldgRootGroup.add(col);
+      });
+
+      // Signature Blue Glass Vertical Curtain Tower at North-West Corner Core (Lift + Tangga bay)
+      var glassShaft = new THREE.Mesh(
+        new THREE.BoxGeometry(4.4, totalH - 0.8, 7.2),
+        matGlassBlue
+      );
+      glassShaft.position.set(-8.85, totalH / 2 + 0.25, -10.45);
+      glassShaft.userData.isSpineCol = true;
+      bldgRootGroup.add(glassShaft);
+
+      // Edge geometry for subtle crisp architectural floor slabs
+      var edgeGeo = new THREE.EdgesGeometry(extGeo);
 
       floors.forEach(function (fl, idx) {
-        var isSketch = fl.source_status === 'reconstructed_from_sketch';
-        var isSelectedFloor = (state.buildingCode === bInfo.code && state.floorNumber === fl.floor_number);
-        var defaultColor = bInfo.code === 'K2'
-          ? (isSketch ? 0xf8fafc : 0xdde5f0)
-          : 0xe6edf6;
-        if (isSelectedFloor) defaultColor = 0xfef08a;
+        var fg = new THREE.Group();
+        var baseY = 0.45 + idx * (floorH + 0.08);
+        fg.position.y = baseY;
 
-        var mat = new THREE.MeshLambertMaterial({
-          color: defaultColor,
-          transparent: !isSketch && bInfo.code === 'K2',
-          opacity: (!isSketch && bInfo.code === 'K2') ? 0.86 : 1.0
-        });
-        var slab = new THREE.Mesh(slabGeo, mat);
-        var baseY = 0.6 + idx * (baseSlabH + 0.16) + baseSlabH / 2;
-        slab.position.set(0, baseY, 0);
-        slab.castShadow = true;
-        slab.receiveShadow = true;
+        // Main concrete volume matched to Gunadarma Kampus K colors
+        var bodyMat = matLimeWall.clone();
+        if (fl.floor_number <= 2) {
+          bodyMat = matGlassDark.clone(); // 2-level dark reflective podium glass
+        } else if (fl.floor_number >= 10) {
+          bodyMat = matPeachWall.clone(); // upper peach/apricot levels seen in real photo
+        }
 
-        // Crisp architectural floor edge
-        var edgeMat = new THREE.LineBasicMaterial({
-          color: isSketch ? 0x1e40af : 0x64748b,
-          transparent: true,
-          opacity: isSketch ? 0.55 : 0.35
-        });
-        slab.add(new THREE.LineSegments(edgeGeo, edgeMat));
+        var shell = new THREE.Mesh(extGeo, bodyMat);
+        shell.castShadow = true;
+        shell.receiveShadow = true;
+        shell.add(new THREE.LineSegments(edgeGeo, new THREE.LineBasicMaterial({ color: 0x3b204a, transparent: true, opacity: 0.32 })));
+        fg.add(shell);
 
-        // Window spandrel accent ribbon front/back
-        var ribbon = new THREE.Mesh(
-          new THREE.BoxGeometry(w + 0.08, 0.38, d + 0.08),
-          new THREE.MeshLambertMaterial({ color: bInfo.code === 'K2' ? 0x1e3a8a : 0x2b549e })
-        );
-        ribbon.position.y = -baseSlabH * 0.18;
-        slab.add(ribbon);
+        // Recessed Casement Windows & Projecting White Sun-Shading Eyebrow Ledges on floors 3..11
+        if (fl.floor_number >= 3 && fl.floor_number <= 11) {
+          // East long facade windows + projecting white sun-shades (brise-soleil)
+          [-10.5, -3.5, 3.5, 10.5].forEach(function (wz) {
+            var winPane = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.35, 3.8), matGlassDark);
+            winPane.position.set(11.02, floorH * 0.46, wz);
+            fg.add(winPane);
 
-        slab.userData = {
-          buildingCode: bInfo.code,
+            var shade = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.14, 4.3), matLedge);
+            shade.position.set(11.3, floorH * 0.82, wz);
+            fg.add(shade);
+          });
+
+          // South stem facade windows + shades
+          [-0.8, 6.8].forEach(function (wx) {
+            var winS = new THREE.Mesh(new THREE.BoxGeometry(4.0, 1.35, 0.14), matGlassDark);
+            winS.position.set(wx, floorH * 0.46, 14.02);
+            fg.add(winS);
+
+            var shadeS = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.14, 0.68), matLedge);
+            shadeS.position.set(wx, floorH * 0.82, 14.3);
+            fg.add(shadeS);
+          });
+
+          // Inner L-notch West wall facing Tanah Kosong
+          [3.6, 10.2].forEach(function (wzInner) {
+            var winW = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.35, 3.6), matGlassDark);
+            winW.position.set(-4.62, floorH * 0.46, wzInner);
+            fg.add(winW);
+
+            var shadeW = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.14, 4.0), matLedge);
+            shadeW.position.set(-4.92, floorH * 0.82, wzInner);
+            fg.add(shadeW);
+          });
+        }
+
+        // Jembatan Penghubung (Skybridge wing projecting West) on Lantai 3 & Lantai 6!
+        if (fl.floor_number === 3 || fl.floor_number === 6) {
+          var bridgeGroup = new THREE.Group();
+          var bridgeDeck = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.35, 3.6), matLimeWall);
+          bridgeDeck.position.set(-14.6, 0.2, -5.2);
+          var bridgeGlass = new THREE.Mesh(new THREE.BoxGeometry(7.1, 1.45, 3.2), matGlassDark);
+          bridgeGlass.position.set(-14.6, 1.1, -5.2);
+          var bridgeRoof = new THREE.Mesh(new THREE.BoxGeometry(7.4, 0.32, 3.8), matPurple);
+          bridgeRoof.position.set(-14.6, 1.98, -5.2);
+          bridgeGroup.add(bridgeDeck, bridgeGlass, bridgeRoof);
+          bridgeGroup.castShadow = true;
+          fg.add(bridgeGroup);
+        }
+
+        // Auditorium Top Crown Accent on Floor 12
+        if (fl.floor_number === 12) {
+          var roofTop = new THREE.Mesh(new THREE.BoxGeometry(11.5, 1.2, 15.0), matPurple);
+          roofTop.position.set(3.2, floorH + 0.55, 1.0);
+          roofTop.castShadow = true;
+          fg.add(roofTop);
+        }
+
+        fg.userData = {
+          buildingCode: 'K2',
           buildingName: bInfo.name,
           floorNumber: fl.floor_number,
-          isSketch: isSketch,
           baseY: baseY,
           idx: idx,
-          baseColor: isSketch ? (bInfo.code === 'K2' ? 0xf8fafc : 0xe6edf6) : 0xdde5f0
+          shellMesh: shell,
+          originalColor: bodyMat.color.getHex(),
+          matHighlight: matHighlight,
+          matHover: matHover
         };
+        shell.userData.floorGroup = fg;
 
-        group.add(slab);
-        bldgMeshes.push(slab);
-        floorSlabs.push(slab);
+        bldgRootGroup.add(fg);
+        floorGroups.push(fg);
+        pickMeshes.push(shell);
       });
 
-      // Rooftop mechanical crown
-      var roofTopY = 0.6 + floors.length * (baseSlabH + 0.16);
-      var parapet = new THREE.Mesh(
-        new THREE.BoxGeometry(w * 0.52, 1.1, d * 0.48),
-        new THREE.MeshLambertMaterial({ color: 0x0f2557 })
-      );
-      parapet.position.set(0, roofTopY + 0.55, -1.5);
-      parapet.userData.isCrown = true;
-      parapet.userData.baseY = roofTopY + 0.55;
-      parapet.userData.floorCount = floors.length;
-      group.add(parapet);
-
-      bldgGroups[bInfo.code] = group;
-      scene.add(group);
-      return group;
+      // Floating Pill Label for Campus View
+      if (labelsLayer) {
+        labelEl = document.createElement('button');
+        labelEl.type = 'button';
+        labelEl.className = 'map-3d-tag';
+        labelEl.innerHTML = '<strong>Gedung 2 Kampus K</strong><span>12 Lantai</span>';
+        labelEl.addEventListener('click', function () {
+          selectBuilding('K2', 'building');
+        });
+        labelsLayer.appendChild(labelEl);
+      }
     }
 
-    function createBuildingHtmlLabel(bInfo) {
-      if (!labelsLayer) return;
-      var el = document.createElement('button');
-      el.type = 'button';
-      el.className = 'map-3d-tag';
-      el.innerHTML = '<strong>' + escHtml(bInfo.code === 'K1' ? 'Gedung 1' : 'Gedung 2') + '</strong><span>' + bInfo.floors_count + ' Lt</span>';
-      el.addEventListener('click', function () {
-        selectBuilding(bInfo.code, 'building');
-      });
-      labelsLayer.appendChild(el);
-      labelEls[bInfo.code] = { el: el, building: bInfo };
-    }
-
-    function updateLabels() {
-      if (!camera || !canvas3d || !labelsLayer) return;
-      var width = canvas3d.clientWidth;
-      var height = canvas3d.clientHeight;
-      if (!width || !height) return;
-
+    function updateLabelPosition() {
+      if (!camera || !canvas3d || !labelEl || !labelsLayer) return;
+      var w = canvas3d.clientWidth;
+      var h = canvas3d.clientHeight;
+      if (!w || !h) return;
       labelsLayer.hidden = (state.view !== 'campus');
       if (state.view !== 'campus') return;
 
-      Object.keys(labelEls).forEach(function (code) {
-        var entry = labelEls[code];
-        var grp = bldgGroups[code];
-        if (!grp) return;
-        var floorsLen = (entry.building.floors || []).length || 8;
-        var worldPos = new window.THREE.Vector3(grp.position.x, floorsLen * 1.8 + 4.5, grp.position.z);
-        worldPos.project(camera);
-        if (worldPos.z > 1) {
-          entry.el.hidden = true;
-          return;
-        }
-        entry.el.hidden = false;
-        var px = Math.max(70, Math.min(width - 70, (worldPos.x * 0.5 + 0.5) * width));
-        var py = Math.max(46, Math.min(height - 24, (-worldPos.y * 0.5 + 0.5) * height));
-        entry.el.style.transform = 'translate3d(' + Math.round(px) + 'px,' + Math.round(py) + 'px,0) translate(-50%, -100%)';
-      });
+      var pos = new window.THREE.Vector3(0, 12 * 2.55 + 4.5, 0);
+      pos.project(camera);
+      if (pos.z > 1) {
+        labelEl.hidden = true;
+        return;
+      }
+      labelEl.hidden = false;
+      var px = Math.max(96, Math.min(w - 96, (pos.x * 0.5 + 0.5) * w));
+      var py = Math.max(46, Math.min(h - 28, (-pos.y * 0.5 + 0.5) * h));
+      labelEl.style.transform = 'translate3d(' + Math.round(px) + 'px,' + Math.round(py) + 'px,0) translate(-50%, -100%)';
     }
 
     function refreshSlabHighlights() {
-      floorSlabs.forEach(function (slab) {
-        var ud = slab.userData;
-        var isActiveFloor = (state.view === 'building' && ud.buildingCode === state.buildingCode && ud.floorNumber === state.floorNumber);
-        var isHoveredBldg = (state.view === 'campus' && hoverTarget && hoverTarget.userData.buildingCode === ud.buildingCode);
-        var isHoveredSlab = (state.view === 'building' && hoverTarget === slab);
+      floorGroups.forEach(function (fg) {
+        var ud = fg.userData;
+        var shell = ud.shellMesh;
+        var isSelected = (state.view === 'building' && ud.floorNumber === state.floorNumber);
+        var isHovered = (hoverFloorGroup === fg);
 
-        if (isActiveFloor) {
-          slab.material.color.setHex(0xfacc15);
-          slab.material.opacity = 1;
-        } else if (isHoveredSlab || isHoveredBldg) {
-          slab.material.color.setHex(0x93c5fd);
-          slab.material.opacity = 1;
+        if (isSelected) {
+          shell.material.color.setHex(0xfacc15);
+          shell.material.emissive && shell.material.emissive.setHex(0x3a2a00);
+        } else if (isHovered) {
+          shell.material.color.setHex(0x93c5fd);
+          shell.material.emissive && shell.material.emissive.setHex(0x0b224d);
         } else {
-          slab.material.color.setHex(ud.baseColor);
-          slab.material.opacity = (!ud.isSketch && ud.buildingCode === 'K2') ? 0.86 : 1.0;
+          shell.material.color.setHex(ud.originalColor);
+          shell.material.emissive && shell.material.emissive.setHex(0x000000);
         }
       });
     }
@@ -1014,18 +1189,15 @@
     function syncCameraToState(instant) {
       if (fallbackMode || !camera || !controls || !window.THREE) return;
       var THREE = window.THREE;
-      var portraitScale = (camera.aspect && camera.aspect < 1.05) ? Math.min(1.85, 1.32 / Math.max(0.55, camera.aspect)) : 1.0;
+      var portraitScale = (camera.aspect && camera.aspect < 1.05) ? Math.min(1.85, 1.3 / Math.max(0.55, camera.aspect)) : 1.0;
+
       if (state.view === 'campus') {
-        targetCamPos = new THREE.Vector3(0, 32 * (0.9 + portraitScale * 0.15), 54 * portraitScale);
-        targetLookAt = new THREE.Vector3(0, 8, 0);
+        targetCamPos = new THREE.Vector3(-29 * portraitScale, 32 * portraitScale, 50 * portraitScale);
+        targetLookAt = new THREE.Vector3(-1, 14.5, 0);
       } else {
-        var grp = bldgGroups[state.buildingCode];
-        var bldg = getBuilding(state.buildingCode);
-        var midH = bldg ? (bldg.floors_count * (state.exploded ? 1.45 : 0.88)) : 10;
-        var gx = grp ? grp.position.x : 0;
-        var gz = grp ? grp.position.z : 0;
-        targetCamPos = new THREE.Vector3(gx + 22 * portraitScale, midH + 14 * portraitScale, gz + 30 * portraitScale);
-        targetLookAt = new THREE.Vector3(gx, midH, gz);
+        var midH = state.exploded ? 23 : 14.5;
+        targetCamPos = new THREE.Vector3(-25 * portraitScale, midH + 12 * portraitScale, 42 * portraitScale);
+        targetLookAt = new THREE.Vector3(0, midH, 0);
       }
       if (instant || prefersReducedMotion()) {
         camera.position.copy(targetCamPos);
@@ -1050,7 +1222,6 @@
       if (paused || fallbackMode) return;
       rafId = window.requestAnimationFrame(animate);
 
-      // Camera glide tween
       if (targetCamPos && targetLookAt) {
         camera.position.lerp(targetCamPos, 0.09);
         controls.target.lerp(targetLookAt, 0.09);
@@ -1060,31 +1231,27 @@
         }
       }
 
-      // Exploded floor stack interpolation
-      var gapAdd = (state.view === 'building' && state.exploded) ? 1.45 : 0;
-      floorSlabs.forEach(function (slab) {
-        var ud = slab.userData;
-        var activeGap = (ud.buildingCode === state.buildingCode) ? gapAdd : 0;
-        var goalY = ud.baseY + ud.idx * activeGap;
+      var gapAdd = (state.view === 'building' && state.exploded) ? 1.85 : 0;
+      floorGroups.forEach(function (fg) {
+        var ud = fg.userData;
+        var goalY = ud.baseY + ud.idx * gapAdd;
         if (prefersReducedMotion()) {
-          slab.position.y = goalY;
+          fg.position.y = goalY;
         } else {
-          slab.position.y += (goalY - slab.position.y) * 0.14;
+          fg.position.y += (goalY - fg.position.y) * 0.14;
         }
       });
 
-      Object.keys(bldgGroups).forEach(function (code) {
-        var activeGap = (state.view === 'building' && state.exploded && code === state.buildingCode) ? gapAdd : 0;
-        bldgGroups[code].children.forEach(function (child) {
-          if (child.userData.isCrown) {
-            var goalCrownY = child.userData.baseY + Math.max(0, (child.userData.floorCount - 1)) * activeGap;
-            child.position.y += (goalCrownY - child.position.y) * 0.14;
+      if (bldgRootGroup) {
+        bldgRootGroup.children.forEach(function (ch) {
+          if (ch.userData && ch.userData.isSpineCol) {
+            ch.visible = !(state.view === 'building' && state.exploded);
           }
         });
-      });
+      }
 
       controls.update();
-      updateLabels();
+      updateLabelPosition();
       renderer.render(scene, camera);
     }
 
@@ -1108,28 +1275,27 @@
       renderer.outputEncoding = THREE.sRGBEncoding;
 
       scene = new THREE.Scene();
-      scene.background = new THREE.Color(0xdbe7f7);
-      scene.fog = new THREE.Fog(0xdbe7f7, 90, 210);
+      scene.background = new THREE.Color(0xdbe8f8);
+      scene.fog = new THREE.Fog(0xdbe8f8, 95, 220);
 
-      camera = new THREE.PerspectiveCamera(42, 1.6, 0.5, 300);
-      camera.position.set(0, 32, 54);
+      camera = new THREE.PerspectiveCamera(42, 1.6, 0.5, 320);
+      camera.position.set(-24, 28, 42);
 
       if (THREE.OrbitControls) {
         controls = new THREE.OrbitControls(camera, canvas3d);
         controls.enableDamping = !prefersReducedMotion();
         controls.dampingFactor = 0.08;
-        controls.maxPolarAngle = Math.PI * 0.46;
+        controls.maxPolarAngle = Math.PI * 0.47;
         controls.minDistance = 16;
         controls.maxDistance = 115;
-        controls.target.set(0, 8, 0);
+        controls.target.set(0, 13.5, 0);
       }
 
-      // Lighting (architectural daylight)
-      var hemi = new THREE.HemisphereLight(0xf8fbff, 0x64748b, 0.92);
+      var hemi = new THREE.HemisphereLight(0xf8fbff, 0x64748b, 0.95);
       scene.add(hemi);
 
-      var sun = new THREE.DirectionalLight(0xfff7e6, 0.95);
-      sun.position.set(36, 56, 38);
+      var sun = new THREE.DirectionalLight(0xfff8e7, 1.05);
+      sun.position.set(34, 58, 36);
       sun.castShadow = true;
       sun.shadow.mapSize.width = 1024;
       sun.shadow.mapSize.height = 1024;
@@ -1141,52 +1307,33 @@
       sun.shadow.camera.bottom = -45;
       scene.add(sun);
 
-      // Campus Site Ground & Pathways (Jl. Kelapa Dua Raya No. 93)
+      var fill = new THREE.DirectionalLight(0xcbdcff, 0.38);
+      fill.position.set(-32, 24, -28);
+      scene.add(fill);
+
+      // Campus Ground & Jl. Kelapa Dua Raya
       var ground = new THREE.Mesh(
-        new THREE.PlaneGeometry(240, 240),
-        new THREE.MeshLambertMaterial({ color: 0xe6edf5 })
+        new THREE.PlaneGeometry(260, 260),
+        new THREE.MeshStandardMaterial({ color: 0xe6eef6, roughness: 0.95 })
       );
       ground.rotation.x = -Math.PI / 2;
       ground.receiveShadow = true;
       scene.add(ground);
 
-      var lotPlaza = new THREE.Mesh(
-        new THREE.BoxGeometry(70, 0.14, 42),
-        new THREE.MeshLambertMaterial({ color: 0xf1f5f9 })
-      );
-      lotPlaza.position.set(0, 0.07, 2);
-      lotPlaza.receiveShadow = true;
-      scene.add(lotPlaza);
-
-      // Access road strip along front boundary
       var road = new THREE.Mesh(
-        new THREE.BoxGeometry(110, 0.1, 8.5),
-        new THREE.MeshLambertMaterial({ color: 0x334155 })
+        new THREE.BoxGeometry(140, 0.12, 9.0),
+        new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.9 })
       );
-      road.position.set(0, 0.05, 29.5);
+      road.position.set(0, 0.06, 26.5);
       scene.add(road);
 
-      // Connecting campus walkway between Gedung 1 & Gedung 2
-      var walkway = new THREE.Mesh(
-        new THREE.BoxGeometry(14, 0.16, 6),
-        new THREE.MeshLambertMaterial({ color: 0xcbd5e1 })
-      );
-      walkway.position.set(0, 0.1, 6);
-      scene.add(walkway);
-
-      // Perimeter campus greenery
-      [[-32, 16, 1.1], [-34, -8, 1.0], [34, 15, 1.15], [35, -9, 0.95], [0, 19, 0.9]].forEach(function (t) {
-        scene.add(createTree(t[0], t[2] > 0 ? t[1] : t[1], t[2]));
+      // Mature Pine/Canopy trees around Gedung 2 matching campus greenery
+      [[-14, 18, 1.2], [-18, -6, 1.15], [17, 17, 1.25], [18, -11, 1.1], [-9, 10, 0.95], [16, 4, 1.0]].forEach(function (t) {
+        scene.add(createPineTree(t[0], t[1], t[2]));
       });
 
-      // Buildings K1 & K2 from DB overview
-      var list = overview.buildings || [];
-      list.forEach(function (b) {
-        var px = b.code === 'K1' ? -15.5 : 15.5;
-        var pz = b.code === 'K1' ? 1.5 : 0;
-        buildBuildingMesh(b, px, pz);
-        createBuildingHtmlLabel(b);
-      });
+      var b2 = getBuilding('K2');
+      if (b2) buildGunadarmaGedung2(b2);
 
       raycaster = new THREE.Raycaster();
       pointer = new THREE.Vector2();
@@ -1200,22 +1347,19 @@
         pointer.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
         pointer.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
         raycaster.setFromCamera(pointer, camera);
-        var hits = raycaster.intersectObjects(bldgMeshes, false);
+        var hits = raycaster.intersectObjects(pickMeshes, false);
 
-        var nextHover = hits.length > 0 ? hits[0].object : null;
-        if (state.view === 'building' && nextHover && nextHover.userData.buildingCode !== state.buildingCode) {
-          nextHover = null;
-        }
-        if (nextHover !== hoverTarget) {
-          hoverTarget = nextHover;
+        var nextFG = hits.length > 0 ? hits[0].object.userData.floorGroup : null;
+        if (nextFG !== hoverFloorGroup) {
+          hoverFloorGroup = nextFG;
           refreshSlabHighlights();
         }
         if (hover3dTip) {
-          if (hoverTarget) {
-            var ud = hoverTarget.userData;
+          if (hoverFloorGroup) {
+            var ud = hoverFloorGroup.userData;
             hover3dTip.textContent = state.view === 'campus'
-              ? (ud.buildingName + ' • Klik untuk menjelajah')
-              : (ud.buildingName + ' — Lantai ' + ud.floorNumber + ' (Klik untuk denah 2D)');
+              ? ('Gedung 2 Kampus K • Klik untuk memilih lantai')
+              : ('Gedung 2 — Lantai ' + ud.floorNumber + ' (Klik untuk denah 2D)');
             hover3dTip.hidden = false;
             hover3dTip.style.transform = 'translate3d(' + Math.round(ev.clientX - rect.left + 14) + 'px,' + Math.round(ev.clientY - rect.top - 36) + 'px,0)';
             canvas3d.style.cursor = 'pointer';
@@ -1227,20 +1371,19 @@
       });
 
       canvas3d.addEventListener('pointerleave', function () {
-        hoverTarget = null;
+        hoverFloorGroup = null;
         if (hover3dTip) hover3dTip.hidden = true;
         refreshSlabHighlights();
       });
 
       canvas3d.addEventListener('click', function (ev) {
         var dist = Math.hypot(ev.clientX - pointerDownXY.x, ev.clientY - pointerDownXY.y);
-        if (dist > 6) return; // drag orbit, not click
-        if (!hoverTarget) return;
-        var ud = hoverTarget.userData;
+        if (dist > 6 || !hoverFloorGroup) return;
+        var ud = hoverFloorGroup.userData;
         if (state.view === 'campus') {
-          selectBuilding(ud.buildingCode, 'building');
+          selectBuilding('K2', 'building');
         } else if (state.view === 'building') {
-          selectFloor(ud.buildingCode, ud.floorNumber, 'floor');
+          selectFloor('K2', ud.floorNumber, 'floor');
         }
       });
 

@@ -1,849 +1,804 @@
 <?php
 /**
- * Normalized Indoor Campus Map Seed Builder — Universitas Gunadarma Kampus K (Karawaci).
+ * Normalized Indoor Campus Map Seed Builder — Universitas Gunadarma Kampus K (Karawaci), Gedung 2.
  *
- * Single source of truth for Gedung 1 & Gedung 2 building metadata, architectural SVG floor
- * geometry (1000x1200 normalized grid), and independent room definitions.
- *
- * Honest Data Policy:
- * - Only Gedung 2 floors 1, 2, 3, 9, 11, and 12 have user-supplied hand sketches -> 'reconstructed_from_sketch'.
- * - Gedung 2 floors 4-8 and 10 + all Gedung 1 floors -> 'unverified_placeholder'.
- * - Public external facts (address, building count, Gedung 2 12-floor plan, LEPKOM K174/K275/K276)
- *   reflect verified Universitas Gunadarma notices, explicitly kept separate from approximate interior geometry.
+ * Scope: Gedung 2 (12 Lantai) 우선 (Gedung 1 ditunda untuk tahap ekspansi berikutnya).
+ * Architectural Grid: 1000 x 1240 normalized architectural units.
+ * Building Footprint: Konsisten Inverted-L (Sayap Utara penuh x=60..940, y=60..535;
+ * Batang Selatan x=265..940, y=535..1180; Sisi Barat Daya x=60..265, y=535..1180 adalah tanah kosong luar gedung).
  */
 
 declare(strict_types=1);
 
 return (static function (): array {
-    // Reusable architectural vertical core helpers (shared stack across Gedung 2)
+    // Shared Inverted-L perimeter polygon on all 12 floors
+    $invertedLPoints = '60,60 940,60 940,1180 265,1180 265,535 60,535';
+    $perimeterWalls = [
+        ['x1' => 60,  'y1' => 60,   'x2' => 940, 'y2' => 60,   'kind' => 'structural'], // Utara
+        ['x1' => 940, 'y1' => 60,   'x2' => 940, 'y2' => 1180, 'kind' => 'structural'], // Timur
+        ['x1' => 265, 'y1' => 1180, 'x2' => 940, 'y2' => 1180, 'kind' => 'structural'], // Selatan
+        ['x1' => 265, 'y1' => 535,  'x2' => 265, 'y2' => 1180, 'kind' => 'structural'], // Lekuk Barat Dalam
+        ['x1' => 60,  'y1' => 535,  'x2' => 265, 'y2' => 535,  'kind' => 'structural'], // Bawah Tangga Utama
+        ['x1' => 60,  'y1' => 60,   'x2' => 60,  'y2' => 535,  'kind' => 'structural'], // Barat Atas
+    ];
+
+    $outdoorEmptyLot = [
+        'x' => 60, 'y' => 535, 'w' => 205, 'h' => 645,
+        'label' => 'Tanah Kosong (Area Luar Gedung)',
+    ];
+
+    // Lift 1 (door facing EAST) & Lift 2 (door facing WEST) across central elevator vestibule [210..295]
     $makeCoreWalls = static function (bool $isFloor12 = false): array {
+        $base = [
+            // Lift 1 [60..210, 60..240] — sliding door opening East at x=210 (y=105..195)
+            ['x1' => 210, 'y1' => 60,  'x2' => 210, 'y2' => 105, 'kind' => 'interior'],
+            ['x1' => 210, 'y1' => 195, 'x2' => 210, 'y2' => 240, 'kind' => 'interior'],
+            ['x1' => 60,  'y1' => 240, 'x2' => 210, 'y2' => 240, 'kind' => 'interior'],
+            // Lift 2 [295..440, 60..240] — sliding door opening West at x=295 (y=105..195) facing Lift 1
+            ['x1' => 295, 'y1' => 60,  'x2' => 295, 'y2' => 105, 'kind' => 'interior'],
+            ['x1' => 295, 'y1' => 195, 'x2' => 295, 'y2' => 240, 'kind' => 'interior'],
+            ['x1' => 295, 'y1' => 240, 'x2' => 440, 'y2' => 240, 'kind' => 'interior'],
+            ['x1' => 440, 'y1' => 60,  'x2' => 440, 'y2' => 240, 'kind' => 'interior'],
+        ];
+
         if ($isFloor12) {
-            return [
-                // Lift 1 [60..205, 60..255] with side opening
-                ['x1' => 205, 'y1' => 60,  'x2' => 205, 'y2' => 115, 'kind' => 'interior'],
-                ['x1' => 205, 'y1' => 195, 'x2' => 205, 'y2' => 255, 'kind' => 'interior'],
-                ['x1' => 60,  'y1' => 255, 'x2' => 205, 'y2' => 255, 'kind' => 'interior'],
-                // Lift 2 [255..390, 60..255] opening bottom
-                ['x1' => 255, 'y1' => 60,  'x2' => 255, 'y2' => 255, 'kind' => 'interior'],
-                ['x1' => 390, 'y1' => 60,  'x2' => 390, 'y2' => 255, 'kind' => 'interior'],
-                ['x1' => 255, 'y1' => 255, 'x2' => 285, 'y2' => 255, 'kind' => 'interior'],
-                ['x1' => 360, 'y1' => 255, 'x2' => 390, 'y2' => 255, 'kind' => 'interior'],
-                // Wide Toilet 1 & Toilet 2 along top [390..665] & [665..940]
-                ['x1' => 665, 'y1' => 60,  'x2' => 665, 'y2' => 255, 'kind' => 'interior'],
-                ['x1' => 390, 'y1' => 255, 'x2' => 595, 'y2' => 255, 'kind' => 'interior'],
-                ['x1' => 645, 'y1' => 255, 'x2' => 870, 'y2' => 255, 'kind' => 'interior'],
-                ['x1' => 920, 'y1' => 255, 'x2' => 940, 'y2' => 255, 'kind' => 'interior'],
-            ];
+            return array_merge($base, [
+                // Twin spacious Toilets [440..690] & [690..940] along North top wing
+                ['x1' => 690, 'y1' => 60,  'x2' => 690, 'y2' => 240, 'kind' => 'interior'],
+                ['x1' => 440, 'y1' => 240, 'x2' => 615, 'y2' => 240, 'kind' => 'interior'],
+                ['x1' => 665, 'y1' => 240, 'x2' => 865, 'y2' => 240, 'kind' => 'interior'],
+                ['x1' => 915, 'y1' => 240, 'x2' => 940, 'y2' => 240, 'kind' => 'interior'],
+            ]);
         }
 
-        return [
-            // Lift 1 [60..215, 60..250] opening right
-            ['x1' => 215, 'y1' => 60,  'x2' => 215, 'y2' => 112, 'kind' => 'interior'],
-            ['x1' => 215, 'y1' => 192, 'x2' => 215, 'y2' => 250, 'kind' => 'interior'],
-            ['x1' => 60,  'y1' => 250, 'x2' => 215, 'y2' => 250, 'kind' => 'interior'],
-            // Lift 2 [295..440, 60..250] opening bottom
-            ['x1' => 295, 'y1' => 60,  'x2' => 295, 'y2' => 250, 'kind' => 'interior'],
-            ['x1' => 440, 'y1' => 60,  'x2' => 440, 'y2' => 250, 'kind' => 'interior'],
-            ['x1' => 295, 'y1' => 250, 'x2' => 328, 'y2' => 250, 'kind' => 'interior'],
-            ['x1' => 408, 'y1' => 250, 'x2' => 440, 'y2' => 250, 'kind' => 'interior'],
-            // Twin Toilets [440..550] & [550..660], bottom doors D
-            ['x1' => 550, 'y1' => 60,  'x2' => 550, 'y2' => 240, 'kind' => 'interior'],
-            ['x1' => 660, 'y1' => 60,  'x2' => 660, 'y2' => 240, 'kind' => 'interior'],
+        return array_merge($base, [
+            // Standard Twin Toilets [440..540] & [540..640], doors at y=240
+            ['x1' => 540, 'y1' => 60,  'x2' => 540, 'y2' => 240, 'kind' => 'interior'],
+            ['x1' => 640, 'y1' => 60,  'x2' => 640, 'y2' => 240, 'kind' => 'interior'],
             ['x1' => 440, 'y1' => 240, 'x2' => 465, 'y2' => 240, 'kind' => 'interior'],
-            ['x1' => 515, 'y1' => 240, 'x2' => 575, 'y2' => 240, 'kind' => 'interior'],
-            ['x1' => 625, 'y1' => 240, 'x2' => 660, 'y2' => 240, 'kind' => 'interior'],
-        ];
+            ['x1' => 515, 'y1' => 240, 'x2' => 565, 'y2' => 240, 'kind' => 'interior'],
+            ['x1' => 615, 'y1' => 240, 'x2' => 640, 'y2' => 240, 'kind' => 'interior'],
+        ]);
     };
 
     $makeCoreDoors = static function (bool $isFloor12 = false): array {
         if ($isFloor12) {
             return [
-                ['x' => 645, 'y' => 255, 'r' => 50, 'dir' => 'nw'],
-                ['x' => 920, 'y' => 255, 'r' => 50, 'dir' => 'nw'],
+                ['x' => 665, 'y' => 240, 'r' => 48, 'dir' => 'nw'],
+                ['x' => 915, 'y' => 240, 'r' => 48, 'dir' => 'nw'],
             ];
         }
-
         return [
             ['x' => 465, 'y' => 240, 'r' => 48, 'dir' => 'ne'],
-            ['x' => 575, 'y' => 240, 'r' => 48, 'dir' => 'ne'],
+            ['x' => 565, 'y' => 240, 'r' => 48, 'dir' => 'ne'],
         ];
     };
 
-    $makeCoreRooms = static function (string $bCode, int $flNum, bool $isFloor12 = false, bool $isPlaceholder = false): array {
-        $status = $isPlaceholder ? 'placeholder' : 'available';
-        $prefix = $bCode . '-' . $flNum;
+    $makeCoreRooms = static function (int $flNum, bool $isFloor12 = false): array {
+        $p = "K2-{$flNum}";
+        $rooms = [
+            [
+                'code' => "{$p}L1",
+                'name' => 'Lift 1 (Barat)',
+                'category' => 'elevator',
+                'status' => 'available',
+                'desc' => 'Lift penumpang sisi barat dengan pintu menghadap timur ke selasar lift (berhadapan dengan Lift 2).',
+                'geom' => ['type' => 'rect', 'x' => 60, 'y' => 60, 'w' => 150, 'h' => 180],
+                'meta' => ['facing' => 'east'],
+            ],
+            [
+                'code' => "{$p}L2",
+                'name' => 'Lift 2 (Timur)',
+                'category' => 'elevator',
+                'status' => 'available',
+                'desc' => 'Lift penumpang kedua dengan pintu menghadap barat berhadapan langsung dengan Lift 1.',
+                'geom' => ['type' => 'rect', 'x' => 295, 'y' => 60, 'w' => 145, 'h' => 180],
+                'meta' => ['facing' => 'west'],
+            ],
+        ];
+
         if ($isFloor12) {
-            return [
-                [
-                    'code' => $prefix . 'L1',
-                    'name' => 'Lift 1 (Barat)',
-                    'category' => 'elevator',
-                    'status' => $status,
-                    'desc' => 'Poros lift penumpang utama sisi barat laut Lantai 12 menuju auditorium.',
-                    'geom' => ['type' => 'rect', 'x' => 60, 'y' => 60, 'w' => 145, 'h' => 195],
-                    'meta' => ['sketch_label' => 'Lift', 'approximate' => true],
-                ],
-                [
-                    'code' => $prefix . 'L2',
-                    'name' => 'Lift 2 (Tengah)',
-                    'category' => 'elevator',
-                    'status' => $status,
-                    'desc' => 'Poros lift kedua menghadap selasar depan auditorium.',
-                    'geom' => ['type' => 'rect', 'x' => 255, 'y' => 60, 'w' => 135, 'h' => 195],
-                    'meta' => ['sketch_label' => 'Lift', 'approximate' => true],
-                ],
-                [
-                    'code' => $prefix . 'T1',
-                    'name' => 'Toilet A (Lantai 12)',
-                    'category' => 'toilet',
-                    'status' => $status,
-                    'desc' => 'Area toilet sisi utara pertama di sebelah lobi lift lantai auditorium.',
-                    'geom' => ['type' => 'rect', 'x' => 390, 'y' => 60, 'w' => 275, 'h' => 195],
-                    'meta' => ['sketch_label' => 'Toilet', 'approximate' => true],
-                ],
-                [
-                    'code' => $prefix . 'T2',
-                    'name' => 'Toilet B (Lantai 12)',
-                    'category' => 'toilet',
-                    'status' => $status,
-                    'desc' => 'Area toilet sisi timur laut lantai auditorium.',
-                    'geom' => ['type' => 'rect', 'x' => 665, 'y' => 60, 'w' => 275, 'h' => 195],
-                    'meta' => ['sketch_label' => 'Toilet', 'approximate' => true],
-                ],
+            $rooms[] = [
+                'code' => "{$p}T1",
+                'name' => 'Toilet Barat Lantai 12',
+                'category' => 'toilet',
+                'status' => 'available',
+                'desc' => 'Fasilitas toilet utara sisi barat melayani pengunjung Auditorium.',
+                'geom' => ['type' => 'rect', 'x' => 440, 'y' => 60, 'w' => 250, 'h' => 180],
+                'meta' => [],
+            ];
+            $rooms[] = [
+                'code' => "{$p}T2",
+                'name' => 'Toilet Timur Lantai 12',
+                'category' => 'toilet',
+                'status' => 'available',
+                'desc' => 'Fasilitas toilet utara sisi timur melayani pengunjung Auditorium.',
+                'geom' => ['type' => 'rect', 'x' => 690, 'y' => 60, 'w' => 250, 'h' => 180],
+                'meta' => [],
+            ];
+        } else {
+            $rooms[] = [
+                'code' => "{$p}T1",
+                'name' => 'Toilet A',
+                'category' => 'toilet',
+                'status' => 'available',
+                'desc' => 'Kompartemen toilet sisi barat.',
+                'geom' => ['type' => 'rect', 'x' => 440, 'y' => 60, 'w' => 100, 'h' => 180],
+                'meta' => [],
+            ];
+            $rooms[] = [
+                'code' => "{$p}T2",
+                'name' => 'Toilet B',
+                'category' => 'toilet',
+                'status' => 'available',
+                'desc' => 'Kompartemen toilet sisi timur.',
+                'geom' => ['type' => 'rect', 'x' => 540, 'y' => 60, 'w' => 100, 'h' => 180],
+                'meta' => [],
             ];
         }
 
-        return [
-            [
-                'code' => $prefix . 'L1',
-                'name' => 'Lift 1 (Barat)',
-                'category' => 'elevator',
-                'status' => $status,
-                'desc' => 'Poros lift penumpang sisi barat laut Gedung.',
-                'geom' => ['type' => 'rect', 'x' => 60, 'y' => 60, 'w' => 155, 'h' => 190],
-                'meta' => ['sketch_label' => 'Lift', 'approximate' => true],
-            ],
-            [
-                'code' => $prefix . 'L2',
-                'name' => 'Lift 2 (Tengah)',
-                'category' => 'elevator',
-                'status' => $status,
-                'desc' => 'Poros lift penumpang kedua yang menghadap langsung ke selasar utara.',
-                'geom' => ['type' => 'rect', 'x' => 295, 'y' => 60, 'w' => 145, 'h' => 190],
-                'meta' => ['sketch_label' => 'Lift', 'approximate' => true],
-            ],
-            [
-                'code' => $prefix . 'T1',
-                'name' => 'Toilet A',
-                'category' => 'toilet',
-                'status' => $status,
-                'desc' => 'Toilet kompartemen barat.',
-                'geom' => ['type' => 'rect', 'x' => 440, 'y' => 60, 'w' => 110, 'h' => 180],
-                'meta' => ['sketch_label' => 'Toilet', 'approximate' => true],
-            ],
-            [
-                'code' => $prefix . 'T2',
-                'name' => 'Toilet B',
-                'category' => 'toilet',
-                'status' => $status,
-                'desc' => 'Toilet kompartemen timur.',
-                'geom' => ['type' => 'rect', 'x' => 550, 'y' => 60, 'w' => 110, 'h' => 180],
-                'meta' => ['sketch_label' => 'Toilet', 'approximate' => true],
-            ],
-        ];
+        return $rooms;
     };
 
-    $leftStaircaseGeom = [
-        'x' => 60, 'y' => 430, 'w' => 195, 'h' => 135,
+    $leftStairGeom = [
+        'x' => 60, 'y' => 390, 'w' => 195, 'h' => 145,
         'steps' => 9, 'upperDir' => 'right', 'lowerDir' => 'left',
         'label' => 'Tangga Utama',
     ];
 
     $bottomRightStairGeom = [
-        'x' => 640, 'y' => 955, 'w' => 300, 'h' => 185,
+        'x' => 675, 'y' => 995, 'w' => 265, 'h' => 185,
         'steps' => 10, 'upperDir' => 'right', 'lowerDir' => 'left',
         'label' => 'Tangga Timur',
     ];
 
     // =========================================================================
-    // BUILDINGS (Gunadarma Kampus K — Karawaci)
+    // SINGLE BUILDING IN PHASE 1: GEDUNG 2 KAMPUS K (12 LANTAI)
     // =========================================================================
     $buildings = [
-        [
-            'code' => 'K1',
-            'name' => 'Gedung 1 Kampus K',
-            'campus_name' => 'Universitas Gunadarma Kampus K (Karawaci)',
-            'address' => 'Jl. Kelapa Dua Raya No. 93, Kelapa Dua, Kabupaten Tangerang, Banten',
-            'floors_count' => 8,
-            'pos_x' => -20.0,
-            'pos_z' => 2.0,
-            'width_m' => 26.0,
-            'depth_m' => 30.0,
-            'floor_height_m' => 3.7,
-            'verification_status' => 'verified_exterior',
-            'summary' => 'Gedung perkuliahan utama pertama di Kampus K Karawaci (8 lantai). Jadwal resmi LEPKOM 2026/2027 mengonfirmasi ruang kursus K174 berada di Lantai 7.',
-            'source_notes' => 'Sumber terverifikasi: gunadarma.ac.id/lokasi-kampus & jadwal LEPKOM PTA 2026/2027 (K174). Sketsa denah interior Gedung 1 belum tersedia sehingga lantai ditandai Placeholder.',
-        ],
         [
             'code' => 'K2',
             'name' => 'Gedung 2 Kampus K',
             'campus_name' => 'Universitas Gunadarma Kampus K (Karawaci)',
             'address' => 'Jl. Kelapa Dua Raya No. 93, Kelapa Dua, Kabupaten Tangerang, Banten',
             'floors_count' => 12,
-            'pos_x' => 18.0,
+            'pos_x' => 0.0,
             'pos_z' => 0.0,
-            'width_m' => 28.0,
-            'depth_m' => 34.0,
+            'width_m' => 32.0,
+            'depth_m' => 38.0,
             'floor_height_m' => 3.7,
-            'verification_status' => 'reconstructed_from_sketch',
-            'summary' => 'Gedung bertingkat 12 lantai tepat di samping Gedung 1. Lantai 1, 2, 3, 9, 11, dan 12 direkonstruksi dari sketsa referensi pengguna; ruang K275 & K276 terkonfirmasi berada di Lantai 7 oleh LEPKOM.',
-            'source_notes' => 'Sumber: fpsi.gunadarma.ac.id (2023, gedung 12 lantai), jadwal LEPKOM PTA 2026/2027 (K275 & K276), serta 2 foto sketsa denah pengguna.',
+            'verification_status' => 'confirmed',
+            'summary' => 'Gedung 2 Universitas Gunadarma Kampus K (12 Lantai) berbentuk denah L-terbalik dengan inti lift berhadapan, koridor terpadu, jembatan penghubung di Lantai 3 & Lantai 6, ruang akademik & praktikum, serta Auditorium Utama + Panggung di Lantai 12.',
+            'source_notes' => 'Gedung 2 Kampus K (Jl. Kelapa Dua Raya No. 93). Pemetaan Gedung 1 disiapkan terpisah pada tahap ekspansi berikutnya.',
         ],
     ];
 
     $floors = [];
 
-    // =========================================================================
-    // GEDUNG 1 FLOORS (1..8 — All Unverified Placeholder; Floor 7 cites LEPKOM K174)
-    // =========================================================================
-    for ($f = 1; $f <= 8; $f++) {
-        $isLt7 = ($f === 7);
-        $walls = array_merge($makeCoreWalls(false), [
-            ['x1' => 60, 'y1' => 420, 'x2' => 940, 'y2' => 420, 'kind' => 'interior'],
-            ['x1' => 500, 'y1' => 420, 'x2' => 500, 'y2' => 1140, 'kind' => 'interior'],
-        ]);
-        $rooms = array_merge($makeCoreRooms('K1', $f, false, true), [
-            [
-                'code' => "K1-{$f}ST",
-                'name' => "Tangga Sirkulasi Lt. {$f}",
-                'category' => 'staircase',
-                'status' => 'placeholder',
-                'desc' => 'Zona sirkulasi tangga sementara (belum ada sketsa resmi Gedung 1).',
-                'geom' => ['type' => 'rect', 'x' => 60, 'y' => 430, 'w' => 195, 'h' => 135],
-                'meta' => ['approximate' => true, 'placeholder' => true],
-            ],
-            [
-                'code' => $isLt7 ? 'K174' : "K1-{$f}01",
-                'name' => $isLt7 ? 'Ruang Kursus LEPKOM K174' : "Zona Barat Lantai {$f} (Placeholder)",
-                'category' => $isLt7 ? 'laboratory' : 'provisional',
-                'status' => $isLt7 ? 'verified_lepkop' : 'placeholder',
-                'desc' => $isLt7
-                    ? 'Terkonfirmasi pada jadwal resmi LEPKOM PTA 2026/2027 berada di Gedung 1 Lantai 7. Posisi geometris di dalam denah ini masih perkiraan sementara.'
-                    : 'Denah interior Gedung 1 belum memiliki sketsa referensi atau blueprint resmi.',
-                'geom' => ['type' => 'rect', 'x' => 60, 'y' => 580, 'w' => 440, 'h' => 560],
-                'meta' => ['approximate' => true, 'verified_existence' => $isLt7],
-            ],
-            [
-                'code' => "K1-{$f}02",
-                'name' => "Zona Timur Lantai {$f} (Placeholder)",
-                'category' => 'provisional',
-                'status' => 'placeholder',
-                'desc' => 'Area ruang kuliah / layanan sementara menunggu data survei Gedung 1.',
-                'geom' => ['type' => 'rect', 'x' => 500, 'y' => 420, 'w' => 440, 'h' => 720],
-                'meta' => ['approximate' => true, 'placeholder' => true],
-            ],
-        ]);
-
-        $floors[] = [
-            'building_code' => 'K1',
-            'floor_number' => $f,
-            'label' => "Lantai {$f}",
-            'source_status' => 'unverified_placeholder',
-            'is_typical_layout' => 0,
-            'source_note' => $isLt7
-                ? 'UNVERIFIED / PLACEHOLDER — Geometri perkiraan. Jadwal LEPKOM 2026/2027 mengonfirmasi keberadaan ruang K174 di Gedung 1 Lantai 7.'
-                : 'UNVERIFIED / PLACEHOLDER — Denah interior Gedung 1 belum memiliki sketsa atau blueprint terverifikasi.',
-            'geometry' => [
-                'footprint' => ['x' => 60, 'y' => 60, 'w' => 880, 'h' => 1080],
-                'corridors' => [['x' => 60, 'y' => 250, 'w' => 880, 'h' => 170]],
-                'walls' => $walls,
-                'doors' => $makeCoreDoors(false),
-                'stairs' => [$leftStaircaseGeom],
-                'entrances' => [],
-            ],
-            'rooms' => $rooms,
-        ];
-    }
-
-    // =========================================================================
-    // GEDUNG 2 FLOORS (1..12)
-    // =========================================================================
-
-    // --- LANTAI 1 (Sketch 1 Bottom) ---
+    // -------------------------------------------------------------------------
+    // LANTAI 1 — Lobi Utama, Pos Security, Lift Berhadapan, Toilet + Lorong Samping Toilet menuju Pintu Samping Ruang
+    // -------------------------------------------------------------------------
     $floors[] = [
         'building_code' => 'K2',
         'floor_number' => 1,
         'label' => 'Lantai 1',
-        'source_status' => 'reconstructed_from_sketch',
+        'source_status' => 'confirmed',
         'is_typical_layout' => 0,
-        'source_note' => 'Direkonstruksi secara aproksimatif dari sketsa Lantai 1 (Lobi, Security, Lift, Toilet, Ruang, Tangga).',
+        'source_note' => 'Lobi Utama, Pos Security, Lift Berhadapan, Toilet & Lorong Timur ke Ruang Layanan Lantai 1.',
         'geometry' => [
-            'footprint' => ['x' => 60, 'y' => 60, 'w' => 880, 'h' => 1080],
+            'footprint' => ['x' => 60, 'y' => 60, 'w' => 880, 'h' => 1120],
+            'footprintPolygon' => $invertedLPoints,
+            'outdoorLot' => $outdoorEmptyLot,
+            'liftFacingDoors' => true,
             'corridors' => [
-                ['x' => 60, 'y' => 250, 'w' => 630, 'h' => 165],
-                ['x' => 60, 'y' => 415, 'w' => 210, 'h' => 150],
+                ['x' => 60,  'y' => 240, 'w' => 655, 'h' => 145], // Main top corridor + beside toilet
+                ['x' => 640, 'y' => 60,  'w' => 75,  'h' => 180], // Lorong tepat di samping toilet
+                ['x' => 60,  'y' => 385, 'w' => 205, 'h' => 150], // Left staircase bay (open east)
             ],
-            'walls' => array_merge($makeCoreWalls(false), [
-                // Top-Right Ruang [690..940, 60..325]
-                ['x1' => 690, 'y1' => 60,  'x2' => 690, 'y2' => 325, 'kind' => 'interior'],
-                ['x1' => 690, 'y1' => 325, 'x2' => 745, 'y2' => 325, 'kind' => 'interior'],
-                ['x1' => 825, 'y1' => 325, 'x2' => 940, 'y2' => 325, 'kind' => 'interior'],
-                // Horizontal security/foyer divider wall separating lobby & upper corridor (double door gap)
-                ['x1' => 270, 'y1' => 415, 'x2' => 440, 'y2' => 415, 'kind' => 'interior'],
-                ['x1' => 510, 'y1' => 415, 'x2' => 560, 'y2' => 415, 'kind' => 'interior'],
-                ['x1' => 685, 'y1' => 415, 'x2' => 940, 'y2' => 415, 'kind' => 'interior'],
-                // Security box [270..520, 415..555]
-                ['x1' => 270, 'y1' => 415, 'x2' => 270, 'y2' => 555, 'kind' => 'interior'],
-                ['x1' => 520, 'y1' => 415, 'x2' => 520, 'y2' => 555, 'kind' => 'interior'],
-                ['x1' => 270, 'y1' => 555, 'x2' => 520, 'y2' => 555, 'kind' => 'interior'],
-                // Lobby east vertical spine divider visible below security
-                ['x1' => 270, 'y1' => 555, 'x2' => 270, 'y2' => 1140, 'kind' => 'interior'],
+            'walls' => array_merge($perimeterWalls, $makeCoreWalls(false), [
+                // Top-right Ruangan [715..940, 60..325]: pintu di SAMPING (barat x=715, y=130..190) bukan di depan; sisi depan y=325 tertutup rapat!
+                ['x1' => 715, 'y1' => 60,  'x2' => 715, 'y2' => 130, 'kind' => 'interior'],
+                ['x1' => 715, 'y1' => 190, 'x2' => 715, 'y2' => 325, 'kind' => 'interior'],
+                ['x1' => 715, 'y1' => 325, 'x2' => 940, 'y2' => 325, 'kind' => 'interior'],
+                // Divider wall separating upper foyer from Security & Lobby (double door D, D)
+                ['x1' => 270, 'y1' => 385, 'x2' => 435, 'y2' => 385, 'kind' => 'interior'],
+                ['x1' => 505, 'y1' => 385, 'x2' => 565, 'y2' => 385, 'kind' => 'interior'],
+                ['x1' => 685, 'y1' => 385, 'x2' => 940, 'y2' => 385, 'kind' => 'interior'],
+                // Pos Security [270..520, 385..535] (no wall left at x=255 blocking tangga)
+                ['x1' => 270, 'y1' => 385, 'x2' => 270, 'y2' => 535, 'kind' => 'interior'],
+                ['x1' => 520, 'y1' => 385, 'x2' => 520, 'y2' => 535, 'kind' => 'interior'],
+                ['x1' => 270, 'y1' => 535, 'x2' => 520, 'y2' => 535, 'kind' => 'interior'],
             ]),
             'doors' => array_merge($makeCoreDoors(false), [
-                // Ruang 2105 door
-                ['x' => 745, 'y' => 325, 'r' => 58, 'dir' => 'ne'],
-                // Security top-right door into corridor
-                ['x' => 445, 'y' => 415, 'r' => 54, 'dir' => 'nw'],
-                // Double foyer doors between lobby & elevator hall
-                ['x' => 562, 'y' => 415, 'r' => 56, 'dir' => 'ne'],
-                ['x' => 682, 'y' => 415, 'r' => 56, 'dir' => 'nw'],
+                ['x' => 715, 'y' => 130, 'r' => 56, 'dir' => 'se'], // Side door of Ruang Lantai 1 opening to corridor beside Toilet
+                ['x' => 440, 'y' => 385, 'r' => 52, 'dir' => 'nw'], // Security door
+                ['x' => 565, 'y' => 385, 'r' => 54, 'dir' => 'ne'], // Foyer double door L
+                ['x' => 680, 'y' => 385, 'r' => 54, 'dir' => 'nw'], // Foyer double door R
             ]),
-            'stairs' => [$leftStaircaseGeom, $bottomRightStairGeom],
+            'stairs' => [$leftStairGeom, $bottomRightStairGeom],
             'entrances' => [
-                ['x1' => 415, 'y1' => 1140, 'x2' => 575, 'y2' => 1140, 'label' => 'PINTU MASUK UTAMA'],
+                ['x1' => 450, 'y1' => 1180, 'x2' => 625, 'y2' => 1180, 'label' => 'PINTU MASUK UTAMA'],
             ],
         ],
-        'rooms' => array_merge($makeCoreRooms('K2', 1, false, false), [
+        'rooms' => array_merge($makeCoreRooms(1, false), [
             [
                 'code' => '2105',
-                'name' => 'Ruang Layanan Lantai 1 (2105)',
+                'name' => 'Ruangan Lantai 1 (2105)',
                 'category' => 'office',
-                'status' => 'unknown',
-                'desc' => 'Ruang tertutup di sudut kanan atas pada sketsa Lantai 1 (kode 2105 merupakan ID placeholder sementara).',
-                'geom' => ['type' => 'rect', 'x' => 690, 'y' => 60, 'w' => 250, 'h' => 265],
-                'meta' => ['sketch_label' => 'Ruang', 'placeholder_id' => true, 'approximate' => true],
+                'status' => 'available',
+                'desc' => 'Ruangan sudut timur laut Lantai 1 dengan pintu akses samping menghadap langsung ke lorong di sebelah Toilet.',
+                'geom' => ['type' => 'rect', 'x' => 715, 'y' => 60, 'w' => 225, 'h' => 265],
+                'meta' => [],
             ],
             [
                 'code' => 'K2-1SEC',
                 'name' => 'Pos Security & Kontrol Akses',
                 'category' => 'security',
                 'status' => 'available',
-                'desc' => 'Pos keamanan di tengah Lantai 1, terhubung ke lobi utama dan selasar lift.',
-                'geom' => ['type' => 'rect', 'x' => 270, 'y' => 415, 'w' => 250, 'h' => 140],
-                'meta' => ['sketch_label' => 'Security', 'approximate' => true],
+                'desc' => 'Pos keamanan utama Lantai 1 mengawasi pintu masuk lobi serta akses ke selasar lift.',
+                'geom' => ['type' => 'rect', 'x' => 270, 'y' => 385, 'w' => 250, 'h' => 150],
+                'meta' => [],
             ],
             [
                 'code' => 'K2-1ST1',
                 'name' => 'Tangga Utama Barat',
                 'category' => 'staircase',
                 'status' => 'available',
-                'desc' => 'Tangga dua arah sisi kiri gedung di samping pos keamanan.',
-                'geom' => ['type' => 'rect', 'x' => 60, 'y' => 430, 'w' => 195, 'h' => 135],
-                'meta' => ['sketch_label' => 'tangga', 'approximate' => true],
+                'desc' => 'Tangga sirkulasi dua arah sisi barat laut tepat di sebelah pos keamanan.',
+                'geom' => ['type' => 'rect', 'x' => 60, 'y' => 390, 'w' => 195, 'h' => 145],
+                'meta' => [],
             ],
             [
                 'code' => 'K2-1LOB',
                 'name' => 'Lobi Utama Gedung 2',
                 'category' => 'lobby',
                 'status' => 'available',
-                'desc' => 'Area lobi kedatangan mahasiswa dan tamu di Lantai 1 Kampus K Gedung 2.',
-                'geom' => ['type' => 'rect', 'x' => 270, 'y' => 555, 'w' => 670, 'h' => 400],
-                'meta' => ['sketch_label' => 'Lobi', 'approximate' => true],
-            ],
-            [
-                'code' => 'K2-1HAL',
-                'name' => 'Selasar Barat Lantai 1',
-                'category' => 'corridor',
-                'status' => 'available',
-                'desc' => 'Koridor sisi kiri di bawah tangga utama menuju area parkir/selasar.',
-                'geom' => ['type' => 'rect', 'x' => 60, 'y' => 565, 'w' => 210, 'h' => 575],
-                'meta' => ['sketch_label' => 'Koridor', 'approximate' => true],
+                'desc' => 'Area lobi utama Lantai 1 berplafon tinggi (double-height) yang dapat terlihat dari koridor/void Lantai 2.',
+                'geom' => ['type' => 'rect', 'x' => 265, 'y' => 535, 'w' => 675, 'h' => 460],
+                'meta' => [],
             ],
             [
                 'code' => 'K2-1ST2',
-                'name' => 'Tangga Sisi Timur Bawah',
+                'name' => 'Tangga Timur Bawah',
                 'category' => 'staircase',
                 'status' => 'available',
-                'desc' => 'Tangga akses lantai 1 ke lantai 2 di pojok kanan bawah.',
-                'geom' => ['type' => 'rect', 'x' => 640, 'y' => 955, 'w' => 300, 'h' => 185],
-                'meta' => ['sketch_label' => 'Tangga', 'approximate' => true],
+                'desc' => 'Tangga akses lantai 1 ke lantai 2 di pojok tenggara gedung.',
+                'geom' => ['type' => 'rect', 'x' => 675, 'y' => 995, 'w' => 265, 'h' => 185],
+                'meta' => [],
             ],
         ]),
     ];
 
-    // --- LANTAI 2 (Sketch 1 Top) ---
+    // -------------------------------------------------------------------------
+    // LANTAI 2 — Ruangan Timur Atas, Void Atrium Melihat ke Lobi Lt. 1, Ruangan Tengah, Lift, Toilet, Dua Tangga
+    // -------------------------------------------------------------------------
     $floors[] = [
         'building_code' => 'K2',
         'floor_number' => 2,
         'label' => 'Lantai 2',
-        'source_status' => 'reconstructed_from_sketch',
+        'source_status' => 'confirmed',
         'is_typical_layout' => 0,
-        'source_note' => 'Direkonstruksi secara aproksimatif dari sketsa Lantai 2 (Lift, Toilet, Ruang sayap kanan, Ruang tengah, Area Lantai dua, dua Tangga).',
+        'source_note' => 'Selasar Lantai 2 dengan area terbuka Void Atrium menghadap Lobi Lantai 1, Ruangan Timur & Tengah, Lift Berhadapan, dan dua Tangga.',
         'geometry' => [
-            'footprint' => ['x' => 60, 'y' => 60, 'w' => 880, 'h' => 1080],
+            'footprint' => ['x' => 60, 'y' => 60, 'w' => 880, 'h' => 1120],
+            'footprintPolygon' => $invertedLPoints,
+            'outdoorLot' => $outdoorEmptyLot,
+            'liftFacingDoors' => true,
             'corridors' => [
-                ['x' => 60, 'y' => 250, 'w' => 600, 'h' => 170],
-                ['x' => 60, 'y' => 565, 'w' => 600, 'h' => 575],
+                ['x' => 60,  'y' => 240, 'w' => 655, 'h' => 145],
+                ['x' => 640, 'y' => 60,  'w' => 75,  'h' => 180],
+                ['x' => 265, 'y' => 535, 'w' => 400, 'h' => 645],
             ],
-            'walls' => array_merge($makeCoreWalls(false), [
-                // Right column stacked 2 rooms [660..940]
-                ['x1' => 660, 'y1' => 240, 'x2' => 660, 'y2' => 955, 'kind' => 'interior'],
-                ['x1' => 660, 'y1' => 365, 'x2' => 940, 'y2' => 365, 'kind' => 'interior'],
-                ['x1' => 660, 'y1' => 955, 'x2' => 940, 'y2' => 955, 'kind' => 'interior'],
-                // Center island room [290..515, 430..555]
-                ['x1' => 290, 'y1' => 430, 'x2' => 515, 'y2' => 430, 'kind' => 'interior'],
-                ['x1' => 515, 'y1' => 430, 'x2' => 515, 'y2' => 555, 'kind' => 'interior'],
-                ['x1' => 290, 'y1' => 555, 'x2' => 515, 'y2' => 555, 'kind' => 'interior'],
-                ['x1' => 290, 'y1' => 430, 'x2' => 290, 'y2' => 555, 'kind' => 'interior'],
+            'voids' => [
+                ['x' => 670, 'y' => 355, 'w' => 270, 'h' => 610, 'label' => 'VOID ATRIUM (LIHAT KE LOBI LT. 1)'],
+            ],
+            'walls' => array_merge($perimeterWalls, $makeCoreWalls(false), [
+                // Top-right Ruangan [715..940, 60..325] with side door alongside Toilet corridor
+                ['x1' => 715, 'y1' => 60,  'x2' => 715, 'y2' => 130, 'kind' => 'interior'],
+                ['x1' => 715, 'y1' => 190, 'x2' => 715, 'y2' => 325, 'kind' => 'interior'],
+                ['x1' => 715, 'y1' => 325, 'x2' => 940, 'y2' => 325, 'kind' => 'interior'],
+                // Island Ruangan Tengah [295..520, 390..520] — NO vertical blocking line beside left staircase!
+                ['x1' => 295, 'y1' => 390, 'x2' => 440, 'y2' => 390, 'kind' => 'interior'],
+                ['x1' => 495, 'y1' => 390, 'x2' => 520, 'y2' => 390, 'kind' => 'interior'],
+                ['x1' => 295, 'y1' => 390, 'x2' => 295, 'y2' => 520, 'kind' => 'interior'],
+                ['x1' => 520, 'y1' => 390, 'x2' => 520, 'y2' => 520, 'kind' => 'interior'],
+                ['x1' => 295, 'y1' => 520, 'x2' => 520, 'y2' => 520, 'kind' => 'interior'],
             ]),
             'doors' => array_merge($makeCoreDoors(false), [
-                ['x' => 660, 'y' => 268, 'r' => 50, 'dir' => 'se'],
-                ['x' => 660, 'y' => 440, 'r' => 50, 'dir' => 'se'],
-                ['x' => 455, 'y' => 430, 'r' => 48, 'dir' => 'sw'],
+                ['x' => 715, 'y' => 130, 'r' => 56, 'dir' => 'se'],
+                ['x' => 440, 'y' => 390, 'r' => 50, 'dir' => 'nw'],
             ]),
-            'stairs' => [$leftStaircaseGeom, $bottomRightStairGeom],
+            'stairs' => [$leftStairGeom, $bottomRightStairGeom],
             'entrances' => [],
         ],
-        'rooms' => array_merge($makeCoreRooms('K2', 2, false, false), [
+        'rooms' => array_merge($makeCoreRooms(2, false), [
             [
                 'code' => 'K2-201',
-                'name' => 'Ruang Sayap Kanan Atas (2201)',
+                'name' => 'Ruangan Timur Atas',
                 'category' => 'office',
-                'status' => 'unknown',
-                'desc' => 'Ruang tertutup pada sudut kanan atas sketsa Lantai 2.',
-                'geom' => ['type' => 'rect', 'x' => 660, 'y' => 60, 'w' => 280, 'h' => 305],
-                'meta' => ['sketch_label' => 'ruang', 'placeholder_id' => true, 'approximate' => true],
+                'status' => 'available',
+                'desc' => 'Ruangan sudut timur laut Lantai 2 dengan akses dari lorong di samping toilet.',
+                'geom' => ['type' => 'rect', 'x' => 715, 'y' => 60, 'w' => 225, 'h' => 265],
+                'meta' => [],
             ],
             [
                 'code' => 'K2-202',
-                'name' => 'Ruang Sayap Kanan Tengah (2202)',
-                'category' => 'classroom',
-                'status' => 'unknown',
-                'desc' => 'Kompartemen ruang besar sisi kanan Lantai 2 tepat di atas tangga timur.',
-                'geom' => ['type' => 'rect', 'x' => 660, 'y' => 365, 'w' => 280, 'h' => 590],
-                'meta' => ['sketch_label' => 'Area kanan Lt. 2', 'placeholder_id' => true, 'approximate' => true],
+                'name' => 'Ruangan Tengah Lantai 2',
+                'category' => 'office',
+                'status' => 'available',
+                'desc' => 'Ruangan kompak di tengah Lantai 2 yang terbuka di sekeliling selasar utama.',
+                'geom' => ['type' => 'rect', 'x' => 295, 'y' => 390, 'w' => 225, 'h' => 130],
+                'meta' => [],
             ],
             [
-                'code' => 'K2-203',
-                'name' => 'Ruang Tengah Lantai 2 (2203)',
-                'category' => 'office',
-                'status' => 'unknown',
-                'desc' => 'Ruang kompak di tengah dekat tangga utama barat pada sketsa Lantai 2.',
-                'geom' => ['type' => 'rect', 'x' => 290, 'y' => 430, 'w' => 225, 'h' => 125],
-                'meta' => ['sketch_label' => 'ruang', 'placeholder_id' => true, 'approximate' => true],
+                'code' => 'K2-2VOID',
+                'name' => 'Void Atrium (Pandangan ke Lobi)',
+                'category' => 'lobby',
+                'status' => 'available',
+                'desc' => 'Area bukaan/void berpagar di sisi kanan Lantai 2 sehingga mahasiswa dapat melihat langsung ke area Lobi Utama di Lantai 1.',
+                'geom' => ['type' => 'rect', 'x' => 670, 'y' => 355, 'w' => 270, 'h' => 610],
+                'meta' => ['is_void' => true],
             ],
             [
                 'code' => 'K2-2ST1',
                 'name' => 'Tangga Utama Barat',
                 'category' => 'staircase',
                 'status' => 'available',
-                'desc' => 'Tangga sirkulasi vertikal sisi barat Lantai 2.',
-                'geom' => ['type' => 'rect', 'x' => 60, 'y' => 430, 'w' => 195, 'h' => 135],
-                'meta' => ['sketch_label' => 'Tangga', 'approximate' => true],
+                'desc' => 'Tangga utama sisi barat Lantai 2 tanpa dinding penyekat samping agar aliran selasar lega.',
+                'geom' => ['type' => 'rect', 'x' => 60, 'y' => 390, 'w' => 195, 'h' => 145],
+                'meta' => [],
             ],
             [
                 'code' => 'K2-2HAL',
-                'name' => 'Area Terbuka / Selasar Lantai Dua',
+                'name' => 'Selasar Lantai Dua',
                 'category' => 'corridor',
                 'status' => 'available',
-                'desc' => 'Ruang terbuka / selasar utama Lantai 2 yang menghubungkan koridor lift dan kedua tangga.',
-                'geom' => ['type' => 'rect', 'x' => 60, 'y' => 565, 'w' => 580, 'h' => 575],
-                'meta' => ['sketch_label' => 'Lantai dua', 'approximate' => true],
+                'desc' => 'Selasar terbuka berbentuk L terbalik menghadap ke void Lobi dan menghubungkan kedua tangga.',
+                'geom' => ['type' => 'rect', 'x' => 265, 'y' => 535, 'w' => 405, 'h' => 645],
+                'meta' => [],
             ],
             [
                 'code' => 'K2-2ST2',
-                'name' => 'Tangga Sisi Timur Bawah',
+                'name' => 'Tangga Timur Bawah',
                 'category' => 'staircase',
                 'status' => 'available',
-                'desc' => 'Tangga dua arah pojok kanan bawah menuju Lantai 1.',
-                'geom' => ['type' => 'rect', 'x' => 640, 'y' => 955, 'w' => 300, 'h' => 185],
-                'meta' => ['sketch_label' => 'Tangga', 'approximate' => true],
+                'desc' => 'Tangga sirkulasi tenggara antara Lantai 1 dan Lantai 2.',
+                'geom' => ['type' => 'rect', 'x' => 675, 'y' => 995, 'w' => 265, 'h' => 185],
+                'meta' => [],
             ],
         ]),
     ];
 
-    // --- LANTAI 3 (Sketch 2 Bottom: Lift, Toilet, MUSHOLLA, ruang 2305, Sekdos, ruang, Perpus, Tangga) ---
+    // -------------------------------------------------------------------------
+    // LANTAI 3 — Jembatan + 4 Non-Class Barat (Ruangan, Sekdos, Ruangan, Ruangan) & 4 Timur (Musholla, Ruangan, Perpus, Ruang Praktikum)
+    // -------------------------------------------------------------------------
     $floors[] = [
         'building_code' => 'K2',
         'floor_number' => 3,
         'label' => 'Lantai 3',
-        'source_status' => 'reconstructed_from_sketch',
+        'source_status' => 'confirmed',
         'is_typical_layout' => 0,
-        'source_note' => 'Direkonstruksi secara aproksimatif dari sketsa Lantai 3 (Musholla, Ruang 2305, Sekdos, Ruang, Perpustakaan, Lift, Toilet, Tangga).',
+        'source_note' => 'Jembatan penghubung di sisi barat, 4 ruangan barat (termasuk Sekdos & Ruangan), serta 4 ruang timur (Musholla, Ruangan, Perpustakaan, dan Ruang Praktikum).',
         'geometry' => [
-            'footprint' => ['x' => 60, 'y' => 60, 'w' => 880, 'h' => 1080],
-            'corridors' => [
-                ['x' => 60,  'y' => 250, 'w' => 700, 'h' => 165],
-                ['x' => 625, 'y' => 415, 'w' => 135, 'h' => 725],
-                ['x' => 60,  'y' => 565, 'w' => 305, 'h' => 575],
+            'footprint' => ['x' => 60, 'y' => 60, 'w' => 880, 'h' => 1120],
+            'footprintPolygon' => $invertedLPoints,
+            'outdoorLot' => $outdoorEmptyLot,
+            'liftFacingDoors' => true,
+            'skybridge' => [
+                'x' => 8, 'y' => 248, 'w' => 52, 'h' => 114,
+                'label' => 'JEMBATAN LT. 3',
             ],
-            'walls' => array_merge($makeCoreWalls(false), [
-                // MUSHOLLA top-right vertical bay [760..940, 60..515], door D bottom-left
-                ['x1' => 760, 'y1' => 60,  'x2' => 760, 'y2' => 415, 'kind' => 'interior'],
-                ['x1' => 760, 'y1' => 470, 'x2' => 760, 'y2' => 515, 'kind' => 'interior'],
-                ['x1' => 760, 'y1' => 515, 'x2' => 940, 'y2' => 515, 'kind' => 'interior'],
-                // Center stacked spine [365..625, 425..1110]: Upper Ruang 2305 [425..735] & Sekdos [735..1110]
-                ['x1' => 365, 'y1' => 425, 'x2' => 625, 'y2' => 425, 'kind' => 'interior'],
-                ['x1' => 365, 'y1' => 425, 'x2' => 365, 'y2' => 1110, 'kind' => 'interior'],
-                ['x1' => 365, 'y1' => 735, 'x2' => 625, 'y2' => 735, 'kind' => 'interior'],
-                ['x1' => 365, 'y1' => 1110, 'x2' => 625, 'y2' => 1110, 'kind' => 'interior'],
-                ['x1' => 625, 'y1' => 425, 'x2' => 625, 'y2' => 650, 'kind' => 'interior'],
-                ['x1' => 625, 'y1' => 705, 'x2' => 625, 'y2' => 785, 'kind' => 'interior'],
-                ['x1' => 625, 'y1' => 840, 'x2' => 625, 'y2' => 1110, 'kind' => 'interior'],
-                // Lower-right perimeter [735..940, 600..1110]: Ruang K2-304 [600..845] & Perpus [845..1110]
-                ['x1' => 735, 'y1' => 600, 'x2' => 940, 'y2' => 600, 'kind' => 'interior'],
-                ['x1' => 735, 'y1' => 845, 'x2' => 940, 'y2' => 845, 'kind' => 'interior'],
-                ['x1' => 735, 'y1' => 1110, 'x2' => 940, 'y2' => 1110, 'kind' => 'interior'],
-                ['x1' => 735, 'y1' => 600, 'x2' => 735, 'y2' => 630, 'kind' => 'interior'],
-                ['x1' => 735, 'y1' => 685, 'x2' => 735, 'y2' => 880, 'kind' => 'interior'],
-                ['x1' => 735, 'y1' => 935, 'x2' => 735, 'y2' => 1110, 'kind' => 'interior'],
+            'corridors' => [
+                ['x' => 60,  'y' => 240, 'w' => 655, 'h' => 125], // Upper bridge & elevator hall (125px)
+                ['x' => 640, 'y' => 60,  'w' => 75,  'h' => 180], // Corridor next to toilet
+                ['x' => 265, 'y' => 365, 'w' => 85,  'h' => 815], // West access hallway (85px)
+                ['x' => 565, 'y' => 240, 'w' => 130, 'h' => 940], // Wide central corridor (130px)
+            ],
+            'walls' => array_merge($perimeterWalls, $makeCoreWalls(false), [
+                // Top-right Musholla [715..940, 60..325]
+                ['x1' => 715, 'y1' => 60,  'x2' => 715, 'y2' => 130, 'kind' => 'interior'],
+                ['x1' => 715, 'y1' => 190, 'x2' => 715, 'y2' => 325, 'kind' => 'interior'],
+                ['x1' => 715, 'y1' => 325, 'x2' => 940, 'y2' => 325, 'kind' => 'interior'],
+                // West column below Jembatan bay [350..565, 535..1180] — 4 equal bays (161px each)
+                ['x1' => 350, 'y1' => 535, 'x2' => 565, 'y2' => 535, 'kind' => 'interior'],
+                ['x1' => 350, 'y1' => 535, 'x2' => 350, 'y2' => 1180, 'kind' => 'interior'],
+                ['x1' => 350, 'y1' => 696, 'x2' => 565, 'y2' => 696, 'kind' => 'interior'],
+                ['x1' => 350, 'y1' => 857, 'x2' => 565, 'y2' => 857, 'kind' => 'interior'],
+                ['x1' => 350, 'y1' => 1018, 'x2' => 565, 'y2' => 1018, 'kind' => 'interior'],
+                // West east-facing wall segments with doors at x=565
+                ['x1' => 565, 'y1' => 535, 'x2' => 565, 'y2' => 585, 'kind' => 'interior'],
+                ['x1' => 565, 'y1' => 640, 'x2' => 565, 'y2' => 745, 'kind' => 'interior'],
+                ['x1' => 565, 'y1' => 800, 'x2' => 565, 'y2' => 905, 'kind' => 'interior'],
+                ['x1' => 565, 'y1' => 960, 'x2' => 565, 'y2' => 1065, 'kind' => 'interior'],
+                ['x1' => 565, 'y1' => 1120, 'x2' => 565, 'y2' => 1180, 'kind' => 'interior'],
+                // East column below Musholla [695..940, 365..1180] — 3 equal bays (271px each) + Musholla top = 4 spaces Timur
+                ['x1' => 695, 'y1' => 365, 'x2' => 940, 'y2' => 365, 'kind' => 'interior'],
+                ['x1' => 695, 'y1' => 636, 'x2' => 940, 'y2' => 636, 'kind' => 'interior'],
+                ['x1' => 695, 'y1' => 908, 'x2' => 940, 'y2' => 908, 'kind' => 'interior'],
+                ['x1' => 695, 'y1' => 365, 'x2' => 695, 'y2' => 450, 'kind' => 'interior'],
+                ['x1' => 695, 'y1' => 505, 'x2' => 695, 'y2' => 720, 'kind' => 'interior'],
+                ['x1' => 695, 'y1' => 775, 'x2' => 695, 'y2' => 990, 'kind' => 'interior'],
+                ['x1' => 695, 'y1' => 1045, 'x2' => 695, 'y2' => 1180, 'kind' => 'interior'],
             ]),
             'doors' => array_merge($makeCoreDoors(false), [
-                ['x' => 760, 'y' => 415, 'r' => 50, 'dir' => 'se'], // Musholla
-                ['x' => 625, 'y' => 650, 'r' => 50, 'dir' => 'sw'], // Ruang 2305
-                ['x' => 625, 'y' => 785, 'r' => 50, 'dir' => 'sw'], // Sekdos
-                ['x' => 735, 'y' => 630, 'r' => 50, 'dir' => 'se'], // Ruang 2306
-                ['x' => 735, 'y' => 880, 'r' => 50, 'dir' => 'se'], // Perpus
+                ['x' => 715, 'y' => 130, 'r' => 54, 'dir' => 'se'],  // Musholla
+                ['x' => 565, 'y' => 585, 'r' => 50, 'dir' => 'sw'],  // Ruangan 2305
+                ['x' => 565, 'y' => 745, 'r' => 50, 'dir' => 'sw'],  // Sekdos
+                ['x' => 565, 'y' => 905, 'r' => 50, 'dir' => 'sw'],  // Ruangan Barat 3
+                ['x' => 565, 'y' => 1065, 'r' => 50, 'dir' => 'sw'], // Ruangan Barat 4
+                ['x' => 695, 'y' => 450, 'r' => 52, 'dir' => 'se'],  // Ruangan Timur 1
+                ['x' => 695, 'y' => 720, 'r' => 52, 'dir' => 'se'],  // Perpus (seberang/samping Sekdos)
+                ['x' => 695, 'y' => 990, 'r' => 52, 'dir' => 'se'],  // Ruang Praktikum (samping Perpus)
             ]),
-            'stairs' => [$leftStaircaseGeom],
+            'stairs' => [$leftStairGeom],
             'entrances' => [],
         ],
-        'rooms' => array_merge($makeCoreRooms('K2', 3, false, false), [
+        'rooms' => array_merge($makeCoreRooms(3, false), [
             [
-                'code' => 'K2-3MSH',
-                'name' => 'Musholla Lantai 3',
-                'category' => 'prayer_room',
+                'code' => 'K2-3JMB',
+                'name' => 'Akses Jembatan Lantai 3',
+                'category' => 'corridor',
                 'status' => 'available',
-                'desc' => 'Fasilitas musholla di sisi timur laut Lantai 3 sesuai sketsa referensi.',
-                'geom' => ['type' => 'rect', 'x' => 760, 'y' => 60, 'w' => 180, 'h' => 455],
-                'meta' => ['sketch_label' => 'MUSHOLLA', 'approximate' => true],
+                'desc' => 'Selasar dan pintu keluar menuju Jembatan Penghubung di Lantai 3 (mengurangi jumlah ruang sisi barat menjadi 4 ruang).',
+                'geom' => ['type' => 'rect', 'x' => 350, 'y' => 365, 'w' => 215, 'h' => 170],
+                'meta' => ['bridge' => true],
             ],
             [
                 'code' => '2305',
-                'name' => 'Ruang Kelas / Akademik 2305',
-                'category' => 'classroom',
-                'status' => 'unknown',
-                'desc' => 'Ruang utama tengah atas Lantai 3 pada sketsa referensi (kode 2305 adalah identitas placeholder sementara sesuai pedoman rekonstruksi).',
-                'geom' => ['type' => 'rect', 'x' => 365, 'y' => 425, 'w' => 260, 'h' => 310],
-                'meta' => ['sketch_label' => 'ruang', 'placeholder_id' => true, 'approximate' => true],
+                'name' => 'Ruangan (2305)',
+                'category' => 'office',
+                'status' => 'available',
+                'desc' => 'Ruangan di sisi barat bersebelahan langsung dengan Sekretariat Dosen (Sekdos).',
+                'geom' => ['type' => 'rect', 'x' => 350, 'y' => 535, 'w' => 215, 'h' => 161],
+                'meta' => [],
             ],
             [
                 'code' => 'K2-3SEK',
                 'name' => 'Sekretariat Dosen (Sekdos)',
                 'category' => 'office',
                 'status' => 'available',
-                'desc' => 'Ruang Sekretariat Dosen di sisi tengah bawah Lantai 3 tepat berhadapan dengan Perpustakaan.',
-                'geom' => ['type' => 'rect', 'x' => 365, 'y' => 735, 'w' => 260, 'h' => 375],
-                'meta' => ['sketch_label' => 'Sekdos', 'approximate' => true],
+                'desc' => 'Sekretariat Dosen di sisi barat koridor tengah, tepat berhadapan dengan Perpustakaan.',
+                'geom' => ['type' => 'rect', 'x' => 350, 'y' => 696, 'w' => 215, 'h' => 161],
+                'meta' => [],
+            ],
+            [
+                'code' => 'K2-303',
+                'name' => 'Ruangan Barat 3',
+                'category' => 'office',
+                'status' => 'available',
+                'desc' => 'Ruangan non-kelas di sisi barat bagian tengah bawah Lantai 3.',
+                'geom' => ['type' => 'rect', 'x' => 350, 'y' => 857, 'w' => 215, 'h' => 161],
+                'meta' => [],
             ],
             [
                 'code' => 'K2-304',
-                'name' => 'Ruang Baca / Penunjang (2306)',
-                'category' => 'classroom',
-                'status' => 'unknown',
-                'desc' => 'Ruang di sebelah utara Perpustakaan pada sketsa Lantai 3.',
-                'geom' => ['type' => 'rect', 'x' => 735, 'y' => 600, 'w' => 205, 'h' => 245],
-                'meta' => ['sketch_label' => 'ruang', 'placeholder_id' => true, 'approximate' => true],
+                'name' => 'Ruangan Barat 4',
+                'category' => 'office',
+                'status' => 'available',
+                'desc' => 'Ruangan non-kelas di ujung selatan sisi barat Lantai 3.',
+                'geom' => ['type' => 'rect', 'x' => 350, 'y' => 1018, 'w' => 215, 'h' => 162],
+                'meta' => [],
+            ],
+            [
+                'code' => 'K2-3MSH',
+                'name' => 'Musholla Lantai 3',
+                'category' => 'prayer_room',
+                'status' => 'available',
+                'desc' => 'Musholla di sudut timur laut Lantai 3 dengan akses dari lorong samping toilet.',
+                'geom' => ['type' => 'rect', 'x' => 715, 'y' => 60, 'w' => 225, 'h' => 265],
+                'meta' => [],
+            ],
+            [
+                'code' => 'K2-305',
+                'name' => 'Ruangan Timur',
+                'category' => 'office',
+                'status' => 'available',
+                'desc' => 'Ruangan penunjang di sayap timur di sebelah selatan Musholla.',
+                'geom' => ['type' => 'rect', 'x' => 695, 'y' => 365, 'w' => 245, 'h' => 271],
+                'meta' => [],
             ],
             [
                 'code' => 'K2-3LIB',
                 'name' => 'Perpustakaan (Perpus)',
                 'category' => 'library',
                 'status' => 'available',
-                'desc' => 'Perpustakaan Kampus K Gedung 2 Lantai 3 di sisi tenggara bangunan.',
-                'geom' => ['type' => 'rect', 'x' => 735, 'y' => 845, 'w' => 205, 'h' => 265],
-                'meta' => ['sketch_label' => 'Perpus', 'approximate' => true],
+                'desc' => 'Perpustakaan Kampus K di sayap timur Lantai 3, tepat di samping/seberang Sekdos dan bersisian dengan Ruang Praktikum.',
+                'geom' => ['type' => 'rect', 'x' => 695, 'y' => 636, 'w' => 245, 'h' => 272],
+                'meta' => [],
+            ],
+            [
+                'code' => 'K2-3PRK',
+                'name' => 'Ruang Praktikum',
+                'category' => 'laboratory',
+                'status' => 'available',
+                'desc' => 'Ruang Praktikum di sayap timur selatan, terletak persis di sebelah Perpustakaan.',
+                'geom' => ['type' => 'rect', 'x' => 695, 'y' => 908, 'w' => 245, 'h' => 272],
+                'meta' => [],
             ],
             [
                 'code' => 'K2-3ST1',
                 'name' => 'Tangga Utama Barat',
                 'category' => 'staircase',
                 'status' => 'available',
-                'desc' => 'Tangga sirkulasi dua arah di sisi barat Lantai 3.',
-                'geom' => ['type' => 'rect', 'x' => 60, 'y' => 430, 'w' => 195, 'h' => 135],
-                'meta' => ['sketch_label' => 'Tangga', 'approximate' => true],
+                'desc' => 'Tangga dua arah sisi barat laut dekat akses jembatan Lantai 3.',
+                'geom' => ['type' => 'rect', 'x' => 60, 'y' => 390, 'w' => 195, 'h' => 145],
+                'meta' => [],
             ],
         ]),
     ];
 
-    // --- LANTAI 4..8 & 10 GEDUNG 2 (UNVERIFIED / PLACEHOLDER — Distinct schematic, NOT copying 9-11) ---
-    foreach ([4, 5, 6, 7, 8, 10] as $fNum) {
-        $isLt7 = ($fNum === 7);
-        $walls = array_merge($makeCoreWalls(false), [
-            ['x1' => 60, 'y1' => 420, 'x2' => 940, 'y2' => 420, 'kind' => 'interior'],
-            ['x1' => 360, 'y1' => 420, 'x2' => 360, 'y2' => 1140, 'kind' => 'interior'],
-            ['x1' => 660, 'y1' => 420, 'x2' => 660, 'y2' => 1140, 'kind' => 'interior'],
-            ['x1' => 660, 'y1' => 780, 'x2' => 940, 'y2' => 780, 'kind' => 'interior'],
-        ]);
+    // -------------------------------------------------------------------------
+    // LANTAI 4–11 — Konsisten Sepenuhnya!
+    // Lantai 4, 5, 7, 8, 9, 10, 11: Barat = 5 Kelas seragam | Timur = 4 Kelas seragam
+    // Lantai 6: Ada Jembatan -> Barat = Akses Jembatan + 4 Kelas seragam | Timur = 4 Kelas seragam
+    // -------------------------------------------------------------------------
+    for ($f = 4; $f <= 11; $f++) {
+        $hasBridge = ($f === 6);
+        $westWalls = [];
+        $westDoors = [];
+        $westRooms = [];
 
-        $rooms = array_merge($makeCoreRooms('K2', $fNum, false, true), [
-            [
-                'code' => "K2-{$fNum}ST",
-                'name' => 'Poros Tangga Utama Barat (Perkiraan)',
-                'category' => 'staircase',
-                'status' => 'placeholder',
-                'desc' => 'Kelanjutan poros tangga vertikal sisi barat.',
-                'geom' => ['type' => 'rect', 'x' => 60, 'y' => 430, 'w' => 195, 'h' => 135],
-                'meta' => ['approximate' => true, 'placeholder' => true],
-            ],
-            [
-                'code' => "K2-{$fNum}ZA",
-                'name' => "Zona Akademik Tengah Lt. {$fNum} (Placeholder)",
-                'category' => 'provisional',
-                'status' => 'placeholder',
-                'desc' => "Lantai {$fNum} belum memiliki sketsa denah resmi. Tata letak ruang perkiraan sementara.",
-                'geom' => ['type' => 'rect', 'x' => 360, 'y' => 420, 'w' => 300, 'h' => 720],
-                'meta' => ['approximate' => true, 'placeholder' => true],
-            ],
-            [
-                'code' => $isLt7 ? 'K275' : "K2-{$fNum}ZB",
-                'name' => $isLt7 ? 'Ruang LEPKOM K275 (Posisi Perkiraan)' : "Zona Timur Atas Lt. {$fNum} (Placeholder)",
-                'category' => $isLt7 ? 'laboratory' : 'provisional',
-                'status' => $isLt7 ? 'verified_lepkop' : 'placeholder',
-                'desc' => $isLt7
-                    ? 'Ruang kursus LEPKOM K275 terkonfirmasi resmi berada di Gedung 2 Lantai 7 (PTA 2026/2027). Koordinat dinding tepat belum disurvei.'
-                    : "Sketsa Lantai {$fNum} belum tersedia. Blok zona timur atas bersifat sementara.",
-                'geom' => ['type' => 'rect', 'x' => 660, 'y' => 420, 'w' => 280, 'h' => 360],
-                'meta' => ['approximate' => true, 'verified_existence' => $isLt7],
-            ],
-            [
-                'code' => $isLt7 ? 'K276' : "K2-{$fNum}ZC",
-                'name' => $isLt7 ? 'Ruang LEPKOM K276 (Posisi Perkiraan)' : "Zona Timur Bawah Lt. {$fNum} (Placeholder)",
-                'category' => $isLt7 ? 'laboratory' : 'provisional',
-                'status' => $isLt7 ? 'verified_lepkop' : 'placeholder',
-                'desc' => $isLt7
-                    ? 'Ruang kursus LEPKOM K276 terkonfirmasi resmi berada di Gedung 2 Lantai 7 (PTA 2026/2027). Koordinat dinding tepat belum disurvei.'
-                    : "Sketsa Lantai {$fNum} belum tersedia. Blok zona timur bawah bersifat sementara.",
-                'geom' => ['type' => 'rect', 'x' => 660, 'y' => 780, 'w' => 280, 'h' => 360],
-                'meta' => ['approximate' => true, 'verified_existence' => $isLt7],
-            ],
-        ]);
+        if ($hasBridge) {
+            $westWalls = [
+                ['x1' => 350, 'y1' => 535, 'x2' => 565, 'y2' => 535, 'kind' => 'interior'],
+                ['x1' => 350, 'y1' => 535, 'x2' => 350, 'y2' => 1180, 'kind' => 'interior'],
+                ['x1' => 350, 'y1' => 696, 'x2' => 565, 'y2' => 696, 'kind' => 'interior'],
+                ['x1' => 350, 'y1' => 857, 'x2' => 565, 'y2' => 857, 'kind' => 'interior'],
+                ['x1' => 350, 'y1' => 1018, 'x2' => 565, 'y2' => 1018, 'kind' => 'interior'],
+                ['x1' => 565, 'y1' => 535, 'x2' => 565, 'y2' => 585, 'kind' => 'interior'],
+                ['x1' => 565, 'y1' => 640, 'x2' => 565, 'y2' => 745, 'kind' => 'interior'],
+                ['x1' => 565, 'y1' => 800, 'x2' => 565, 'y2' => 905, 'kind' => 'interior'],
+                ['x1' => 565, 'y1' => 960, 'x2' => 565, 'y2' => 1065, 'kind' => 'interior'],
+                ['x1' => 565, 'y1' => 1120, 'x2' => 565, 'y2' => 1180, 'kind' => 'interior'],
+            ];
+            $westDoors = [
+                ['x' => 565, 'y' => 585, 'r' => 48, 'dir' => 'sw'],
+                ['x' => 565, 'y' => 745, 'r' => 48, 'dir' => 'sw'],
+                ['x' => 565, 'y' => 905, 'r' => 48, 'dir' => 'sw'],
+                ['x' => 565, 'y' => 1065, 'r' => 48, 'dir' => 'sw'],
+            ];
+            $westRooms[] = [
+                'code' => 'K2-6JMB',
+                'name' => 'Akses Jembatan Lantai 6',
+                'category' => 'corridor',
+                'status' => 'available',
+                'desc' => 'Selasar terbuka dan jembatan penghubung di Lantai 6, sehingga jumlah kelas sisi barat berjumlah 4 ruang.',
+                'geom' => ['type' => 'rect', 'x' => 350, 'y' => 365, 'w' => 215, 'h' => 170],
+                'meta' => ['bridge' => true],
+            ];
+            for ($wIdx = 1; $wIdx <= 4; $wIdx++) {
+                $yTop = 535 + ($wIdx - 1) * 161;
+                $hBox = ($wIdx === 4) ? 162 : 161;
+                $rCode = sprintf('K2-%d0%d', $f, $wIdx);
+                $westRooms[] = [
+                    'code' => $rCode,
+                    'name' => "Kelas {$rCode}",
+                    'category' => 'classroom',
+                    'status' => 'available',
+                    'desc' => "Ruang kelas sisi barat Lantai {$f} menghadap ke koridor tengah yang lapang.",
+                    'geom' => ['type' => 'rect', 'x' => 350, 'y' => $yTop, 'w' => 215, 'h' => $hBox],
+                    'meta' => [],
+                ];
+            }
+        } else {
+            // Standard 5 uniform classrooms West [350..565, 365..1180], h=163 each
+            $westWalls = [
+                ['x1' => 350, 'y1' => 365, 'x2' => 565, 'y2' => 365, 'kind' => 'interior'],
+                ['x1' => 350, 'y1' => 365, 'x2' => 350, 'y2' => 1180, 'kind' => 'interior'],
+            ];
+            for ($wIdx = 1; $wIdx <= 5; $wIdx++) {
+                $yTop = 365 + ($wIdx - 1) * 163;
+                $yBot = $yTop + 163;
+                if ($wIdx < 5) {
+                    $westWalls[] = ['x1' => 350, 'y1' => $yBot, 'x2' => 565, 'y2' => $yBot, 'kind' => 'interior'];
+                }
+                $doorY = $yTop + 54;
+                $westWalls[] = ['x1' => 565, 'y1' => $yTop, 'x2' => 565, 'y2' => $doorY, 'kind' => 'interior'];
+                $westWalls[] = ['x1' => 565, 'y1' => $doorY + 50, 'x2' => 565, 'y2' => $yBot, 'kind' => 'interior'];
+                $westDoors[] = ['x' => 565, 'y' => $doorY, 'r' => 48, 'dir' => 'sw'];
 
-        $floors[] = [
-            'building_code' => 'K2',
-            'floor_number' => $fNum,
-            'label' => "Lantai {$fNum}",
-            'source_status' => 'unverified_placeholder',
-            'is_typical_layout' => 0,
-            'source_note' => $isLt7
-                ? 'UNVERIFIED / PLACEHOLDER — Belum ada sketsa lantai 7; referensi resmi LEPKOM 2026/2027 mengonfirmasi adanya ruang K275 dan K276 di lantai ini.'
-                : "UNVERIFIED / PLACEHOLDER — Belum terdapat sketsa referensi untuk Lantai {$fNum}. Menampilkan poros lift/tangga & zona sementara.",
-            'geometry' => [
-                'footprint' => ['x' => 60, 'y' => 60, 'w' => 880, 'h' => 1080],
-                'corridors' => [['x' => 60, 'y' => 250, 'w' => 880, 'h' => 170]],
-                'walls' => $walls,
-                'doors' => $makeCoreDoors(false),
-                'stairs' => [$leftStaircaseGeom],
-                'entrances' => [],
-            ],
-            'rooms' => $rooms,
+                $rCode = sprintf('K2-%d0%d', $f, $wIdx);
+                $westRooms[] = [
+                    'code' => $rCode,
+                    'name' => "Kelas {$rCode}",
+                    'category' => 'classroom',
+                    'status' => 'available',
+                    'desc' => "Ruang kelas sisi barat (unit {$wIdx} dari 5) di Lantai {$f}.",
+                    'geom' => ['type' => 'rect', 'x' => 350, 'y' => $yTop, 'w' => 215, 'h' => 163],
+                    'meta' => [],
+                ];
+            }
+        }
+
+        // East Column: ALWAYS 4 uniform Classrooms (1 north-east [715..940, 60..325] + 3 south-east [695..940, 365..1180])
+        $eastWalls = [
+            // North-east classroom [715..940, 60..325] with side door on west x=715
+            ['x1' => 715, 'y1' => 60,   'x2' => 715, 'y2' => 130, 'kind' => 'interior'],
+            ['x1' => 715, 'y1' => 190,  'x2' => 715, 'y2' => 325, 'kind' => 'interior'],
+            ['x1' => 715, 'y1' => 325,  'x2' => 940, 'y2' => 325, 'kind' => 'interior'],
+            // 3 uniform classrooms below [695..940, 365..1180] (271/272px each)
+            ['x1' => 695, 'y1' => 365,  'x2' => 940, 'y2' => 365, 'kind' => 'interior'],
+            ['x1' => 695, 'y1' => 636,  'x2' => 940, 'y2' => 636, 'kind' => 'interior'],
+            ['x1' => 695, 'y1' => 908,  'x2' => 940, 'y2' => 908, 'kind' => 'interior'],
+            ['x1' => 695, 'y1' => 365,  'x2' => 695, 'y2' => 450, 'kind' => 'interior'],
+            ['x1' => 695, 'y1' => 505,  'x2' => 695, 'y2' => 720, 'kind' => 'interior'],
+            ['x1' => 695, 'y1' => 775,  'x2' => 695, 'y2' => 990, 'kind' => 'interior'],
+            ['x1' => 695, 'y1' => 1045, 'x2' => 695, 'y2' => 1180, 'kind' => 'interior'],
         ];
-    }
+        $eastDoors = [
+            ['x' => 715, 'y' => 130, 'r' => 54, 'dir' => 'se'],
+            ['x' => 695, 'y' => 450, 'r' => 52, 'dir' => 'se'],
+            ['x' => 695, 'y' => 720, 'r' => 52, 'dir' => 'se'],
+            ['x' => 695, 'y' => 990, 'r' => 52, 'dir' => 'se'],
+        ];
 
-    // --- LANTAI 9 & 11 (Sketch 2 Top-Left labeled "9 - 11") ---
-    foreach ([9, 11] as $flCls) {
-        $tag = $flCls === 9 ? '9' : '11';
-        $codePrefix = $flCls === 9 ? '29' : '211';
+        $eastStartIdx = $hasBridge ? 5 : 6;
+        $code6 = ($f === 7) ? 'K275' : sprintf('K2-%d0%d', $f, $eastStartIdx);
+        $code7 = ($f === 7) ? 'K276' : sprintf('K2-%d0%d', $f, $eastStartIdx + 1);
+        $code8 = sprintf('K2-%d0%d', $f, $eastStartIdx + 2);
+        $code9 = sprintf('K2-%d0%d', $f, $eastStartIdx + 3);
+
+        $eastRooms = [
+            [
+                'code' => $code6,
+                'name' => "Kelas {$code6}",
+                'category' => 'classroom',
+                'status' => 'available',
+                'desc' => "Ruang kelas timur laut (unit 1 dari 4 sisi timur) di Lantai {$f}.",
+                'geom' => ['type' => 'rect', 'x' => 715, 'y' => 60, 'w' => 225, 'h' => 265],
+                'meta' => [],
+            ],
+            [
+                'code' => $code7,
+                'name' => "Kelas {$code7}",
+                'category' => 'classroom',
+                'status' => 'available',
+                'desc' => "Ruang kelas sisi timur atas (unit 2 dari 4 sisi timur) di Lantai {$f}.",
+                'geom' => ['type' => 'rect', 'x' => 695, 'y' => 365, 'w' => 245, 'h' => 271],
+                'meta' => [],
+            ],
+            [
+                'code' => $code8,
+                'name' => "Kelas {$code8}",
+                'category' => 'classroom',
+                'status' => 'available',
+                'desc' => "Ruang kelas sisi timur tengah (unit 3 dari 4 sisi timur) di Lantai {$f}.",
+                'geom' => ['type' => 'rect', 'x' => 695, 'y' => 636, 'w' => 245, 'h' => 272],
+                'meta' => [],
+            ],
+            [
+                'code' => $code9,
+                'name' => "Kelas {$code9}",
+                'category' => 'classroom',
+                'status' => 'available',
+                'desc' => "Ruang kelas sisi timur selatan (unit 4 dari 4 sisi timur) di Lantai {$f}.",
+                'geom' => ['type' => 'rect', 'x' => 695, 'y' => 908, 'w' => 245, 'h' => 272],
+                'meta' => [],
+            ],
+        ];
+
+        $geomArr = [
+            'footprint' => ['x' => 60, 'y' => 60, 'w' => 880, 'h' => 1120],
+            'footprintPolygon' => $invertedLPoints,
+            'outdoorLot' => $outdoorEmptyLot,
+            'liftFacingDoors' => true,
+            'corridors' => [
+                ['x' => 60,  'y' => 240, 'w' => 655, 'h' => 125],
+                ['x' => 640, 'y' => 60,  'w' => 75,  'h' => 180],
+                ['x' => 265, 'y' => 365, 'w' => 85,  'h' => 815],
+                ['x' => 565, 'y' => 240, 'w' => 130, 'h' => 940],
+            ],
+            'walls' => array_merge($perimeterWalls, $makeCoreWalls(false), $westWalls, $eastWalls),
+            'doors' => array_merge($makeCoreDoors(false), $westDoors, $eastDoors),
+            'stairs' => [$leftStairGeom],
+            'entrances' => [],
+        ];
+
+        if ($hasBridge) {
+            $geomArr['skybridge'] = [
+                'x' => 8, 'y' => 248, 'w' => 52, 'h' => 114,
+                'label' => 'JEMBATAN LT. 6',
+            ];
+        }
 
         $floors[] = [
             'building_code' => 'K2',
-            'floor_number' => $flCls,
-            'label' => "Lantai {$flCls}",
-            'source_status' => 'reconstructed_from_sketch',
-            'is_typical_layout' => 1,
-            'source_note' => "Direkonstruksi secara aproksimatif dari sketsa gabungan Lantai 9–11 (tata letak ruang kelas tipikal Lantai {$flCls}).",
-            'geometry' => [
-                'footprint' => ['x' => 60, 'y' => 60, 'w' => 880, 'h' => 1080],
-                'corridors' => [
-                    ['x' => 60,  'y' => 250, 'w' => 640, 'h' => 155],
-                    ['x' => 565, 'y' => 265, 'w' => 135, 'h' => 875],
-                    ['x' => 60,  'y' => 565, 'w' => 295, 'h' => 575],
-                ],
-                'walls' => array_merge($makeCoreWalls(false), [
-                    // Top-Right Kelas [700..940, 60..265]
-                    ['x1' => 700, 'y1' => 60,  'x2' => 700, 'y2' => 265, 'kind' => 'interior'],
-                    ['x1' => 700, 'y1' => 265, 'x2' => 745, 'y2' => 265, 'kind' => 'interior'],
-                    ['x1' => 800, 'y1' => 265, 'x2' => 940, 'y2' => 265, 'kind' => 'interior'],
-                    // Corridor entry partition [700..940, 345] & vestibule door [600..700, 345]
-                    ['x1' => 615, 'y1' => 345, 'x2' => 640, 'y2' => 345, 'kind' => 'interior'],
-                    ['x1' => 700, 'y1' => 345, 'x2' => 940, 'y2' => 345, 'kind' => 'interior'],
-                    // Center column 4 stacked classes [355..615, 405..1120]
-                    ['x1' => 355, 'y1' => 405, 'x2' => 615, 'y2' => 405, 'kind' => 'interior'],
-                    ['x1' => 355, 'y1' => 405, 'x2' => 355, 'y2' => 1120, 'kind' => 'interior'],
-                    ['x1' => 355, 'y1' => 670, 'x2' => 615, 'y2' => 670, 'kind' => 'interior'],
-                    ['x1' => 355, 'y1' => 785, 'x2' => 555, 'y2' => 785, 'kind' => 'interior'],
-                    ['x1' => 355, 'y1' => 950, 'x2' => 575, 'y2' => 950, 'kind' => 'interior'],
-                    ['x1' => 355, 'y1' => 1120, 'x2' => 575, 'y2' => 1120, 'kind' => 'interior'],
-                    // East wall segments with door gaps for center 4 classes
-                    ['x1' => 615, 'y1' => 405, 'x2' => 615, 'y2' => 595, 'kind' => 'interior'],
-                    ['x1' => 615, 'y1' => 650, 'x2' => 615, 'y2' => 670, 'kind' => 'interior'],
-                    ['x1' => 555, 'y1' => 670, 'x2' => 555, 'y2' => 695, 'kind' => 'interior'],
-                    ['x1' => 555, 'y1' => 745, 'x2' => 555, 'y2' => 785, 'kind' => 'interior'],
-                    ['x1' => 575, 'y1' => 785, 'x2' => 575, 'y2' => 810, 'kind' => 'interior'],
-                    ['x1' => 575, 'y1' => 860, 'x2' => 575, 'y2' => 975, 'kind' => 'interior'],
-                    ['x1' => 575, 'y1' => 1025, 'x2' => 575, 'y2' => 1120, 'kind' => 'interior'],
-                    // East wing 2 stacked classes [700..940, 345..1120]
-                    ['x1' => 700, 'y1' => 345, 'x2' => 700, 'y2' => 615, 'kind' => 'interior'],
-                    ['x1' => 700, 'y1' => 670, 'x2' => 700, 'y2' => 730, 'kind' => 'interior'],
-                    ['x1' => 700, 'y1' => 785, 'x2' => 700, 'y2' => 1120, 'kind' => 'interior'],
-                    ['x1' => 700, 'y1' => 695, 'x2' => 940, 'y2' => 695, 'kind' => 'interior'],
-                    ['x1' => 700, 'y1' => 1120, 'x2' => 940, 'y2' => 1120, 'kind' => 'interior'],
-                ]),
-                'doors' => array_merge($makeCoreDoors(false), [
-                    ['x' => 745, 'y' => 265, 'r' => 50, 'dir' => 'ne'],
-                    ['x' => 640, 'y' => 345, 'r' => 48, 'dir' => 'ne'],
-                    ['x' => 615, 'y' => 595, 'r' => 50, 'dir' => 'sw'],
-                    ['x' => 555, 'y' => 695, 'r' => 46, 'dir' => 'sw'],
-                    ['x' => 575, 'y' => 810, 'r' => 46, 'dir' => 'sw'],
-                    ['x' => 575, 'y' => 975, 'r' => 46, 'dir' => 'sw'],
-                    ['x' => 700, 'y' => 615, 'r' => 50, 'dir' => 'se'],
-                    ['x' => 700, 'y' => 730, 'r' => 50, 'dir' => 'se'],
-                ]),
-                'stairs' => [$leftStaircaseGeom],
-                'entrances' => [],
-            ],
-            'rooms' => array_merge($makeCoreRooms('K2', $flCls, false, false), [
-                [
-                    'code' => "{$codePrefix}01",
-                    'name' => "Ruang Kelas {$codePrefix}01",
-                    'category' => 'classroom',
-                    'status' => 'available',
-                    'desc' => "Ruang kelas pojok timur laut Lantai {$tag} berdasarkan sketsa tipikal 9–11 (ID sementara).",
-                    'geom' => ['type' => 'rect', 'x' => 700, 'y' => 60, 'w' => 240, 'h' => 205],
-                    'meta' => ['sketch_label' => 'kelas', 'placeholder_id' => true, 'approximate' => true],
-                ],
-                [
-                    'code' => "{$codePrefix}02",
-                    'name' => "Ruang Kelas {$codePrefix}02",
-                    'category' => 'classroom',
-                    'status' => 'available',
-                    'desc' => "Ruang kelas besar sisi tengah atas Lantai {$tag} berdasarkan sketsa tipikal 9–11.",
-                    'geom' => ['type' => 'rect', 'x' => 355, 'y' => 405, 'w' => 260, 'h' => 265],
-                    'meta' => ['sketch_label' => 'kelas', 'placeholder_id' => true, 'approximate' => true],
-                ],
-                [
-                    'code' => "{$codePrefix}03",
-                    'name' => "Ruang Kelas {$codePrefix}03",
-                    'category' => 'classroom',
-                    'status' => 'available',
-                    'desc' => "Ruang kelas tengah kedua dari atas Lantai {$tag}.",
-                    'geom' => ['type' => 'rect', 'x' => 355, 'y' => 670, 'w' => 200, 'h' => 115],
-                    'meta' => ['sketch_label' => 'kelas', 'placeholder_id' => true, 'approximate' => true],
-                ],
-                [
-                    'code' => "{$codePrefix}04",
-                    'name' => "Ruang Kelas {$codePrefix}04",
-                    'category' => 'classroom',
-                    'status' => 'available',
-                    'desc' => "Ruang kelas tengah ketiga dari atas Lantai {$tag}.",
-                    'geom' => ['type' => 'rect', 'x' => 355, 'y' => 785, 'w' => 220, 'h' => 165],
-                    'meta' => ['sketch_label' => 'kelas', 'placeholder_id' => true, 'approximate' => true],
-                ],
-                [
-                    'code' => "{$codePrefix}05",
-                    'name' => "Ruang Kelas {$codePrefix}05",
-                    'category' => 'classroom',
-                    'status' => 'available',
-                    'desc' => "Ruang kelas tengah paling selatan Lantai {$tag}.",
-                    'geom' => ['type' => 'rect', 'x' => 355, 'y' => 950, 'w' => 220, 'h' => 170],
-                    'meta' => ['sketch_label' => 'kelas', 'placeholder_id' => true, 'approximate' => true],
-                ],
-                [
-                    'code' => "{$codePrefix}06",
-                    'name' => "Ruang Kelas {$codePrefix}06",
-                    'category' => 'classroom',
-                    'status' => 'available',
-                    'desc' => "Ruang kelas sayap timur tengah Lantai {$tag}.",
-                    'geom' => ['type' => 'rect', 'x' => 700, 'y' => 345, 'w' => 240, 'h' => 350],
-                    'meta' => ['sketch_label' => 'kelas', 'placeholder_id' => true, 'approximate' => true],
-                ],
-                [
-                    'code' => "{$codePrefix}07",
-                    'name' => "Ruang Kelas {$codePrefix}07",
-                    'category' => 'classroom',
-                    'status' => 'available',
-                    'desc' => "Ruang kelas besar sayap timur selatan Lantai {$tag}.",
-                    'geom' => ['type' => 'rect', 'x' => 700, 'y' => 695, 'w' => 240, 'h' => 425],
-                    'meta' => ['sketch_label' => 'kelas', 'placeholder_id' => true, 'approximate' => true],
-                ],
-                [
-                    'code' => "K2-{$flCls}ST1",
+            'floor_number' => $f,
+            'label' => "Lantai {$f}",
+            'source_status' => 'confirmed',
+            'is_typical_layout' => $hasBridge ? 0 : 1,
+            'source_note' => $hasBridge
+                ? 'Terdapat Jembatan Penghubung sisi barat sehingga tata letak terdiri dari 4 Kelas Barat & 4 Kelas Timur.'
+                : "Lantai {$f} Ruang Perkuliahan: 5 Kelas seragam di sisi Barat & 4 Kelas seragam di sisi Timur dengan koridor utama 130 unit.",
+            'geometry' => $geomArr,
+            'rooms' => array_merge(
+                $makeCoreRooms($f, false),
+                $westRooms,
+                $eastRooms,
+                [[
+                    'code' => "K2-{$f}ST1",
                     'name' => 'Tangga Utama Barat',
                     'category' => 'staircase',
                     'status' => 'available',
-                    'desc' => "Tangga akses vertikal sisi barat Lantai {$tag}.",
-                    'geom' => ['type' => 'rect', 'x' => 60, 'y' => 430, 'w' => 195, 'h' => 135],
-                    'meta' => ['sketch_label' => 'Tangga', 'approximate' => true],
-                ],
-            ]),
+                    'desc' => "Tangga sirkulasi vertikal sisi barat Lantai {$f}.",
+                    'geom' => ['type' => 'rect', 'x' => 60, 'y' => 390, 'w' => 195, 'h' => 145],
+                    'meta' => [],
+                ]]
+            ),
         ];
     }
 
-    // --- LANTAI 12 (Sketch 2 Top-Right labeled "12": Lift, Lift, Toilet, Toilet, Tangga, Auditorium + Backstage) ---
+    // -------------------------------------------------------------------------
+    // LANTAI 12 — Auditorium Utama, Panggung Auditorium, Toilet Ganda, Lift Berhadapan, Tangga Utama
+    // -------------------------------------------------------------------------
     $floors[] = [
         'building_code' => 'K2',
         'floor_number' => 12,
         'label' => 'Lantai 12',
-        'source_status' => 'reconstructed_from_sketch',
+        'source_status' => 'confirmed',
         'is_typical_layout' => 0,
-        'source_note' => 'Direkonstruksi secara aproksimatif dari sketsa Lantai 12 (Auditorium Utama, Toilet ganda, Lift, Tangga).',
+        'source_note' => 'Auditorium Utama, Panggung Auditorium, Toilet ganda, Lift berhadapan, dan Tangga Utama.',
         'geometry' => [
-            'footprint' => ['x' => 60, 'y' => 60, 'w' => 880, 'h' => 1080],
+            'footprint' => ['x' => 60, 'y' => 60, 'w' => 880, 'h' => 1120],
+            'footprintPolygon' => $invertedLPoints,
+            'outdoorLot' => $outdoorEmptyLot,
+            'liftFacingDoors' => true,
             'corridors' => [
-                ['x' => 60, 'y' => 255, 'w' => 330, 'h' => 175],
-                ['x' => 60, 'y' => 565, 'w' => 330, 'h' => 575],
+                ['x' => 60,  'y' => 240, 'w' => 880, 'h' => 100],
+                ['x' => 265, 'y' => 340, 'w' => 135, 'h' => 840], // Wide foyer west of Auditorium
             ],
-            'walls' => array_merge($makeCoreWalls(true), [
-                // Auditorium main west wall [390, 325..1140] with entry door gap near y=325..390
-                ['x1' => 390, 'y1' => 325, 'x2' => 440, 'y2' => 325, 'kind' => 'interior'],
-                ['x1' => 495, 'y1' => 325, 'x2' => 940, 'y2' => 325, 'kind' => 'interior'],
-                ['x1' => 390, 'y1' => 325, 'x2' => 390, 'y2' => 340, 'kind' => 'interior'],
-                ['x1' => 390, 'y1' => 400, 'x2' => 390, 'y2' => 1140, 'kind' => 'interior'],
-                // Horizontal partition inside lower auditorium (panggung / belakang layar)
-                ['x1' => 390, 'y1' => 875, 'x2' => 940, 'y2' => 875, 'kind' => 'interior'],
+            'walls' => array_merge($perimeterWalls, $makeCoreWalls(true), [
+                // Auditorium Utama + Panggung [400..940, 340..1180]
+                ['x1' => 400, 'y1' => 340, 'x2' => 455, 'y2' => 340, 'kind' => 'interior'],
+                ['x1' => 515, 'y1' => 340, 'x2' => 940, 'y2' => 340, 'kind' => 'interior'],
+                ['x1' => 400, 'y1' => 340, 'x2' => 400, 'y2' => 420, 'kind' => 'interior'],
+                ['x1' => 400, 'y1' => 480, 'x2' => 400, 'y2' => 1180, 'kind' => 'interior'],
+                // Panggung apron front edge at y=920
+                ['x1' => 400, 'y1' => 920, 'x2' => 940, 'y2' => 920, 'kind' => 'interior'],
             ]),
             'doors' => array_merge($makeCoreDoors(true), [
-                ['x' => 390, 'y' => 340, 'r' => 56, 'dir' => 'se'],
+                ['x' => 455, 'y' => 340, 'r' => 56, 'dir' => 'nw'], // North foyer entry to Auditorium
+                ['x' => 400, 'y' => 420, 'r' => 56, 'dir' => 'se'], // Side foyer entry to Auditorium
             ]),
-            'stairs' => [$leftStaircaseGeom],
+            'stairs' => [$leftStairGeom],
             'entrances' => [],
         ],
-        'rooms' => array_merge($makeCoreRooms('K2', 12, true, false), [
+        'rooms' => array_merge($makeCoreRooms(12, true), [
             [
                 'code' => 'K2-1201',
                 'name' => 'Auditorium Utama Gedung 2',
                 'category' => 'auditorium',
                 'status' => 'available',
-                'desc' => 'Ruang Auditorium utama Kampus K Gedung 2 Lantai 12 sesuai sketsa referensi Lantai 12.',
-                'geom' => ['type' => 'rect', 'x' => 390, 'y' => 325, 'w' => 550, 'h' => 550],
-                'meta' => ['sketch_label' => 'Auditorium', 'approximate' => true],
+                'desc' => 'Ruang Auditorium utama berkapasitas besar di Lantai 12 dengan tribun tempat duduk menghadap ke arah Panggung di selatan.',
+                'geom' => ['type' => 'rect', 'x' => 400, 'y' => 340, 'w' => 540, 'h' => 580],
+                'meta' => [],
             ],
             [
                 'code' => 'K2-1202',
-                'name' => 'Ruang Belakang / Persiapan Auditorium',
-                'category' => 'utility',
-                'status' => 'unknown',
-                'desc' => 'Zona selatan Auditorium yang dipisahkan dinding horizontal pada sketsa Lantai 12.',
-                'geom' => ['type' => 'rect', 'x' => 390, 'y' => 875, 'w' => 550, 'h' => 265],
-                'meta' => ['sketch_label' => 'Area bawah Auditorium', 'placeholder_id' => true, 'approximate' => true],
+                'name' => 'Panggung Auditorium',
+                'category' => 'stage',
+                'status' => 'available',
+                'desc' => 'Area Panggung utama Auditorium di sisi selatan Lantai 12 untuk seminar, wisuda mini, dan acara resmi.',
+                'geom' => ['type' => 'rect', 'x' => 400, 'y' => 920, 'w' => 540, 'h' => 260],
+                'meta' => [],
             ],
             [
                 'code' => 'K2-12ST1',
                 'name' => 'Tangga Utama Barat',
                 'category' => 'staircase',
                 'status' => 'available',
-                'desc' => 'Tangga sirkulasi sisi barat Lantai 12 menuju selasar pra-acara Auditorium.',
-                'geom' => ['type' => 'rect', 'x' => 60, 'y' => 430, 'w' => 195, 'h' => 135],
-                'meta' => ['sketch_label' => 'Tangga', 'approximate' => true],
+                'desc' => 'Tangga akses Lantai 12 langsung ke selasar Auditorium.',
+                'geom' => ['type' => 'rect', 'x' => 60, 'y' => 390, 'w' => 195, 'h' => 145],
+                'meta' => [],
             ],
             [
                 'code' => 'K2-12FOY',
                 'name' => 'Selasar Foyer Auditorium',
                 'category' => 'corridor',
                 'status' => 'available',
-                'desc' => 'Area tunggu / foyer terbuka sisi barat depan Auditorium Lantai 12.',
-                'geom' => ['type' => 'rect', 'x' => 60, 'y' => 565, 'w' => 330, 'h' => 575],
-                'meta' => ['sketch_label' => 'Selasar', 'approximate' => true],
+                'desc' => 'Area tunggu dan registrasi peserta tepat di sebelah barat Auditorium.',
+                'geom' => ['type' => 'rect', 'x' => 265, 'y' => 340, 'w' => 135, 'h' => 840],
+                'meta' => [],
             ],
         ]),
     ];

@@ -1062,78 +1062,96 @@ class TestSuite
         $seedSummary = CampusMapSeeder::seed($this->pdo);
         $overview = CampusMap::getOverviewPayload();
         $bCodes = array_column($overview['buildings'], 'code');
-        $k2Floors = [];
-        foreach ($overview['buildings'] as $bItem) {
-            if ($bItem['code'] === 'K2') {
-                $k2Floors = $bItem['floors'];
-            }
-        }
+        $k2Floors = $overview['buildings'][0]['floors'] ?? [];
+        $nonConfirmed = array_filter($k2Floors, static fn($fl) => $fl['source_status'] !== 'confirmed');
 
         $this->assert(
             'TC-35',
-            'CampusMapSeeder initializes Gedung 1 (8 floors) and Gedung 2 (12 floors) with unique room codes per floor',
-            $seedSummary['buildings'] === 2
-                && $seedSummary['floors'] === 20
-                && $seedSummary['rooms'] > 100
-                && in_array('K1', $bCodes, true)
-                && in_array('K2', $bCodes, true)
-                && count($k2Floors) === 12,
-            '2 buildings, 20 floors, >100 rooms, K2 has 12 floors',
-            'buildings=' . $seedSummary['buildings'] . ', floors=' . $seedSummary['floors'] . ', rooms=' . $seedSummary['rooms']
+            'CampusMapSeeder initializes Gedung 2 Kampus K (12 floors) cleanly without placeholder statuses',
+            $seedSummary['buildings'] === 1
+                && $seedSummary['floors'] === 12
+                && $seedSummary['rooms'] > 120
+                && $bCodes === ['K2']
+                && count($k2Floors) === 12
+                && count($nonConfirmed) === 0,
+            'K2 building, 12 confirmed floors, >120 rooms',
+            'buildings=' . implode(',', $bCodes) . ', floors=' . count($k2Floors) . ', rooms=' . $seedSummary['rooms']
         );
 
-        $sketchFloorNums = [];
-        $placeholderFloorNums = [];
-        foreach ($k2Floors as $fl) {
-            if ($fl['source_status'] === 'reconstructed_from_sketch') {
-                $sketchFloorNums[] = (int)$fl['floor_number'];
-            } elseif ($fl['source_status'] === 'unverified_placeholder') {
-                $placeholderFloorNums[] = (int)$fl['floor_number'];
+        $classCountsConsistent = true;
+        foreach ([4, 5, 7, 8, 9, 10, 11] as $stdFl) {
+            $flData = CampusMap::getFloorPlan('K2', $stdFl);
+            $cls = array_values(array_filter($flData['rooms'] ?? [], static fn($r) => $r['category'] === 'classroom'));
+            if (count($cls) !== 9) {
+                $classCountsConsistent = false;
             }
         }
-        sort($sketchFloorNums);
-        sort($placeholderFloorNums);
+        $lt6 = CampusMap::getFloorPlan('K2', 6);
+        $lt6Cls = array_values(array_filter($lt6['rooms'] ?? [], static fn($r) => $r['category'] === 'classroom'));
+        $lt6Codes = array_column($lt6['rooms'] ?? [], 'room_code');
+        $lt3 = CampusMap::getFloorPlan('K2', 3);
+        $lt3Codes = array_column($lt3['rooms'] ?? [], 'room_code');
+        $lt3Cls = array_values(array_filter($lt3['rooms'] ?? [], static fn($r) => $r['category'] === 'classroom'));
 
         $this->assert(
             'TC-36',
-            'Gedung 2 strictly marks only supplied sketch floors (1,2,3,9,11,12) as reconstructed and keeps 4-8,10 as unverified_placeholder',
-            $sketchFloorNums === [1, 2, 3, 9, 11, 12] && $placeholderFloorNums === [4, 5, 6, 7, 8, 10],
-            'sketch=[1,2,3,9,11,12], placeholder=[4,5,6,7,8,10]',
-            'sketch=' . implode(',', $sketchFloorNums) . '; placeholder=' . implode(',', $placeholderFloorNums)
+            'Floors 4-11 enforce 5 West / 4 East classroom consistency, while Floor 6 has Bridge+8 classes and Floor 3 has Sekdos, Perpus, Praktikum & Musholla',
+            $classCountsConsistent
+                && count($lt6Cls) === 8
+                && in_array('K2-6JMB', $lt6Codes, true)
+                && count($lt3Cls) === 0
+                && in_array('K2-3JMB', $lt3Codes, true)
+                && in_array('K2-3SEK', $lt3Codes, true)
+                && in_array('K2-3LIB', $lt3Codes, true)
+                && in_array('K2-3PRK', $lt3Codes, true)
+                && in_array('K2-3MSH', $lt3Codes, true),
+            '4-11(excl 6)=9 classes; Lt6=Bridge+8 classes; Lt3=0 classes + Sekdos/Perpus/Praktikum/Musholla',
+            'consistent=' . ($classCountsConsistent ? 'yes' : 'no') . ', lt6Cls=' . count($lt6Cls) . ', lt3Cls=' . count($lt3Cls)
         );
 
-        $lt3 = CampusMap::getFloorPlan('K2', 3);
-        $lt3Codes = $lt3 ? array_column($lt3['rooms'], 'room_code') : [];
+        $lt1 = CampusMap::getFloorPlan('K2', 1);
+        $lt2 = CampusMap::getFloorPlan('K2', 2);
+        $lt12 = CampusMap::getFloorPlan('K2', 12);
+        $lt2Void = null;
+        foreach (($lt2['rooms'] ?? []) as $r) {
+            if ($r['room_code'] === 'K2-2VOID') {
+                $lt2Void = $r;
+            }
+        }
+        $lt12Stage = null;
+        foreach (($lt12['rooms'] ?? []) as $r) {
+            if ($r['room_code'] === 'K2-1202') {
+                $lt12Stage = $r;
+            }
+        }
+
         $this->assert(
             'TC-37',
-            'CampusMap::getFloorPlan(K2, 3) returns decoupled SVG wall/door/stair geometry and sketch rooms (2305, Musholla, Sekdos, Perpus)',
-            $lt3 !== null
-                && !empty($lt3['geometry']['walls'])
-                && !empty($lt3['geometry']['doors'])
-                && !empty($lt3['geometry']['stairs'])
-                && in_array('2305', $lt3Codes, true)
-                && in_array('K2-3MSH', $lt3Codes, true)
-                && in_array('K2-3SEK', $lt3Codes, true)
-                && in_array('K2-3LIB', $lt3Codes, true),
-            'Floor 3 geometry + 2305 + Musholla + Sekdos + Perpus loaded',
-            'codes=' . implode(',', $lt3Codes)
+            'Inverted-L footprint, facing elevator doors, Floor 2 Void Atrium, and Floor 12 Panggung Auditorium are properly modeled',
+            !empty($lt1['geometry']['footprintPolygon'])
+                && !empty($lt1['geometry']['outdoorLot'])
+                && !empty($lt1['geometry']['liftFacingDoors'])
+                && $lt2Void !== null && !empty($lt2Void['metadata']['is_void'])
+                && $lt12Stage !== null && $lt12Stage['category'] === 'stage' && str_contains($lt12Stage['room_name'], 'Panggung'),
+            'Inverted-L + outdoorLot + facing lifts + Lt2 Void Atrium + Lt12 Stage',
+            'void=' . ($lt2Void ? 'ok' : 'missing') . ', stage=' . ($lt12Stage['room_name'] ?? 'none')
         );
 
+        $resPanggung = CampusMap::searchRooms('panggung');
+        $resPerpus = CampusMap::searchRooms('perpus');
+        $resPraktikum = CampusMap::searchRooms('praktikum');
+        $resVoid = CampusMap::searchRooms('void');
         $res2305 = CampusMap::searchRooms('2305');
-        $resAud = CampusMap::searchRooms('auditorium');
-        $resElev = CampusMap::searchRooms('elevator');
-        $resK275 = CampusMap::searchRooms('K275');
-        $resK174 = CampusMap::searchRooms('K174');
         $this->assert(
             'TC-38',
-            'CampusMap::searchRooms resolves room IDs, English/Indonesian facility synonyms, and verified LEPKOM rooms across buildings',
-            !empty($res2305) && $res2305[0]['room_code'] === '2305' && (int)$res2305[0]['floor_number'] === 3
-                && !empty($resAud) && $resAud[0]['room_code'] === 'K2-1201'
-                && !empty($resElev) && $resElev[0]['category'] === 'elevator'
-                && !empty($resK275) && $resK275[0]['room_code'] === 'K275' && (int)$resK275[0]['floor_number'] === 7
-                && !empty($resK174) && $resK174[0]['building_code'] === 'K1' && (int)$resK174[0]['floor_number'] === 7,
-            '2305->Lt3, auditorium->Lt12, elevator->Lift, K275->K2 Lt7, K174->K1 Lt7',
-            '2305=' . count($res2305) . ', aud=' . count($resAud) . ', elev=' . count($resElev) . ', k275=' . count($resK275) . ', k174=' . count($resK174)
+            'CampusMap::searchRooms locates Panggung, Perpus, Praktikum, Void Atrium, and Ruangan 2305 across Gedung 2 floors',
+            !empty($resPanggung) && $resPanggung[0]['room_code'] === 'K2-1202'
+                && !empty($resPerpus) && $resPerpus[0]['room_code'] === 'K2-3LIB'
+                && !empty($resPraktikum) && $resPraktikum[0]['room_code'] === 'K2-3PRK'
+                && !empty($resVoid) && $resVoid[0]['room_code'] === 'K2-2VOID'
+                && !empty($res2305) && (int)$res2305[0]['floor_number'] === 3,
+            'panggung->K2-1202, perpus->K2-3LIB, praktikum->K2-3PRK, void->K2-2VOID, 2305->Lt3',
+            'panggung=' . count($resPanggung) . ', perpus=' . count($resPerpus) . ', prk=' . count($resPraktikum) . ', void=' . count($resVoid)
         );
 
         // Summary

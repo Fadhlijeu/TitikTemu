@@ -14,11 +14,8 @@ class MapController
     {
         $overview = CampusMap::getOverviewPayload();
 
-        $reqBuilding = strtoupper(trim((string)Request::get('building', 'K2')));
-        if (!in_array($reqBuilding, ['K1', 'K2'], true)) {
-            $reqBuilding = 'K2';
-        }
-        $reqFloor = max(1, (int)Request::get('floor', 3));
+        $reqBuilding = 'K2';
+        $reqFloor = max(1, min(12, (int)Request::get('floor', 3)));
         $reqRoomCode = trim((string)Request::get('room', ''));
         $reqView = trim((string)Request::get('view', 'campus'));
         if (!in_array($reqView, ['campus', 'building', 'floor'], true)) {

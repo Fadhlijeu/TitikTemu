@@ -8,11 +8,11 @@ $initialFloorJson = json_encode($initialFloor, JSON_UNESCAPED_UNICODE | JSON_UNE
   id="campus-map-app"
   data-api-url="<?= e(url('/api/map.php')) ?>"
   data-browse-url="<?= e(url('/browse.php')) ?>"
-  data-initial-building="<?= e($initialBuilding ?? 'K2') ?>"
+  data-initial-building="K2"
   data-initial-floor="<?= (int)($initialFloorNumber ?? 3) ?>"
   data-initial-room="<?= e($initialRoomCode ?? '') ?>"
   data-initial-view="<?= e($initialView ?? 'campus') ?>"
-  aria-label="Sistem Peta Kampus 3D dan Denah Lantai Interaktif Universitas Gunadarma Kampus K"
+  aria-label="Peta Kampus 3D dan Denah Lantai Interaktif Gedung 2 Universitas Gunadarma Kampus K"
 >
   <script type="application/json" id="campus-map-overview-data"><?= $overviewJson ?: '{}' ?></script>
   <script type="application/json" id="campus-map-initial-floor-data"><?= $initialFloorJson ?: '{}' ?></script>
@@ -28,7 +28,7 @@ $initialFloorJson = json_encode($initialFloor, JSON_UNESCAPED_UNICODE | JSON_UNE
         <span class="map-crumb-current" id="map-crumb-floor" hidden>Lantai 3</span>
       </nav>
       <div class="map-location-sub">
-        <span class="font-mono">Universitas Gunadarma • Jl. Kelapa Dua Raya No. 93</span>
+        <span class="font-mono">Gedung 2 Universitas Gunadarma • Jl. Kelapa Dua Raya No. 93</span>
       </div>
     </div>
 
@@ -46,7 +46,7 @@ $initialFloorJson = json_encode($initialFloor, JSON_UNESCAPED_UNICODE | JSON_UNE
 
     <div class="map-topbar-right">
       <div class="map-search-wrap">
-        <label for="map-room-search" class="visually-hidden">Cari ruangan atau fasilitas kampus</label>
+        <label for="map-room-search" class="visually-hidden">Cari ruangan atau fasilitas gedung 2</label>
         <span class="map-search-icon" aria-hidden="true">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="11" cy="11" r="8"></circle>
@@ -57,7 +57,7 @@ $initialFloorJson = json_encode($initialFloor, JSON_UNESCAPED_UNICODE | JSON_UNE
           type="search"
           id="map-room-search"
           class="form-control-modern map-search-input"
-          placeholder="Cari ruang (2305, Auditorium, K275, Toilet, Lift)..."
+          placeholder="Cari ruang (Auditorium, Panggung, Sekdos, Perpus, Praktikum, K2-401)..."
           autocomplete="off"
         >
         <div class="map-search-results" id="map-search-results" hidden role="listbox" aria-label="Hasil pencarian ruangan"></div>
@@ -67,41 +67,34 @@ $initialFloorJson = json_encode($initialFloor, JSON_UNESCAPED_UNICODE | JSON_UNE
 
   <!-- Main Workspace Canvas -->
   <div class="map-stage-workspace">
-    <!-- Floating Building Switcher (Desktop/Mobile accessible) -->
-    <aside class="map-contextual-left" aria-label="Pemilih gedung dan lantai">
+    <!-- Floating Building & Floor Dock -->
+    <aside class="map-contextual-left" aria-label="Pemilih lantai Gedung 2">
       <div class="map-dock-card">
-        <div class="map-dock-heading">Gedung Kampus K</div>
-        <div class="map-building-pills" role="group" aria-label="Pilih gedung">
-          <button type="button" class="map-bldg-btn" data-select-building="K1">
-            <span class="map-bldg-code">G1</span>
-            <span class="map-bldg-meta">
-              <strong>Gedung 1</strong>
-              <small>8 Lt • Placeholder</small>
-            </span>
-          </button>
+        <div class="map-dock-heading">Fokus Bangunan Aktif</div>
+        <div class="map-building-pills" role="group" aria-label="Gedung Kampus K">
           <button type="button" class="map-bldg-btn is-active" data-select-building="K2">
             <span class="map-bldg-code">G2</span>
             <span class="map-bldg-meta">
-              <strong>Gedung 2</strong>
-              <small>12 Lt • 6 Sketsa</small>
+              <strong>Gedung 2 Kampus K</strong>
+              <small>12 Lantai • Denah L-Terbalik</small>
             </span>
           </button>
         </div>
 
         <div class="map-floor-section" id="map-floor-dock" hidden>
           <div class="map-floor-dock-head">
-            <span class="map-dock-heading mb-0" id="map-floor-dock-title">Lantai Gedung 2</span>
+            <span class="map-dock-heading mb-0" id="map-floor-dock-title">Lantai 1 – 12</span>
             <button type="button" class="map-mini-btn" id="map-explode-btn" aria-pressed="false" title="Pisahkan lantai secara vertikal di 3D">
               Terurai
             </button>
           </div>
-          <div class="map-floor-list" id="map-floor-list" role="listbox" aria-label="Daftar lantai gedung"></div>
+          <div class="map-floor-list" id="map-floor-list" role="listbox" aria-label="Daftar lantai Gedung 2"></div>
           <div class="map-dock-actions">
             <button type="button" class="btn-tt btn-tt-primary btn-tt-sm w-100" id="map-enter-2d-btn">
-              Buka Denah 2D &rarr;
+              Buka Denah Lantai 3 &rarr;
             </button>
             <button type="button" class="btn-tt btn-tt-secondary btn-tt-sm w-100" data-map-nav="campus">
-              &larr; Kembali ke Kampus
+              &larr; Kembali ke 3D Kampus
             </button>
           </div>
         </div>
@@ -110,35 +103,45 @@ $initialFloorJson = json_encode($initialFloor, JSON_UNESCAPED_UNICODE | JSON_UNE
 
     <!-- Level A & B: 3D WebGL Viewport (+ WebGL Fallback) -->
     <div class="map-canvas-panel" id="map-3d-panel">
-      <canvas id="campus-webgl-canvas" aria-label="Visualisasi 3D Kampus K Universitas Gunadarma"></canvas>
+      <canvas id="campus-webgl-canvas" aria-label="Visualisasi 3D Gedung 2 Universitas Gunadarma Kampus K"></canvas>
       <div id="map-3d-labels-layer" class="map-3d-labels" aria-hidden="true"></div>
 
-      <!-- Fallback 2D Isometric Campus SVG when WebGL is unavailable -->
+      <!-- Subtle Compass Indicator on 3D Canvas -->
+      <div class="map-3d-compass" aria-hidden="true" title="Arah Mata Angin (Utara menghadap ke area lift/toilet)">
+        <svg width="46" height="46" viewBox="0 0 64 64">
+          <circle cx="32" cy="32" r="28" fill="rgba(255,255,255,0.92)" stroke="#cbd5e1" stroke-width="2" />
+          <polygon points="32,8 37,30 32,26 27,30" fill="#1d4ed8" />
+          <polygon points="32,56 37,34 32,38 27,34" fill="#94a3b8" />
+          <text x="32" y="18" text-anchor="middle" class="map-compass-n">U</text>
+          <text x="12" y="36" text-anchor="middle" class="map-compass-dir">B</text>
+          <text x="52" y="36" text-anchor="middle" class="map-compass-dir">T</text>
+          <text x="32" y="54" text-anchor="middle" class="map-compass-dir">S</text>
+        </svg>
+      </div>
+
+      <!-- Fallback 2D Isometric Architectural Diagram when WebGL is unavailable -->
       <div id="map-webgl-fallback" class="map-webgl-fallback" hidden>
         <div class="map-fallback-notice">
-          <span class="status-chip chip-pending font-mono">Mode 2D Isometrik (WebGL Tidak Tersedia)</span>
-          <p class="small tt-muted mb-0 mt-1">Perangkat menonaktifkan akselerasi WebGL; gunakan diagram gedung interaktif ini untuk membuka lantai &amp; denah 2D.</p>
+          <span class="status-chip chip-published font-mono">Diagram Arsitektural Gedung 2</span>
+          <p class="small tt-muted mb-0 mt-1">Klik Gedung 2 di bawah ini untuk memilih lantai dan membuka denah 2D interaktif.</p>
         </div>
-        <svg viewBox="0 0 800 460" class="map-iso-svg" role="img" aria-label="Diagram isometrik Gedung 1 dan Gedung 2 Kampus K">
+        <svg viewBox="0 0 800 460" class="map-iso-svg" role="img" aria-label="Diagram isometrik Gedung 2 Kampus K berbentuk L-terbalik">
           <defs>
-            <linearGradient id="isoGround" x1="0%" y1="0%" x2="100%" y2="100%">
+            <linearGradient id="isoGround2" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stop-color="#e5edf7" />
               <stop offset="100%" stop-color="#d2dfef" />
             </linearGradient>
           </defs>
-          <rect width="800" height="460" fill="url(#isoGround)" rx="16" />
-          <path d="M90 360 L710 360 L745 415 L55 415 Z" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1.5" />
-          <g class="map-iso-building" data-iso-building="K1" tabindex="0" role="button" aria-label="Pilih Gedung 1 (8 Lantai)">
-            <polygon points="175,180 285,150 285,330 175,360" fill="#2b5bb8" stroke="#0f2557" stroke-width="2" />
-            <polygon points="285,150 360,185 360,365 285,330" fill="#1e40af" stroke="#0f2557" stroke-width="2" />
-            <polygon points="175,180 285,150 360,185 250,215" fill="#93c5fd" stroke="#0f2557" stroke-width="2" />
-            <text x="267" y="135" text-anchor="middle" class="map-iso-title">Gedung 1 (8 Lt)</text>
-          </g>
+          <rect width="800" height="460" fill="url(#isoGround2)" rx="16" />
+          <path d="M90 365 L710 365 L745 415 L55 415 Z" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1.5" />
           <g class="map-iso-building" data-iso-building="K2" tabindex="0" role="button" aria-label="Pilih Gedung 2 (12 Lantai)">
-            <polygon points="445,95 570,60 570,325 445,360" fill="#1d4ed8" stroke="#061b4e" stroke-width="2" />
-            <polygon points="570,60 660,100 660,365 570,325" fill="#0f2a70" stroke="#061b4e" stroke-width="2" />
-            <polygon points="445,95 570,60 660,100 535,135" fill="#facc15" stroke="#061b4e" stroke-width="2" />
-            <text x="552" y="45" text-anchor="middle" class="map-iso-title">Gedung 2 (12 Lt)</text>
+            <!-- Tower main Lime-Sage + Terracotta top + Purple mullions + Blue Glass stair shaft -->
+            <polygon points="310,120 420,85 420,340 310,375" fill="#cbe5a8" stroke="#5a2f6e" stroke-width="3" />
+            <polygon points="420,85 520,130 520,385 420,340" fill="#a8cb80" stroke="#5a2f6e" stroke-width="3" />
+            <polygon points="310,120 420,85 420,160 310,195" fill="#e8a878" stroke="#5a2f6e" stroke-width="2" />
+            <polygon points="420,85 520,130 520,205 420,160" fill="#d9905c" stroke="#5a2f6e" stroke-width="2" />
+            <polygon points="275,130 310,120 310,375 275,385" fill="#3b82c4" stroke="#5a2f6e" stroke-width="2.5" />
+            <text x="405" y="62" text-anchor="middle" class="map-iso-title">Gedung 2 Kampus K (12 Lantai)</text>
           </g>
         </svg>
       </div>
@@ -157,18 +160,18 @@ $initialFloorJson = json_encode($initialFloor, JSON_UNESCAPED_UNICODE | JSON_UNE
     <!-- Level C: Interactive 2D Architectural SVG Floor Plan -->
     <div class="map-canvas-panel map-2d-panel" id="map-2d-panel" hidden>
       <div class="map-2d-status-bar" id="map-2d-status-bar">
-        <span class="status-chip chip-published font-mono" id="map-floor-source-badge">Direkonstruksi dari Sketsa</span>
-        <span class="map-2d-source-note" id="map-floor-source-note">Denah rekonstruksi aproksimatif.</span>
+        <span class="status-chip chip-published font-mono" id="map-floor-source-badge">Lantai 3</span>
+        <span class="map-2d-source-note" id="map-floor-source-note">Denah Lantai Gedung 2 Kampus K</span>
       </div>
 
       <div class="map-2d-svg-viewport" id="map-2d-viewport">
         <svg
           id="campus-floor-svg"
           class="map-floor-svg"
-          viewBox="0 0 1000 1200"
+          viewBox="0 0 1000 1240"
           preserveAspectRatio="xMidYMid meet"
           role="img"
-          aria-label="Denah Lantai Interaktif Kampus K"
+          aria-label="Denah Lantai Interaktif Gedung 2 Universitas Gunadarma Kampus K"
         ></svg>
       </div>
 
@@ -187,8 +190,8 @@ $initialFloorJson = json_encode($initialFloor, JSON_UNESCAPED_UNICODE | JSON_UNE
     <aside class="map-info-drawer" id="map-info-drawer" hidden aria-live="polite" aria-label="Informasi ruangan terpilih">
       <div class="map-info-head">
         <div>
-          <span class="font-mono map-room-code-badge" id="map-info-code">2305</span>
-          <span class="badge-tag ms-1" id="map-info-cat-badge">Ruang Kelas</span>
+          <span class="font-mono map-room-code-badge" id="map-info-code">K2-3SEK</span>
+          <span class="badge-tag ms-1" id="map-info-cat-badge">Ruangan / Sekdos</span>
         </div>
         <button type="button" class="map-close-btn" id="map-info-close" aria-label="Tutup panel informasi ruangan">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -198,7 +201,7 @@ $initialFloorJson = json_encode($initialFloor, JSON_UNESCAPED_UNICODE | JSON_UNE
         </button>
       </div>
 
-      <h2 class="h5 fw-bold font-display mt-2 mb-1" id="map-info-name">Ruang Kelas / Akademik 2305</h2>
+      <h2 class="h5 fw-bold font-display mt-2 mb-1" id="map-info-name">Sekretariat Dosen (Sekdos)</h2>
       <p class="small tt-muted mb-3" id="map-info-desc"></p>
 
       <dl class="map-info-specs">
@@ -212,11 +215,11 @@ $initialFloorJson = json_encode($initialFloor, JSON_UNESCAPED_UNICODE | JSON_UNE
         </div>
         <div class="map-spec-row">
           <dt>Kategori</dt>
-          <dd id="map-info-category">Ruang Kelas</dd>
+          <dd id="map-info-category">Ruangan / Sekdos</dd>
         </div>
         <div class="map-spec-row">
           <dt>Status</dt>
-          <dd id="map-info-status">Placeholder / Aproksimasi</dd>
+          <dd id="map-info-status">Tersedia</dd>
         </div>
       </dl>
 
@@ -231,16 +234,17 @@ $initialFloorJson = json_encode($initialFloor, JSON_UNESCAPED_UNICODE | JSON_UNE
   </div>
 
   <!-- Compact Bottom Architectural Legend -->
-  <footer class="map-legend-strip" aria-label="Legenda simbol dan status denah">
+  <footer class="map-legend-strip" aria-label="Legenda simbol denah lantai Gedung 2">
     <div class="map-legend-group">
-      <span class="map-legend-item"><i class="map-swatch map-swatch--class"></i>Kelas / Lab</span>
-      <span class="map-legend-item"><i class="map-swatch map-swatch--facility"></i>Lobi / Perpus / Musholla</span>
-      <span class="map-legend-item"><i class="map-swatch map-swatch--auditorium"></i>Auditorium</span>
+      <span class="map-legend-item"><i class="map-swatch map-swatch--class"></i>Kelas</span>
+      <span class="map-legend-item"><i class="map-swatch map-swatch--facility"></i>Praktikum / Perpus / Musholla</span>
+      <span class="map-legend-item"><i class="map-swatch map-swatch--auditorium"></i>Auditorium &amp; Panggung</span>
+      <span class="map-legend-item"><i class="map-swatch map-swatch--office"></i>Lobi / Security / Ruangan / Sekdos</span>
       <span class="map-legend-item"><i class="map-swatch map-swatch--core"></i>Lift / Tangga / Toilet</span>
-      <span class="map-legend-item"><i class="map-swatch map-swatch--placeholder"></i>Placeholder (Belum Survei)</span>
+      <span class="map-legend-item"><i class="map-swatch map-swatch--lot"></i>Tanah Kosong (Luar)</span>
     </div>
     <div class="map-legend-hint small font-mono">
-      Klik Gedung &bull; Pilih Lantai &bull; Klik Ruangan SVG
+      Bentuk L-Terbalik &bull; Utara di Atas &bull; Gedung 1 Tahap Berikutnya
     </div>
   </footer>
 </section>

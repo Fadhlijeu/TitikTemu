@@ -1094,7 +1094,12 @@ def run_interactive_checks(
         p.goto(f"{base_url}/map.php", wait_until="networkidle")
         time.sleep(0.35)
 
-        # Level B: Select Gedung 2 -> verify 12 floor buttons
+        # Verify Gedung 2 active, zero placeholder/sketch disclaimer labels
+        body_txt = p.locator("#campus-map-app").inner_text()
+        assert "Direkonstruksi" not in body_txt and "Placeholder" not in body_txt, (
+            "Found unexpected Direkonstruksi/Placeholder text in map UI"
+        )
+
         p.locator("[data-select-building='K2']").first.click()
         time.sleep(0.2)
         floor_btns = p.locator("[data-floor-btn]").count()
@@ -1106,42 +1111,45 @@ def run_interactive_checks(
         p.locator("#map-enter-2d-btn").first.click()
         time.sleep(0.25)
 
-        # Level D: Click room 2305 -> check selected state + drawer
-        room2305 = p.locator("#campus-floor-svg [data-room-code='2305']").first
-        assert room2305.count() == 1, "Room 2305 SVG element not found on Lantai 3"
-        room2305.click()
+        assert p.locator("#campus-floor-svg .map-svg-compass").count() == 1, "Compass Rose missing from 2D SVG"
+        assert p.locator("#campus-floor-svg [data-room-code='K2-3PRK']").count() == 1, "Ruang Praktikum missing on Lt 3"
+
+        # Level D: Click K2-3SEK -> check selected state + drawer
+        sek_el = p.locator("#campus-floor-svg [data-room-code='K2-3SEK']").first
+        sek_el.click()
         time.sleep(0.15)
-        is_selected = "is-selected" in (room2305.get_attribute("class") or "")
-        drawer_visible = p.locator("#map-info-drawer").first.is_visible()
-        info_code = p.locator("#map-info-code").first.inner_text()
-        assert is_selected and drawer_visible and info_code.strip() == "2305", (
-            f"Room 2305 selection failed (selected={is_selected}, drawer={drawer_visible}, code={info_code})"
-        )
+        assert "is-selected" in (sek_el.get_attribute("class") or ""), "K2-3SEK did not become selected"
+        assert p.locator("#map-info-drawer").first.is_visible(), "Room info drawer failed to open"
         p.screenshot(path=str(DEFAULT_OUT_DIR / "campus_map_2d_desktop.png"), full_page=False)
 
-        # Search jump: search "auditorium" -> click result -> lands on Floor 12 Auditorium
-        p.locator("#map-room-search").fill("auditorium")
+        # Search jump: search "panggung" -> click result -> lands on Floor 12 Panggung Auditorium
+        p.locator("#map-room-search").fill("panggung")
         time.sleep(0.45)
         p.locator(".map-search-item").first.click()
         time.sleep(0.25)
         jumped_code = p.locator("#map-info-code").first.inner_text().strip()
         jumped_floor = p.locator("#map-info-floor").first.inner_text().strip()
-        assert jumped_code == "K2-1201" and "12" in jumped_floor, (
+        assert jumped_code == "K2-1202" and "12" in jumped_floor, (
             f"Search jump failed: code={jumped_code}, floor={jumped_floor}"
         )
+        p.screenshot(path=str(DEFAULT_OUT_DIR / "campus_map_lt12_desktop.png"), full_page=False)
 
-        # Verify Lantai 7 shows UNVERIFIED / PLACEHOLDER + K275
-        p.locator("[data-floor-btn='7']").first.click()
+        # Verify Lantai 2 Void Atrium & Lantai 4 9-classroom consistency
+        p.locator("[data-floor-btn='2']").first.click()
         time.sleep(0.25)
-        badge_txt = p.locator("#map-floor-source-badge").first.inner_text()
-        assert "Placeholder" in badge_txt, f"Expected Placeholder badge on Lt 7, got {badge_txt}"
-        assert p.locator("#campus-floor-svg [data-room-code='K275']").count() == 1, "Missing LEPKOM K275 on Lt 7"
+        assert p.locator("#campus-floor-svg [data-room-code='K2-2VOID']").count() == 1, "Missing Void Atrium on Lt 2"
+
+        p.locator("[data-floor-btn='4']").first.click()
+        time.sleep(0.25)
+        cls4 = p.locator("#campus-floor-svg .map-svg-room--classroom").count()
+        assert cls4 == 9, f"Expected 9 classrooms on Lantai 4, got {cls4}"
+        p.screenshot(path=str(DEFAULT_OUT_DIR / "campus_map_lt4_desktop.png"), full_page=False)
 
         assert not map_errors, f"Campus map runtime console/page errors: {map_errors}"
         checks.append({
             "name": "campus_map_interactive_flow",
             "passed": True,
-            "detail": f"K2 floors={floor_btns}, selected=2305, search_jump=K2-1201, lt7_placeholder=verified",
+            "detail": f"K2 floors={floor_btns}, compass+lt3_prk=ok, search_jump=K2-1202, lt2_void=ok, lt4_classes={cls4}",
         })
         ctx.close()
     except Exception as exc:
