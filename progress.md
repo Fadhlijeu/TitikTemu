@@ -334,6 +334,31 @@
   - **UI & Motion Audit (`scripts/capture_ui_review.py`)**: Static **PASS** (`0` violations, `0` UI emojis, `0` inline style/handlers); Playwright Chrome **44/44** rute **PASS**; **9/9** narrow mobile `320x720` (`overflow=0px`) **PASS**; **6/6** interactive checks **PASS**.
   - **Visual Inspection**: Meninjau langsung hasil render `landing_desktop.png`, `landing_full_desktop.png`, `browse_desktop.png`, `student_report_create_lost_desktop.png`, dan dropdown terbuka di Chromium.
 
+---
+
+### SESSION 010 — 2026-11-27
+
+**Agent**: Antigravity Principal Design Engineer & Full-Stack Architect  
+**Task**: Upgrade physics scroll glide, penguatan animasi scroll reveal, animasi hero gaya kartu poker disebar dealer dari samping dengan **0% objek saling menindih**, serta penggantian aset foto cutout pengguna + PSD layer transparan dengan pencahayaan terarah menghadap teks `titiktemu`.
+
+#### Actions Taken
+- ✅ **Integrasi Aset Baru & Pencahayaan Terarah Menghadap `titiktemu` ([cutout_pipeline.py](file:///d:/PROJECT/TitikTemu/scripts/cutout_pipeline.py)):**
+  - Mengekstrak layer alfa transparan langsung (`psd-tools`) dari arsip PSD pengguna (`tumbler.png` botol biru dengan pegangan + `smartwatch.png` tali hitam layar warna-warni) dan memproses foto pengguna baru (`headphones.png` putih-coklat emas, `wallet.png` dompet kulit hitam, `smartkeys.png` kunci lipat, serta `hand_key.png` tangan memegang USB key rata kiri), sekaligus mempertahankan `laptop.png`.
+  - Menambahkan pencahayaan terarah `light_side` (`right` untuk seluruh benda di kiri stage, `left` untuk benda di kanan stage) beserta *directional warm rim light* agar sisi terang setiap objek menghadap sumber cahaya pusat (`titiktemu`).
+- ✅ **Animasi Kartu Poker Dealer & Tata Letak 0% Tumpang-Tindih ([home.php](file:///d:/PROJECT/TitikTemu/app/Views/public/home.php), [main.css](file:///d:/PROJECT/TitikTemu/public/assets/css/main.css)):**
+  - Mengganti keyframe masuk menjadi `tt-deal-{left,right}-{arc,slide,valley,card}` bergaya tebaran kartu dealer dari samping dengan *stagger* sekuensial (`80ms–520ms`).
+  - Menempatkan ke-7 slot cutout pada koordinat terpisah (`ITEM_OVERLAPS: []` diverifikasi Playwright pada viewport `1440x900`), dengan `tumbler.png` dan `smartwatch.png` di layer `z-index: 2` mengintip dari balik punggung Gunung Bromo (`z-index: 3`) serta `hand_key.png` menempel rata tepi kiri layar.
+- ✅ **Lenis-Style Exponential Glide Scroll & Noticeable Scroll Reveals ([main.js](file:///d:/PROJECT/TitikTemu/public/assets/js/main.js), [main.css](file:///d:/PROJECT/TitikTemu/public/assets/css/main.css)):**
+  - Memperbarui `initSmoothScroll()` memakai peluruhan eksponensial ternormalisasi frame rate (`1 - Math.exp(-6.0 * dt)` + `html.is-smooth-scroll { scroll-behavior: auto; }`) sehingga scroll roda mouse meluncur (*glide*) halus di `60Hz/120Hz/144Hz`.
+  - Meningkatkan kejelasan visual `[data-reveal]` (`46px` translasi vertikal + `scale(0.95) -> 1`, `720ms` *deceleration*, `foldLine = 0.78 * innerHeight`, `rootMargin: -70px`) beserta fallback `scroll` listener.
+- ✅ **Hasil Verifikasi Menyeluruh (After Final Edit):**
+  - **Overlap Bounding-Box Audit (Playwright `1440x900`)**: `0` overlap antar ke-7 objek hero (`OVERLAP_CHECK: []`).
+  - **Smooth Glide & Scroll Reveal Telemetry**: Wheel delta `500px` meluncur halus across `192 -> 365 -> 471 -> 540 -> 567` dan seluruh target di bawah *fold* bertransisi ke `.is-revealed` saat discroll.
+  - **PHP Lint & Integration Tests**: `0` syntax error; `tests/run_tests.php` **34 / 34 PASS (100%)**.
+  - **HTTP E2E (`tests/e2e/run_e2e.py --reseed`)**: **17 / 17 PASS** (`AppLog delta bytes: 0`, `AppLog errors: 0`).
+  - **Static & Playwright Visual Matrix (`scripts/capture_ui_review.py`)**: Static **PASS** (`0` violations); Chrome **44 / 44** rute **PASS**; **9 / 9** narrow `320x720` (`overflow=0px`) **PASS**; **6 / 6** interactive checks **PASS**.
+
+
 
 
 

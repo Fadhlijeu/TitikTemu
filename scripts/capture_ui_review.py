@@ -833,9 +833,9 @@ def verify_single_route(
                         await new Promise(r => setTimeout(r, 90));
                     }
                     window.scrollTo(0, maxY);
-                    await new Promise(r => setTimeout(r, 220));
+                    await new Promise(r => setTimeout(r, 980));
                     window.scrollTo(0, 0);
-                    await new Promise(r => setTimeout(r, 220));
+                    await new Promise(r => setTimeout(r, 250));
                 }"""
             )
             page.screenshot(path=str(out_dir / "landing_full_desktop.png"), full_page=True)

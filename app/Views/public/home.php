@@ -7,7 +7,7 @@ $activityList = $recentActivities ?? [];
 
 <!-- 1. Atmospheric Mixed-Media Collage Hero -->
 <section class="collage-stage" aria-label="Panggung Pencarian Barang Kampus">
-  <!-- Plane 2: Objects Partially Occluded Behind Volcanic Ridges -->
+  <!-- Plane 2: Objects Partially Occluded Behind Volcanic Ridges (Center-Facing Light) -->
   <div class="collage-stage-bg-objs" aria-hidden="true">
     <figure class="collage-obj-slot collage-obj-slot--behind-tumbler">
       <img
@@ -15,7 +15,7 @@ $activityList = $recentActivities ?? [];
         alt=""
         class="collage-obj"
         data-parallax-depth="12"
-        data-base-rotate="13deg"
+        data-base-rotate="10deg"
       >
     </figure>
     <figure class="collage-obj-slot collage-obj-slot--behind-watch">
@@ -37,58 +37,58 @@ $activityList = $recentActivities ?? [];
     aria-hidden="true"
   >
 
+  <!-- Plane 4-7: Zero-Overlap Poker-Dealt Side Objects Facing Light from `titiktemu` -->
+  <div class="collage-stage-fg-objs" aria-hidden="true">
+    <figure class="collage-obj-slot collage-obj-slot--headphones">
+      <img
+        src="<?= asset('images/cutouts/headphones.png') ?>"
+        alt=""
+        class="collage-obj"
+        data-parallax-depth="-18"
+        data-base-rotate="-8deg"
+      >
+    </figure>
+    <figure class="collage-obj-slot collage-obj-slot--hand-key">
+      <img
+        src="<?= asset('images/cutouts/hand_key.png') ?>"
+        alt=""
+        class="collage-obj"
+        data-parallax-depth="-14"
+        data-base-rotate="6deg"
+      >
+    </figure>
+    <figure class="collage-obj-slot collage-obj-slot--keys">
+      <img
+        src="<?= asset('images/cutouts/smartkeys.png') ?>"
+        alt=""
+        class="collage-obj"
+        data-parallax-depth="-16"
+        data-base-rotate="-10deg"
+      >
+    </figure>
+    <figure class="collage-obj-slot collage-obj-slot--laptop">
+      <img
+        src="<?= asset('images/cutouts/laptop.png') ?>"
+        alt=""
+        class="collage-obj"
+        data-parallax-depth="16"
+        data-base-rotate="-6deg"
+      >
+    </figure>
+    <figure class="collage-obj-slot collage-obj-slot--wallet">
+      <img
+        src="<?= asset('images/cutouts/wallet.png') ?>"
+        alt=""
+        class="collage-obj"
+        data-parallax-depth="-20"
+        data-base-rotate="8deg"
+      >
+    </figure>
+  </div>
+
   <div class="collage-stage-inner">
     <div class="collage-wordmark-wrap">
-      <!-- Midground Real Products Overlapping Mountains Behind Wordmark -->
-      <figure class="collage-obj-slot collage-obj-slot--headphones" aria-hidden="true">
-        <img
-          src="<?= asset('images/cutouts/headphones.png') ?>"
-          alt=""
-          class="collage-obj"
-          data-parallax-depth="-18"
-          data-base-rotate="-12deg"
-        >
-      </figure>
-      <figure class="collage-obj-slot collage-obj-slot--laptop" aria-hidden="true">
-        <img
-          src="<?= asset('images/cutouts/laptop.png') ?>"
-          alt=""
-          class="collage-obj"
-          data-parallax-depth="16"
-          data-base-rotate="11deg"
-        >
-      </figure>
-
       <h1 class="collage-wordmark hero-title">titik<span class="collage-dot">temu</span></h1>
-
-      <!-- Foreground Real Products Entering from Edges Over Mountains -->
-      <figure class="collage-obj-slot collage-obj-slot--keys" aria-hidden="true">
-        <img
-          src="<?= asset('images/cutouts/smartkeys.png') ?>"
-          alt=""
-          class="collage-obj"
-          data-parallax-depth="-14"
-          data-base-rotate="-16deg"
-        >
-      </figure>
-      <figure class="collage-obj-slot collage-obj-slot--ktm" aria-hidden="true">
-        <img
-          src="<?= asset('images/cutouts/ktm_lanyard.png') ?>"
-          alt=""
-          class="collage-obj"
-          data-parallax-depth="-16"
-          data-base-rotate="-9deg"
-        >
-      </figure>
-      <figure class="collage-obj-slot collage-obj-slot--wallet" aria-hidden="true">
-        <img
-          src="<?= asset('images/cutouts/wallet.png') ?>"
-          alt=""
-          class="collage-obj"
-          data-parallax-depth="-20"
-          data-base-rotate="10deg"
-        >
-      </figure>
     </div>
 
     <p class="collage-lead hero-lead">

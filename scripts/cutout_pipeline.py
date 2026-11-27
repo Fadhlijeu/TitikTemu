@@ -75,18 +75,21 @@ def grade_and_highlight_object(
     exposure: float = 1.0,
     vibrance: float = 1.15,
     rim_strength: float = 0.28,
+    light_side: str = "right",
 ) -> np.ndarray:
     """
     Editorial color grading matching TitikTemu's twilight horizon:
     - Shadow depth retention + gentle S-curve film roll-off
+    - Directional falloff & key-light facing center text `titiktemu`
+      (light_side='right' for left-side objects; 'left' for right-side objects)
     - Cool midnight-cobalt shadow tint paired with golden sunset highlight kiss
-    - Directional top-right backlit rim glow around object boundary
+    - Directional backlit rim glow along silhouette facing `titiktemu`
     - Crisp detail unsharp mask
     """
     rgb_f = rgba[:, :, :3].astype(np.float32) * exposure
     alpha = rgba[:, :, 3].astype(np.float32) / 255.0
 
-    # Mild auto-levels stretch within 1st..99.5th opaque percentile
+    # Mild auto-levels stretch within 1.5..99th opaque percentile
     fg_px = alpha > 0.6
     if np.any(fg_px):
         lum_fg = 0.299 * rgb_f[:, :, 0] + 0.587 * rgb_f[:, :, 1] + 0.114 * rgb_f[:, :, 2]
@@ -105,25 +108,45 @@ def grade_and_highlight_object(
     lab[:, :, 2] = 128.0 + (lab[:, :, 2] - 128.0) * vibrance
     rgb_f = cv2.cvtColor(np.clip(lab, 0, 255).astype(np.uint8), cv2.COLOR_LAB2RGB).astype(np.float32)
 
+    # Directional lighting toward `titiktemu` center wordmark
+    h, w = alpha.shape
+    xs_fg = np.where(alpha.max(axis=0) > 0.15)[0]
+    x0, x1 = (int(xs_fg[0]), int(xs_fg[-1])) if len(xs_fg) else (0, w - 1)
+    span_x = max(1, x1 - x0)
+    xx = np.clip((np.arange(w, dtype=np.float32)[None, :] - x0) / span_x, 0.0, 1.0)
+
+    if light_side == "left":
+        dir_factor = 1.0 - xx  # 1 at left edge (facing titiktemu), 0 at outer right
+        light_vec_x = -0.82
+    elif light_side == "right":
+        dir_factor = xx        # 1 at right edge (facing titiktemu), 0 at outer left
+        light_vec_x = 0.82
+    else:
+        dir_factor = np.full((1, w), 0.5, dtype=np.float32)
+        light_vec_x = 0.72
+
+    # Smooth illumination falloff: facing side boosted & warmed, away side sculpted into depth shadow
+    gain = (0.84 + 0.32 * dir_factor)[:, :, None]
+    rgb_f = rgb_f * gain + (dir_factor[:, :, None] * np.array([12.0 * warmth, 6.5 * warmth, -2.5], dtype=np.float32))
+    rgb_f += ((1.0 - dir_factor)[:, :, None] * np.array([-4.0, -1.0, 8.0], dtype=np.float32))
+
     # Split toning: cool cobalt deep shadows + warm sunset highlights
     lum = (0.299 * rgb_f[:, :, 0] + 0.587 * rgb_f[:, :, 1] + 0.114 * rgb_f[:, :, 2]) / 255.0
     shad_w = np.clip((0.42 - lum) / 0.42, 0.0, 1.0)[:, :, None]
     high_w = np.clip((lum - 0.48) / 0.52, 0.0, 1.0)[:, :, None]
-
-    # Cool shadow lift (+cobalt) and sunset amber highlight tint
     rgb_f += shad_w * np.array([-3.0, -1.0, 7.5], dtype=np.float32)
-    rgb_f += high_w * np.array([10.0 * warmth, 4.5 * warmth, -6.5 * warmth], dtype=np.float32)
+    rgb_f += high_w * np.array([9.0 * warmth, 4.0 * warmth, -6.0 * warmth], dtype=np.float32)
 
-    # Directional golden specular rim light along upper-right silhouette contour
+    # Directional golden specular rim light on contour edge facing `titiktemu`
     if rim_strength > 0:
         inner = cv2.erode((alpha > 0.5).astype(np.uint8), np.ones((7, 7), np.uint8), iterations=1).astype(np.float32)
         rim_band = np.clip(alpha - cv2.GaussianBlur(inner, (9, 9), 2.8), 0.0, 1.0)
         gy, gx = np.gradient(alpha)
-        # Normal pointing out of silhouette toward light at top-right (+x, -y) -> gradient points INWARD,
-        # so light hits where (-gx * 0.7 + gy * 0.7) > 0
-        light_facing = np.clip((-gx * 0.72 + gy * 0.70) * 1.8 + 0.15, 0.0, 1.0)
+        # Normal points out (-gx, -gy); dot with vector toward light center (light_vec_x, -0.35)
+        dot_light = (-gx * light_vec_x + gy * 0.35)
+        light_facing = np.clip(dot_light * 2.0 + 0.08, 0.0, 1.0) * (0.35 + 0.65 * dir_factor)
         rim_mask = cv2.GaussianBlur(rim_band * light_facing, (5, 5), 1.4)[:, :, None]
-        rim_col = np.array([255.0, 224.0, 152.0], dtype=np.float32)
+        rim_col = np.array([255.0, 228.0, 158.0], dtype=np.float32)
         rgb_f = rgb_f * (1.0 - rim_mask * rim_strength) + (255.0 - (255.0 - rgb_f) * (1.0 - rim_col / 255.0)) * (rim_mask * rim_strength)
 
     # Subtle micro-sharpening (unsharp mask)
@@ -142,27 +165,62 @@ def process_cutout(
     *,
     crop_box: tuple[float, float, float, float] | None = None,
     rotate_deg: float = 0.0,
+    flip_x: bool = False,
+    flush_left: bool = False,
+    light_side: str = "right",
     max_dim: int = 760,
     warmth: float = 1.0,
     exposure: float = 1.0,
     vibrance: float = 1.16,
-    rim_strength: float = 0.28,
+    rim_strength: float = 0.32,
     alpha_erode: int = 5,
     mode: str = "rembg",
     clear_enclosed_white: bool = False,
     clear_headband_cavity: bool = False,
+    clear_pale_shadow: bool = False,
 ) -> tuple[int, int]:
-    im = ImageOps.exif_transpose(Image.open(src_path)).convert("RGBA")
+    if mode == "psd_pixel":
+        from psd_tools import PSDImage
+        psd = PSDImage.open(src_path)
+        pix_layers = [l for l in psd if l.kind == "pixel" and l.visible]
+        layer = pix_layers[0] if pix_layers else psd[-1]
+        im = layer.composite().convert("RGBA")
+    else:
+        im = ImageOps.exif_transpose(Image.open(src_path)).convert("RGBA")
+
     if crop_box is not None:
         w0, h0 = im.size
         im = im.crop((int(w0 * crop_box[0]), int(h0 * crop_box[1]), int(w0 * crop_box[2]), int(h0 * crop_box[3])))
+    if flip_x:
+        im = ImageOps.mirror(im)
     if rotate_deg:
         im = im.rotate(rotate_deg, resample=Image.Resampling.BICUBIC, expand=True)
 
     if max(im.size) > 1200:
         im.thumbnail((1200, 1200), Image.Resampling.LANCZOS)
 
-    if mode == "macbook_clean":
+    if mode == "rgba_existing" or mode == "psd_pixel":
+        arr = np.array(im, dtype=np.uint8)
+    elif mode == "hand_sleeve":
+        # Preserve bright white knit sleeve connected at far-left edge against mid-grey backdrop (~205 lum)
+        cut = remove(im, session=get_session(), alpha_matting=True, alpha_matting_foreground_threshold=238, alpha_matting_background_threshold=18, alpha_matting_erode_size=3, post_process_mask=True)
+        arr = np.array(cut, dtype=np.uint8)
+        rgb = np.array(im.convert("RGB"), dtype=np.float32)
+        bg_sample = rgb[:40, -120:].mean(axis=(0, 1))
+        h_s, w_s = rgb.shape[:2]
+        lum_bg = float(bg_sample.mean())
+        lum_px = rgb.mean(axis=2)
+        sat_px = rgb.max(axis=2) - rgb.min(axis=2)
+        xx_s = np.linspace(0.0, 1.0, w_s, dtype=np.float32)[None, :]
+        yy_s = np.linspace(0.0, 1.0, h_s, dtype=np.float32)[:, None]
+        sleeve_candidate = (xx_s < 0.30) & (yy_s > 0.34) & ((lum_px > lum_bg + 12.0) | (sat_px > 18.0))
+        sleeve_mask = cv2.morphologyEx(sleeve_candidate.astype(np.uint8) * 255, cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8))
+        num_l, labels, stats, _ = cv2.connectedComponentsWithStats((sleeve_mask > 0).astype(np.uint8), connectivity=8)
+        target_lbl = labels[h_s - 4, 4]
+        if target_lbl > 0:
+            sleeve_clean = cv2.GaussianBlur((labels == target_lbl).astype(np.float32) * 255.0, (5, 5), 1.0)
+            arr[:, :, 3] = np.maximum(arr[:, :, 3], np.clip(sleeve_clean, 0, 255).astype(np.uint8))
+    elif mode == "macbook_clean":
         # Clean isolated studio laptop silhouette (fills glossy display contrast cleanly via GrabCut + floodfill)
         bgr = cv2.cvtColor(np.array(im.convert("RGB")), cv2.COLOR_RGB2BGR)
         h, w = bgr.shape[:2]
@@ -257,24 +315,34 @@ def process_cutout(
         pure_white = (arr[:, :, 0] > 236) & (arr[:, :, 1] > 236) & (arr[:, :, 2] > 236)
         arr[pure_white, 3] = 0
 
+    if clear_pale_shadow:
+        # Remove neutral bright/grey soft studio drop shadows from semi-opaque outer edges
+        rgb_u = arr[:, :, :3].astype(np.float32)
+        ch_spread = rgb_u.max(axis=2) - rgb_u.min(axis=2)
+        lum_u = rgb_u.mean(axis=2)
+        pale_neutral = (lum_u > 195.0) & (ch_spread < 16.0) & (arr[:, :, 3] < 245)
+        arr[pale_neutral, 3] = 0
+
     if clear_headband_cavity:
-        # Remove inner wooden table center trapped inside Sennheiser headband arch
+        # Remove inner enclosed studio backdrop trapped inside headphone headband arch
         bgr_c = arr[:, :, :3][:, :, ::-1]
         h, w = bgr_c.shape[:2]
-        seed_patch = cv2.cvtColor(bgr_c[int(h * 0.24) : int(h * 0.36), int(w * 0.42) : int(w * 0.58)], cv2.COLOR_BGR2LAB).astype(np.float32)
-        mean_wood = seed_patch.reshape(-1, 3).mean(axis=0)
+        seed_patch = cv2.cvtColor(bgr_c[int(h * 0.20) : int(h * 0.34), int(w * 0.38) : int(w * 0.62)], cv2.COLOR_BGR2LAB).astype(np.float32)
+        mean_bg = seed_patch.reshape(-1, 3).mean(axis=0)
         lab_full = cv2.cvtColor(bgr_c, cv2.COLOR_BGR2LAB).astype(np.float32)
         hsv_full = cv2.cvtColor(bgr_c, cv2.COLOR_BGR2HSV).astype(np.float32)
-        d_wood = np.linalg.norm(lab_full - mean_wood[None, None, :], axis=2)
-        # Protect black dark cushions & aluminum arcs while cleaning inner warm wooden table
-        is_dark_body = hsv_full[:, :, 2] < 72
-        hole = ((d_wood < 44.0) & (~is_dark_body) & (arr[:, :, 3] > 10)).astype(np.uint8) * 255
+        d_bg = np.linalg.norm(lab_full - mean_bg[None, None, :], axis=2)
+        # For warm/light headphones: clean flat near-white enclosed studio gap without hurting creamy leather
+        lum_c = bgr_c.mean(axis=2)
+        sat_c = hsv_full[:, :, 1]
+        is_flat_white_hole = ((d_bg < 22.0) | ((lum_c > 242.0) & (sat_c < 14.0))) & (arr[:, :, 3] > 10)
+        hole = is_flat_white_hole.astype(np.uint8) * 255
         ff = np.zeros((h + 2, w + 2), np.uint8)
-        for sx, sy in [(int(w * 0.48), int(h * 0.32)), (int(w * 0.50), int(h * 0.44)), (int(w * 0.50), int(h * 0.56))]:
+        for sx, sy in [(int(w * 0.48), int(h * 0.28)), (int(w * 0.50), int(h * 0.36))]:
             if hole[sy, sx] == 255:
                 cv2.floodFill(hole, ff, (sx, sy), 128)
-        clean_cavity = cv2.dilate((hole == 128).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
-        arr[clean_cavity & (~is_dark_body), 3] = 0
+        clean_cavity = (hole == 128)
+        arr[clean_cavity, 3] = 0
 
     # Keep only meaningful contiguous components (drop stray speckles < 2.5% area)
     bin_mask = (arr[:, :, 3] > 32).astype(np.uint8)
@@ -294,6 +362,7 @@ def process_cutout(
         exposure=exposure,
         vibrance=vibrance,
         rim_strength=rim_strength,
+        light_side=light_side,
     )
 
     pil = Image.fromarray(arr, mode="RGBA")
@@ -301,7 +370,8 @@ def process_cutout(
     if bbox:
         pad = 10
         x0, y0, x1, y1 = bbox
-        pil = pil.crop((max(0, x0 - pad), max(0, y0 - pad), min(pil.width, x1 + pad), min(pil.height, y1 + pad)))
+        x_left = x0 if flush_left else max(0, x0 - pad)
+        pil = pil.crop((x_left, max(0, y0 - pad), min(pil.width, x1 + pad), min(pil.height, y1 + pad)))
 
     if max(pil.size) > max_dim:
         pil.thumbnail((max_dim, max_dim), Image.Resampling.LANCZOS)
@@ -467,5 +537,68 @@ def main() -> None:
     print("AUDIT SHEET SAVED:", sheet_out)
 
 
+def run_user_assets_refresh() -> None:
+    """Process user-provided PSD/PNG/JPG hero cutouts with center-facing directional light toward `titiktemu`."""
+    import shutil
+
+    art = pathlib.Path(r"C:\Users\fadhl\.gemini\antigravity\brain\9504d467-fe68-4918-92f2-9a27857dbed3")
+    uploads = art / ".user_uploaded"
+    zips = art / "scratch" / "user_assets"
+    scratch = art / "scratch"
+
+    # Preserve clean laptop original before applying center-left directional light toward `titiktemu`
+    laptop_dst = OUT_DIR / "laptop.png"
+    laptop_bak = scratch / "laptop_orig.png"
+    if not laptop_bak.exists() and laptop_dst.exists():
+        shutil.copy2(laptop_dst, laptop_bak)
+
+    jobs: list[tuple[str, pathlib.Path, dict[str, Any]]] = [
+        # Left side of `titiktemu` -> light comes from RIGHT
+        ("headphones", uploads / "media_1795766947471_f20121c5.jpg", {"light_side": "right", "warmth": 1.15, "vibrance": 1.18, "rim_strength": 0.34, "clear_headband_cavity": True, "clear_pale_shadow": True}),
+        ("hand_key", uploads / "media_1795766963117_eeb83ebb.jpg", {"mode": "rembg", "crop_box": (0.04, 0.22, 0.70, 0.99), "rotate_deg": -14.0, "light_side": "right", "flush_left": True, "warmth": 1.10, "vibrance": 1.16, "rim_strength": 0.30, "alpha_erode": 4}),
+        ("tumbler", zips / "bottle_zip" / "0d41b596-b0b7-4f99-b668-5db00bf8d8db.psd", {"mode": "psd_pixel", "flip_x": True, "light_side": "right", "warmth": 1.12, "vibrance": 1.16, "rim_strength": 0.34}),
+        ("smartkeys", uploads / "media_1795766704648_1e141d41.png", {"flip_x": True, "light_side": "right", "warmth": 1.10, "exposure": 1.05, "vibrance": 1.12, "rim_strength": 0.34, "clear_pale_shadow": True, "alpha_erode": 4}),
+        # Right side of `titiktemu` -> light comes from LEFT
+        ("laptop", laptop_bak, {"mode": "rgba_existing", "light_side": "left", "warmth": 1.12, "exposure": 1.04, "vibrance": 1.14, "rim_strength": 0.34}),
+        ("smartwatch", zips / "watch_zip" / "d4926c28-5d0a-4ee1-a6ce-baebcc740c7d.psd", {"mode": "psd_pixel", "light_side": "left", "warmth": 1.12, "vibrance": 1.20, "rim_strength": 0.34}),
+        ("wallet", uploads / "media_1795766958223_aeaa051e.jpg", {"crop_box": (0.14, 0.48, 0.86, 0.92), "light_side": "left", "warmth": 1.12, "exposure": 1.08, "vibrance": 1.14, "rim_strength": 0.36, "clear_pale_shadow": True, "alpha_erode": 3}),
+    ]
+
+    results = []
+    for name, src, kw in jobs:
+        dst = OUT_DIR / f"{name}.png"
+        sz = process_cutout(src, dst, **kw)
+        results.append((name, dst, sz))
+        print(f"USER CUTOUT OK: {name}.png -> {sz}")
+
+    # Visual checkerboard verification sheet for the 7 hero items
+    cols, rows, tw, th = 4, 2, 320, 270
+    sheet = Image.new("RGB", (cols * tw, rows * th), (240, 244, 248))
+    for idx, (name, pth, sz) in enumerate(results):
+        x0, y0 = (idx % cols) * tw, (idx // cols) * th
+        cell = Image.new("RGB", (tw, th), (255, 255, 255))
+        cd = ImageDraw.Draw(cell)
+        for cy in range(28, th, 16):
+            for cx in range(0, tw, 16):
+                if ((cx // 16) + (cy // 16)) % 2 == 0:
+                    cd.rectangle([cx, cy, cx + 15, cy + 15], fill=(224, 229, 236))
+        im = Image.open(pth).convert("RGBA")
+        im_fit = ImageOps.contain(im, (tw - 24, th - 48))
+        px = (tw - im_fit.width) // 2
+        py = 28 + (th - 34 - im_fit.height) // 2
+        cell.paste(im_fit, (px, py), im_fit)
+        cd.rectangle([0, 0, tw, 26], fill=(11, 24, 56))
+        cd.text((8, 7), f"{name} ({sz[0]}x{sz[1]})", fill=(250, 204, 21))
+        sheet.paste(cell, (x0, y0))
+
+    sheet_out = art / "cutout_audit_sheet.png"
+    sheet.save(sheet_out)
+    print("USER AUDIT SHEET SAVED:", sheet_out)
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    if "--user-refresh" in sys.argv:
+        run_user_assets_refresh()
+    else:
+        main()
