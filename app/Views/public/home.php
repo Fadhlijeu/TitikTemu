@@ -186,7 +186,7 @@ $activityList = $recentActivities ?? [];
     <div class="handover-seam-top"></div>
     <div class="handover-seam-bottom"></div>
   </div>
-  <div class="handover-seam-stage" data-reveal="scale">
+  <div class="handover-seam-stage" data-reveal="handover">
     <img
       src="<?= asset('images/cutouts/handover_tumbler.png') ?>"
       alt="Dua tangan menyerahkan dan menerima tumbler sebagai simbol rekonsiliasi Lost and Found TitikTemu"

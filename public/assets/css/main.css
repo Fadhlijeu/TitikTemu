@@ -1373,16 +1373,16 @@ textarea.form-control-modern {
 
 .collage-obj-slot--behind-tumbler {
   width: clamp(64px, 5.2vw, 78px);
-  bottom: 248px;
-  left: clamp(14%, 15.2vw, 17.5%);
+  bottom: 224px;
+  left: clamp(11.5%, 12.6vw, 14.2%);
   --tt-rot: 10deg;
   animation: tt-deal-left-valley 860ms cubic-bezier(0.18, 1.0, 0.28, 1) 420ms both;
 }
 
 .collage-obj-slot--behind-watch {
-  width: clamp(88px, 7.8vw, 114px);
-  bottom: 314px;
-  right: clamp(18.5%, 20.5vw, 22.5%);
+  width: clamp(84px, 7.4vw, 108px);
+  bottom: 254px;
+  right: clamp(11.5%, 12.6vw, 14%);
   --tt-rot: -8deg;
   animation: tt-deal-right-valley 880ms cubic-bezier(0.18, 1.0, 0.28, 1) 500ms both;
 }
@@ -1396,18 +1396,18 @@ textarea.form-control-modern {
 }
 
 .collage-obj-slot--notebook {
-  width: clamp(104px, 9.4vw, 136px);
-  top: 266px;
-  left: clamp(1.2%, 2vw, 2.8%);
+  width: clamp(100px, 8.8vw, 128px);
+  top: 274px;
+  left: clamp(1.2%, 1.8vw, 2.5%);
   --tt-rot: -12deg;
   animation: tt-deal-left-slide 860ms cubic-bezier(0.18, 1.0, 0.28, 1) 340ms both;
 }
 
 .collage-obj-slot--keys {
-  width: clamp(102px, 9.2vw, 134px);
-  bottom: 104px;
-  left: clamp(3.5%, 4.8vw, 6.2%);
-  --tt-rot: 8deg;
+  width: clamp(92px, 7.8vw, 114px);
+  top: 146px;
+  left: clamp(19.5%, 20.4vw, 21.8%);
+  --tt-rot: 10deg;
   animation: tt-deal-left-card 880ms cubic-bezier(0.18, 1.0, 0.28, 1) 600ms both;
 }
 
@@ -1420,26 +1420,29 @@ textarea.form-control-modern {
 }
 
 .collage-obj-slot--ktm {
-  width: clamp(114px, 10.4vw, 148px);
-  top: 262px;
-  right: clamp(1.2%, 2vw, 2.8%);
+  width: clamp(108px, 9.6vw, 138px);
+  top: 270px;
+  right: clamp(1.2%, 1.8vw, 2.4%);
   --tt-rot: -9deg;
   animation: tt-deal-right-arc 860ms cubic-bezier(0.18, 1.0, 0.28, 1) 460ms both;
 }
 
 .collage-obj-slot--earbuds {
-  width: clamp(92px, 8.2vw, 118px);
-  bottom: 106px;
-  right: clamp(3.2%, 4.6vw, 6%);
-  --tt-rot: 10deg;
+  width: clamp(82px, 7.2vw, 102px);
+  top: 138px;
+  right: clamp(19%, 20.2vw, 21.5%);
+  --tt-rot: -8deg;
   animation: tt-deal-right-card 880ms cubic-bezier(0.18, 1.0, 0.28, 1) 660ms both;
 }
 
-/* Hands-Exchanging Tumbler Seam between Stats Ribbon & Mosaic Grid */
+/* Hands-Exchanging Tumbler Seam Over Stats Ribbon & Mosaic Grid */
 .handover-seam {
   position: relative;
+  z-index: 12;
   width: 100%;
-  overflow: clip;
+  margin-top: clamp(-186px, -12.8vw, -64px);
+  overflow-x: clip;
+  overflow-y: visible;
   isolation: isolate;
 }
 
@@ -1454,7 +1457,7 @@ textarea.form-control-modern {
 
 .handover-seam-top {
   flex: 1 1 46%;
-  background: linear-gradient(180deg, #09132b 0%, #0d1c40 100%);
+  background: transparent;
 }
 
 .handover-seam-bottom {
@@ -1571,10 +1574,10 @@ textarea.form-control-modern {
   transform: scale(0.96);
 }
 
-/* Stats Strip anchored at base of Collage */
+/* Stats Strip anchored below Handover Arms */
 .stats-ribbon {
   position: relative;
-  z-index: 9;
+  z-index: 8;
   background: linear-gradient(180deg, #0c1c42 0%, #09132b 100%);
   color: #ffffff;
   border-top: 1px solid rgba(255, 255, 255, 0.16);
@@ -1584,7 +1587,7 @@ textarea.form-control-modern {
 .stats-ribbon-inner {
   max-width: var(--tt-container-max);
   margin: 0 auto;
-  padding: 1.15rem 1.5rem;
+  padding: 1.05rem 1.5rem clamp(3.8rem, 11.2vw, 10.2rem);
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1rem;
@@ -3430,6 +3433,13 @@ textarea.form-control-modern {
   transform: scale(0.93);
 }
 
+.js-reveal-ready [data-reveal="handover"] {
+  opacity: 0;
+  transform: translate3d(0, 78px, 0) scale(0.985);
+  transition: opacity 780ms cubic-bezier(0.22, 1, 0.36, 1),
+              transform 780ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .js-reveal-ready [data-reveal][data-reveal-delay="1"] { transition-delay: 80ms; }
 .js-reveal-ready [data-reveal][data-reveal-delay="2"] { transition-delay: 170ms; }
 .js-reveal-ready [data-reveal][data-reveal-delay="3"] { transition-delay: 260ms; }
@@ -3563,23 +3573,35 @@ textarea.form-control-modern {
   }
 
   .collage-obj-slot--notebook {
-    width: clamp(86px, 8.5vw, 112px);
+    width: clamp(82px, 8vw, 108px);
     top: 274px;
   }
 
   .collage-obj-slot--ktm {
-    width: clamp(96px, 9vw, 124px);
+    width: clamp(92px, 8.6vw, 118px);
     top: 274px;
   }
 
   .collage-obj-slot--behind-tumbler {
-    left: 13.5%;
-    bottom: 235px;
+    left: 11%;
+    bottom: 215px;
   }
 
   .collage-obj-slot--behind-watch {
-    right: 17%;
-    bottom: 292px;
+    right: 11%;
+    bottom: 245px;
+  }
+
+  .collage-obj-slot--keys {
+    width: clamp(78px, 7.2vw, 96px);
+    top: 142px;
+    left: 17.5%;
+  }
+
+  .collage-obj-slot--earbuds {
+    width: clamp(72px, 6.6vw, 88px);
+    top: 138px;
+    right: 17.5%;
   }
 }
 
@@ -3685,7 +3707,7 @@ textarea.form-control-modern {
   }
 
   .collage-wordmark-wrap {
-    padding: 2.85rem 0 2.55rem;
+    padding: 5.2rem 0 2.1rem;
   }
 
   .collage-wordmark.hero-title {
@@ -3703,34 +3725,40 @@ textarea.form-control-modern {
   .collage-obj-slot--notebook,
   .collage-obj-slot--behind-tumbler,
   .collage-obj-slot--behind-watch,
-  .collage-obj-slot--keys,
-  .collage-obj-slot--ktm,
-  .collage-obj-slot--earbuds {
+  .collage-obj-slot--ktm {
     display: none;
   }
 
   .collage-obj-slot--headphones {
-    width: 66px;
-    top: 68px;
+    width: 52px;
+    top: 72px;
     left: 10px;
   }
 
   .collage-obj-slot--laptop {
-    width: 76px;
-    top: 70px;
+    width: 64px;
+    top: 74px;
     right: 10px;
   }
 
   .collage-obj-slot--keys {
-    width: 64px;
-    bottom: 146px;
-    left: 10px;
+    width: 56px;
+    top: 148px;
+    left: 8px;
   }
 
-  .collage-obj-slot--wallet {
-    width: 74px;
-    bottom: 146px;
+  .collage-obj-slot--earbuds {
+    width: 48px;
+    top: 140px;
     right: 10px;
+  }
+
+  .handover-seam {
+    margin-top: clamp(-74px, -11vw, -36px);
+  }
+
+  .stats-ribbon-inner {
+    padding: 0.95rem 1rem clamp(3.2rem, 11.5vw, 4.8rem);
   }
 
   .admin-topbar-title {
@@ -3821,7 +3849,8 @@ textarea.form-control-modern {
   .collage-wordmark.hero-title,
   .collage-lead.hero-lead,
   .collage-action-deck,
-  .stats-ribbon {
+  .stats-ribbon,
+  .handover-seam-stage {
     opacity: 1 !important;
     transform: none !important;
     animation: none !important;

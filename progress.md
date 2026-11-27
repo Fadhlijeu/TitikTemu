@@ -383,8 +383,28 @@
   - **HTTP E2E**: `tests/e2e/run_e2e.py --reseed` **17 / 17 PASS** (`AppLog delta bytes: 0`, `AppLog errors: 0`).
   - **Static & Playwright UI Audit**: Static **PASS** (`0` violations); Chrome **44 / 44** rute **PASS**; **9 / 9** `320x720` (`overflow=0px`) **PASS**; **6 / 6** interactive checks **PASS**; serta inspeksi langsung screenshot `landing_desktop.png`, `landing_full_desktop.png`, `landing_mobile.png`, `browse_desktop.png`, dan `handover_tumbler.png`.
 
+---
 
+### SESSION 012 — 2026-11-27
 
+**Agent**: Antigravity Principal Design Engineer & Full-Stack Architect  
+**Task**: Penyempurnaan akhir perpotongan tangan `handover_tumbler.png` bebas garis putus/sambungan, penataan ulang layer `.stats-ribbon` agar berada tepat di belakang bagian atas tangan/tumbler (*sedikit ketindihan*), animasi scroll-reveal naik lembut dari bawah (`data-reveal="handover"`), dan pemindahan posisi `smartkeys.png` serta `earbuds.png` ke samping kiri & kanan wordmark `titiktemu`.
 
+#### Actions Taken
+- ✅ **Sambungan Lengan 100% Mulus Non-Mirrored (`extend_forearms_seamless` di [cutout_pipeline.py](file:///d:/PROJECT/TitikTemu/scripts/cutout_pipeline.py)):**
+  - Mengganti teknik mirror-tile sebelumnya dengan loop periodik berbasis kosinus (`cos` crossfade `90px` pada modulasi `180px`, tanpa membalik arah pori kulit) yang dipetakan mengikuti kurva kontur atas & bawah lengan secara kontinyu $C^1$ memakai `cv2.remap` kubik premultiplied RGBA (`handover_tumbler.png` → `2400x737`).
+  - Memverifikasi potongan zoom 1:1 sisi kiri & kanan pada [handover_zoom_audit.png](file:///C:/Users/fadhl/.gemini/antigravity/brain/9504d467-fe68-4918-92f2-9a27857dbed3/scratch/handover_zoom_audit.png) — 0 patahan tangga vertikal (*step*) dan 0 tepian terpotong.
+- ✅ **Layering `.stats-ribbon` di Bawah Tangan & Overlap Halus ([main.css](file:///d:/PROJECT/TitikTemu/public/assets/css/main.css)):**
+  - Mengatur `.stats-ribbon` (`z-index: 8`, ruang bawah responsif `clamp(3.8rem, 11.2vw, 10.2rem)`) dan menaikkan `.handover-seam` ke atasnya (`z-index: 12`, `margin-top: clamp(-186px, -12.8vw, -64px)`, `.handover-seam-top { background: transparent; }`) sehingga keempat angka metrik tetap utuh dan terbaca di dalam strip biru malam sementara ujung atas tumbler sedikit menindih tepi bawah strip.
+- ✅ **Animasi Scroll Reveal Naik dari Bawah (`data-reveal="handover"` di [home.php](file:///d:/PROJECT/TitikTemu/app/Views/public/home.php), [main.css](file:///d:/PROJECT/TitikTemu/public/assets/css/main.css), [main.js](file:///d:/PROJECT/TitikTemu/public/assets/js/main.js)):**
+  - Mengubah `.handover-seam-stage` dari `data-reveal="scale"` ke `data-reveal="handover"` (`translate3d(0, 78px, 0) scale(0.985) -> translate3d(0, 0, 0) scale(1)` dalam `780ms`, dengan ambang `0.78 * innerHeight` dan dukungan penuh `@media (prefers-reduced-motion: reduce)`).
+- ✅ **Posisi `smartkeys` & `earbuds` di Samping `titiktemu` Tanpa Tumpang-Tindih ([main.css](file:///d:/PROJECT/TitikTemu/public/assets/css/main.css)):**
+  - Memindahkan `.collage-obj-slot--keys` (`top: 146px; left: clamp(19.5%, 20.4vw, 21.8%)`) di samping kiri huruf `t` dan `.collage-obj-slot--earbuds` (`top: 138px; right: clamp(19%, 20.2vw, 21.5%)`) di samping kanan huruf `u`, serta menata ulang jarak mobile (`top: 72px–148px`) di bawah navbar tetap.
+- ✅ **Hasil Verifikasi Akhir (Pasca-Edit Terakhir):**
+  - **Overlap Bounding-Box Audit**: `OVERLAPS: []` di viewport `1440x900`, `390x844`, dan `320x720`.
+  - **PHP Lint**: `0` error sintaks (`app/Views/public/home.php`).
+  - **Integration Tests (`tests/run_tests.php`)**: **34 / 34 PASS (100%)**.
+  - **HTTP E2E (`tests/e2e/run_e2e.py --reseed`)**: **17 / 17 PASS** (`AppLog delta bytes: 0`, `AppLog errors: 0`).
+  - **Static & Playwright UI Audit (`scripts/capture_ui_review.py`)**: Static **PASS** (`0` violations); Chrome **44 / 44** rute **PASS**; **9 / 9** `320x720` (`overflow=0px`) **PASS**; **6 / 6** interactive checks **PASS**; diverifikasi visual pada `landing_desktop.png`, `landing_full_desktop.png`, dan `landing_mobile.png`.
 
 

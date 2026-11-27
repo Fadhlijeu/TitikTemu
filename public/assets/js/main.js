@@ -556,7 +556,7 @@
       targets.forEach((el) => el.classList.add('is-revealed'));
     };
 
-    if (typeof IntersectionObserver !== 'function') {
+    if (typeof IntersectionObserver !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       revealAllNow();
       return;
     }
@@ -565,7 +565,7 @@
     const pending = [];
     targets.forEach((el) => {
       const rect = el.getBoundingClientRect();
-      if (rect.top <= foldLine) {
+      if (el.getAttribute('data-reveal') !== 'handover' && rect.top <= foldLine) {
         el.classList.add('is-revealed');
       } else {
         pending.push(el);
@@ -577,9 +577,18 @@
     document.documentElement.classList.add('js-reveal-ready');
     void document.documentElement.offsetHeight;
 
+    const shouldReveal = (el, entry) => {
+      const top = entry ? entry.boundingClientRect.top : el.getBoundingClientRect().top;
+      const isHandover = el.getAttribute('data-reveal') === 'handover';
+      if (isHandover) {
+        return top <= window.innerHeight * 0.78;
+      }
+      return (entry && entry.isIntersecting) || top < window.innerHeight * 0.90;
+    };
+
     const io = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
-        if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight * 0.90) {
+        if (shouldReveal(entry.target, entry)) {
           entry.target.classList.add('is-revealed');
           io.unobserve(entry.target);
         }
@@ -589,9 +598,10 @@
     pending.forEach((el) => io.observe(el));
 
     const checkOnScroll = () => {
-      const cutoff = window.innerHeight * 0.88;
       for (let i = pending.length - 1; i >= 0; i--) {
         const el = pending[i];
+        const isHandover = el.getAttribute('data-reveal') === 'handover';
+        const cutoff = isHandover ? window.innerHeight * 0.78 : window.innerHeight * 0.88;
         const r = el.getBoundingClientRect();
         if (r.top <= cutoff) {
           el.classList.add('is-revealed');

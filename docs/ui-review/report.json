@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-27T10:40:52.641823+00:00",
+  "timestamp": "2026-11-27T11:02:40.018713+00:00",
   "base_url": "http://127.0.0.1:8000",
   "passed": true,
   "static_checks": {
@@ -47,14 +47,14 @@
         "rule": "S2-advisory",
         "file": "public/assets/css/main.css",
         "active": true,
-        "line": 1684,
+        "line": 1687,
         "message": "Box-shadow transition detected (`transition: transform var(--duration-press) var(--ease-out),\n              backg`)"
       },
       {
         "rule": "S2-advisory",
         "file": "public/assets/css/main.css",
         "active": true,
-        "line": 1743,
+        "line": 1746,
         "message": "Box-shadow transition detected (`transition: transform var(--duration-fast) var(--ease-out),\n              box-sh`)"
       }
     ],
@@ -140,7 +140,9 @@
         "missing_alt_images": [
           "/assets/images/collage/campus-horizon.png",
           "/assets/images/cutouts/headphones.png",
-          "/assets/images/cutouts/laptop.png"
+          "/assets/images/cutouts/smartkeys.png",
+          "/assets/images/cutouts/laptop.png",
+          "/assets/images/cutouts/earbuds.png"
         ],
         "zero_svgs": 0,
         "overflow_px": 0,

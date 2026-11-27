@@ -629,113 +629,160 @@ def run_images_zip_refresh() -> None:
         ("earbuds", zip_dir / "Gemini_Generated_Image_s05pa7s05pa7s05p 1-9.png", {"mode": "rgba_existing", "light_side": "left", "warmth": 1.10, "exposure": 1.05, "vibrance": 1.16, "rim_strength": 0.32}),
         # Catalog & bridge extras
         ("sunglasses", zip_dir / "Gemini_Generated_Image_la8r7gla8r7gla8r 1-6.png", {"mode": "rgba_existing", "light_side": "none", "exposure": 1.08, "vibrance": 1.12, "rim_strength": 0.28}),
-        ("handover_tumbler", zip_dir / "Gemini_Generated_Image_mfkrw8mfkrw8mfkr 1-1.png", {"mode": "rgba_existing", "flush_left": True, "flush_right": True, "light_side": "none", "max_dim": 2000, "warmth": 1.08, "exposure": 1.06, "vibrance": 1.14, "rim_strength": 0.22}),
+        ("handover_tumbler", zip_dir / "Gemini_Generated_Image_mfkrw8mfkrw8mfkr 1-1.png", {"mode": "rgba_existing", "flush_left": True, "flush_right": True, "light_side": "none", "max_dim": 2700, "warmth": 1.08, "exposure": 1.06, "vibrance": 1.14, "rim_strength": 0.22}),
     ]
+
+    def extend_forearms_seamless(im_src: Image.Image, ext: int = 560) -> Image.Image:
+        """
+        Extend both forearms cleanly using non-mirrored periodic cosine-looped forearm
+        swaths mapped along C1-continuous tapered edge splines via cubic cv2.remap.
+        Guarantees 0 vertical seam steps, 0 pore mirroring, and crisp anti-aliased contours.
+        """
+        edge_trim = 28
+        w_raw, h_raw = im_src.size
+        im_trim = im_src.crop((edge_trim, 0, w_raw - edge_trim, h_raw))
+        arr = np.array(im_trim, dtype=np.float32)
+
+        # Clean studio green chroma spill along outer semi-transparent boundary pixels
+        g_ex = arr[:, :, 1] - np.maximum(arr[:, :, 0], arr[:, :, 2])
+        spill = (g_ex > 6.0) & (arr[:, :, 3] < 248)
+        arr[spill, 1] = np.maximum(arr[spill, 0], arr[spill, 2])
+        arr[(g_ex > 18.0) & (arr[:, :, 3] < 210), 3] = 0.0
+
+        h_o, w_o = arr.shape[:2]
+        pad_top, pad_bot = 140, 140
+        h_canv = h_o + pad_top + pad_bot
+        w_canv = w_o + ext * 2
+        canvas = np.zeros((h_canv, w_canv, 4), dtype=np.float32)
+        canvas[pad_top:pad_top + h_o, ext:ext + w_o] = arr
+
+        # Measure per-column arm top/bottom silhouette in original coordinates (+pad_top offset)
+        def arm_bounds(sub_rgba: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+            a_col = sub_rgba[:, :, 3]
+            ws = sub_rgba.shape[1]
+            yt = np.zeros(ws, dtype=np.float32)
+            yb = np.zeros(ws, dtype=np.float32)
+            for cx in range(ws):
+                ys = np.where(a_col[:, cx] > 20.0)[0]
+                if len(ys):
+                    yt[cx] = float(ys[0]) + pad_top
+                    yb[cx] = float(ys[-1]) + pad_top
+                elif cx > 0:
+                    yt[cx] = yt[cx - 1]
+                    yb[cx] = yb[cx - 1]
+            # Smooth sub-pixel noise slightly without blurring bends
+            k = np.ones(9, dtype=np.float32) / 9.0
+            yt_s = np.convolve(np.pad(yt, 4, mode="edge"), k, mode="valid")
+            yb_s = np.convolve(np.pad(yb, 4, mode="edge"), k, mode="valid")
+            return yt_s, yb_s
+
+        def extend_side(side_arr: np.ndarray, is_right: bool) -> np.ndarray:
+            """Produce normalized periodic arm strip and return rendered extension columns."""
+            if is_right:
+                side_arr = side_arr[:, ::-1, :].copy()
+            yt, yb = arm_bounds(side_arr)
+
+            # Robust edge slope anchored near inner boundary x in [20..170]
+            xs_fit = np.arange(15, 165, dtype=np.float32)
+            s_top = float(np.polyfit(xs_fit, yt[15:165], 1)[0])
+            s_bot = float(np.polyfit(xs_fit, yb[15:165], 1)[0])
+            # Recall x increases inward (rightward for left side, leftward for mirrored right side),
+            # so stepping OUTWARD by d pixels negates slope: yt(ext - d) = yt(0) - s_top * L * (1 - exp(-d/L))
+            L_ease = 440.0
+            d = np.arange(ext, 0, -1, dtype=np.float32)  # d=ext at canvas x=0, d=1 at canvas x=ext-1
+            yt_ext = yt[0] - s_top * L_ease * (1.0 - np.exp(-d / L_ease))
+            yb_ext = yb[0] - s_bot * L_ease * (1.0 - np.exp(-d / L_ease))
+
+            # Build normalized height-invariant premultiplied swath from clean cols 0..270
+            swath_w = 270
+            P = 180
+            O = 90
+            H_norm = 460
+            pad_px = 14.0
+
+            # Extract premultiplied RGBA
+            pre = np.zeros((h_o, swath_w, 4), dtype=np.float32)
+            a_sub = side_arr[:, :swath_w, 3:4] / 255.0
+            pre[:, :, :3] = side_arr[:, :swath_w, :3] * a_sub
+            pre[:, :, 3] = side_arr[:, :swath_w, 3]
+
+            gx_n = np.broadcast_to(np.arange(swath_w, dtype=np.float32)[None, :], (H_norm, swath_w))
+            v_lin = np.linspace(0.0, 1.0, H_norm, dtype=np.float32)[:, None]
+            y0_s = (yt[:swath_w] - pad_top - pad_px)[None, :]
+            y1_s = (yb[:swath_w] - pad_top + pad_px)[None, :]
+            gy_n = y0_s + v_lin * np.maximum(16.0, y1_s - y0_s)
+            norm = cv2.remap(pre, gx_n, gy_n, interpolation=cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0))
+
+            # Construct seamless periodic tile (period P=180) with cosine crossfade across overlap O=90
+            tile = np.zeros((H_norm, P, 4), dtype=np.float32)
+            t = np.linspace(0.0, 1.0, O, dtype=np.float32)[None, :, None]
+            w_cos = 0.5 - 0.5 * np.cos(np.pi * t)
+            tile[:, :O, :] = (1.0 - w_cos) * norm[:, P:P + O, :] + w_cos * norm[:, :O, :]
+            tile[:, O:P, :] = norm[:, O:P, :]
+
+            # Blend window [ext .. ext+120] onto exact same C1 target splines
+            ov = 110
+            yt_all = np.concatenate([yt_ext, yt[:ov]])
+            yb_all = np.concatenate([yb_ext, yb[:ov]])
+            total_w = ext + ov
+
+            # Coordinates into periodic tile where x_local = ext corresponds to tile u = 0 (= norm[180] matching yt/yb!)
+            u_coords = np.mod(np.arange(total_w, dtype=np.float32) - float(ext), float(P)) + 3.0
+            tile_wrap = np.concatenate([tile[:, -3:, :], tile, tile[:, :4, :]], axis=1)
+            y_canvas = np.arange(h_canv, dtype=np.float32)[:, None]
+            y0_t = (yt_all - pad_px)[None, :]
+            y1_t = (yb_all + pad_px)[None, :]
+            span_t = np.maximum(16.0, y1_t - y0_t)
+            v_map = ((y_canvas - y0_t) / span_t) * (H_norm - 1)
+            # Zero outside valid forearm vertical band to avoid boundary clamp smear
+            valid_band = (v_map >= 0.0) & (v_map <= H_norm - 1)
+            gx_out = np.broadcast_to(u_coords[None, :], (h_canv, total_w))
+            gy_out = np.where(valid_band, v_map, -5.0).astype(np.float32)
+
+            rendered_pre = cv2.remap(tile_wrap, gx_out, gy_out, interpolation=cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0))
+            out_rgba = np.zeros_like(rendered_pre)
+            a_out = np.clip(rendered_pre[:, :, 3:4], 0.0, 255.0)
+            nz = a_out[:, :, 0] > 0.5
+            out_rgba[nz, :3] = np.clip(rendered_pre[nz, :3] / (a_out[nz] / 255.0), 0.0, 255.0)
+            out_rgba[:, :, 3] = a_out[:, :, 0]
+            if is_right:
+                out_rgba = out_rgba[:, ::-1, :].copy()
+            return out_rgba
+
+        # Left side fill [0 .. ext+ov] with smooth ramp into untouched original arr at [ext+70 .. ext+110]
+        left_ext = extend_side(arr, is_right=False)
+        ov = 110
+        canvas[:, :ext, :] = left_ext[:, :ext, :]
+        ramp_l = np.linspace(1.0, 0.0, ov, dtype=np.float32)[None, :, None]
+        ramp_l[:, :25, :] = 1.0  # Smoothly lock near u=0 while fading cleanly over interior original pixels
+        # Weight smoothly transitions from 1 at x=ext to 0 at x=ext+ov
+        x_t = np.linspace(0.0, 1.0, ov, dtype=np.float32)[None, :, None]
+        w_ov = 0.5 + 0.5 * np.cos(np.pi * x_t)
+        canvas[:, ext:ext + ov, :] = w_ov * left_ext[:, ext:ext + ov, :] + (1.0 - w_ov) * canvas[:, ext:ext + ov, :]
+
+        # Right side fill [ext+w_o-ov .. end]
+        right_ext = extend_side(arr, is_right=True)
+        canvas[:, ext + w_o:, :] = right_ext[:, ov:, :]
+        w_ov_r = 0.5 - 0.5 * np.cos(np.pi * x_t)
+        canvas[:, ext + w_o - ov:ext + w_o, :] = (1.0 - w_ov_r) * canvas[:, ext + w_o - ov:ext + w_o, :] + w_ov_r * right_ext[:, :ov, :]
+
+        out_img = Image.fromarray(np.clip(canvas, 0, 255).astype(np.uint8), mode="RGBA")
+        # Tight vertical crop on visible foreground
+        a_final = np.array(out_img)[:, :, 3]
+        ys_vis = np.where(a_final > 4)[0]
+        if len(ys_vis):
+            out_img = out_img.crop((0, max(0, int(ys_vis.min()) - 4), out_img.width, min(out_img.height, int(ys_vis.max()) + 4)))
+        # Keep razor-sharp wide 3.55:1 aspect banner ~2400px wide
+        out_img.thumbnail((2400, 740), Image.Resampling.LANCZOS)
+        return out_img
 
     results = []
     for name, src, kw in jobs:
         dst = OUT_DIR / f"{name}.png"
         sz = process_cutout(src, dst, **kw)
         if name == "handover_tumbler":
-            # Clean chroma green specks on outer rim, and extend arms seamlessly with slope-following cosine mirror blend
             im_h = Image.open(dst).convert("RGBA")
-            arr_h = np.array(im_h, dtype=np.float32)
-            g_excess = arr_h[:, :, 1] - np.maximum(arr_h[:, :, 0], arr_h[:, :, 2])
-            spill = (g_excess > 6.0) & (arr_h[:, :, 3] < 248)
-            arr_h[spill, 1] = np.maximum(arr_h[spill, 0], arr_h[spill, 2])
-            arr_h[(g_excess > 18.0) & (arr_h[:, :, 3] < 210), 3] = 0
-
-            h_o, w_o = arr_h.shape[:2]
-            ext = 480
-            out_w = w_o + ext * 2
-            canvas_arr = np.zeros((h_o, out_w, 4), dtype=np.float32)
-            canvas_arr[:, ext : ext + w_o, :] = arr_h
-
-            def extend_arm(side: str) -> None:
-                # Clip outer 18px jagged edge of source arms cleanly so mirror seam matches contiguous opaque skin pixel-for-pixel
-                pad_edge = 18
-                if side == "left":
-                    xs_fit = np.arange(pad_edge, 170)
-                    canvas_arr[:, ext : ext + pad_edge, :] = 0.0
-                    join_col = ext + pad_edge
-                    src_seg = arr_h[:, pad_edge : pad_edge + 210, :]
-                else:
-                    xs_fit = np.arange(w_o - 170, w_o - pad_edge)
-                    canvas_arr[:, ext + w_o - pad_edge : ext + w_o, :] = 0.0
-                    join_col = ext + w_o - pad_edge
-                    src_seg = arr_h[:, w_o - pad_edge - 210 : w_o - pad_edge, :]
-
-                tops, bots, valid_xs = [], [], []
-                for x in xs_fit:
-                    ys = np.where(arr_h[:, x, 3] > 80)[0]
-                    if len(ys) > 10:
-                        valid_xs.append(x)
-                        tops.append(float(ys[0]))
-                        bots.append(float(ys[-1]))
-                if len(valid_xs) < 10:
-                    return
-                m_top, c_top = np.polyfit(valid_xs, tops, 1)
-                m_bot, c_bot = np.polyfit(valid_xs, bots, 1)
-                anchor_x = float(pad_edge) if side == "left" else float(w_o - 1 - pad_edge)
-                anchor_ys = np.where(arr_h[:, int(anchor_x), 3] > 40)[0]
-                anchor_top = float(anchor_ys[0]) if len(anchor_ys) else (m_top * anchor_x + c_top)
-                anchor_bot = float(anchor_ys[-1]) if len(anchor_ys) else (m_bot * anchor_x + c_bot)
-                anchor_mid = 0.5 * (anchor_top + anchor_bot)
-                anchor_span = max(20.0, anchor_bot - anchor_top)
-
-                # Seamless mirrored skin block: on left, src_seg[:, 0] starts AT join_col, so src_seg[:, ::-1] matches end-to-start -> Wait:
-                # For left side extending leftwards: index 0 of pong must equal src_seg[:, 0] (adjacent pixels!) -> use [src_seg, flip(src_seg)]!
-                if side == "left":
-                    pong = np.concatenate([src_seg, src_seg[:, ::-1, :]], axis=1)
-                else:
-                    pong = np.concatenate([src_seg[:, ::-1, :], src_seg], axis=1)
-                pong_w = pong.shape[1]
-
-                ext_len = join_col if side == "left" else (out_w - join_col)
-                for step_i in range(ext_len):
-                    cx = (join_col - 1 - step_i) if side == "left" else (join_col + step_i)
-                    wx = (anchor_x - 1 - step_i) if side == "left" else (anchor_x + 1 + step_i)
-
-                    d_top = (m_top * (wx - anchor_x))
-                    d_bot = (m_bot * (wx - anchor_x))
-                    d_mid = 0.5 * (d_top + d_bot)
-                    taper = 0.62 if step_i > 120 else 0.85
-                    t_mid = anchor_mid + d_mid * taper
-                    d_span = (d_bot - d_top) * 0.25
-                    t_span = np.clip(anchor_span + d_span, anchor_span * 0.90, anchor_span * 1.12)
-                    y_start = int(round(t_mid - t_span * 0.5))
-                    y_end = int(round(t_mid + t_span * 0.5))
-                    if y_end - y_start < 10:
-                        continue
-
-                    p_idx = step_i % pong_w
-                    col = pong[:, p_idx, :]
-                    ys_col = np.where(col[:, 3] > 30)[0]
-                    if len(ys_col) < 10:
-                        continue
-                    col_slice = col[ys_col[0] : ys_col[-1] + 1, :][:, None, :]
-                    patch = cv2.resize(col_slice, (1, y_end - y_start), interpolation=cv2.INTER_LINEAR)[:, 0, :]
-                    sy0 = max(0, y_start)
-                    sy1 = min(h_o, y_end)
-                    py0 = sy0 - y_start
-                    py1 = py0 + (sy1 - sy0)
-                    if sy1 > sy0:
-                        canvas_arr[sy0:sy1, cx, :] = patch[py0:py1, :]
-
-                x_a, x_b = max(0, join_col - 14), min(out_w, join_col + 14)
-                strip = canvas_arr[:, x_a:x_b, :].copy()
-                blurred = cv2.GaussianBlur(strip, (17, 3), 5.0)
-                xx_w = 1.0 - np.abs(np.linspace(-1.0, 1.0, x_b - x_a, dtype=np.float32))[None, :, None]
-                canvas_arr[:, x_a:x_b, :] = strip * (1.0 - xx_w * 0.8) + blurred * (xx_w * 0.8)
-
-            extend_arm("left")
-            extend_arm("right")
-
-            canvas = Image.fromarray(np.clip(canvas_arr, 0, 255).astype(np.uint8), mode="RGBA")
-            bbox_c = canvas.getbbox()
-            if bbox_c:
-                canvas = canvas.crop((0, bbox_c[1], canvas.width, bbox_c[3]))
-            canvas.thumbnail((2400, 520), Image.Resampling.LANCZOS)
+            canvas = extend_forearms_seamless(im_h, ext=560)
             canvas.save(dst, "PNG", optimize=True)
             sz = canvas.size
         results.append((name, dst, sz))
