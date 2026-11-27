@@ -1217,15 +1217,25 @@
       bldgRootGroup = new THREE.Group();
       scene.add(bldgRootGroup);
 
-      var matPurple = new THREE.MeshStandardMaterial({ color: 0x5c3270, roughness: 0.58, metalness: 0.12 });
-      var matLimeWall = new THREE.MeshStandardMaterial({ color: 0xcbe5a8, roughness: 0.78, metalness: 0.05 });
-      var matPeachWall = new THREE.MeshStandardMaterial({ color: 0xe6aa79, roughness: 0.76, metalness: 0.05 });
-      var matLedge = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.6 });
-      var matGlassDark = new THREE.MeshStandardMaterial({ color: 0x162944, roughness: 0.16, metalness: 0.45 });
-      var matGlassBlue = new THREE.MeshStandardMaterial({
-        color: 0x38bdf8, roughness: 0.14, metalness: 0.35, transparent: true, opacity: 0.85
-      });
-      var matPodium = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.72 });
+      // === MATERIALS — warna akurat sesuai foto asli gedung ===
+      // Kolom/frame ungu tua dominan
+      var matPurple   = new THREE.MeshStandardMaterial({ color: 0x5a2d82, roughness: 0.52, metalness: 0.18 });
+      // Dinding lime-green lantai 3-9
+      var matLimeWall = new THREE.MeshStandardMaterial({ color: 0xc8e278, roughness: 0.82, metalness: 0.03 });
+      // Dinding peach/oranye lantai 10-12
+      var matPeachWall= new THREE.MeshStandardMaterial({ color: 0xe8955a, roughness: 0.80, metalness: 0.03 });
+      // Sunshade ledge — abu terang
+      var matLedge    = new THREE.MeshStandardMaterial({ color: 0xd0d8e8, roughness: 0.55, metalness: 0.08 });
+      // Kaca gelap (jendela + lobby)
+      var matGlassDark= new THREE.MeshStandardMaterial({ color: 0x1a3550, roughness: 0.12, metalness: 0.55, transparent: true, opacity: 0.88 });
+      // Kaca biru terang (curtain wall tangga + koridor utara)
+      var matGlassBlue= new THREE.MeshStandardMaterial({ color: 0x4db8d4, roughness: 0.10, metalness: 0.40, transparent: true, opacity: 0.82 });
+      // Podium/plinth beton
+      var matPodium   = new THREE.MeshStandardMaterial({ color: 0x3d4a5c, roughness: 0.75 });
+      // Ground aspal
+      var matAsphalt  = new THREE.MeshStandardMaterial({ color: 0x4a5568, roughness: 0.95 });
+      // Jalan marka kuning
+      var matRoadMark = new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.5 });
 
       var floorH = 2.45;
       var slabShape = createInvertedLShape(0);
@@ -1237,56 +1247,129 @@
       extGeo.rotateX(-Math.PI / 2);
 
       var floors = bInfo.floors || [];
+      var totalH = floors.length * (floorH + 0.08) + 0.5;
 
+      // === GROUND PLANE + JALAN ===
+      var ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 60), matAsphalt);
+      ground.rotation.x = -Math.PI / 2;
+      ground.position.set(0, -0.02, 0);
+      ground.receiveShadow = true;
+      bldgRootGroup.add(ground);
+
+      // Jalur pedestrian hijau (selatan gedung)
+      var sidwalk = new THREE.Mesh(
+        new THREE.BoxGeometry(28, 0.06, 5.0),
+        new THREE.MeshStandardMaterial({ color: 0x86efac, roughness: 0.9 })
+      );
+      sidwalk.position.set(0, 0.03, 20);
+      sidwalk.receiveShadow = true;
+      bldgRootGroup.add(sidwalk);
+
+      // Marka jalan putih
+      [-8, 0, 8].forEach(function(mx) {
+        var mark = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.05, 3.5), matRoadMark);
+        mark.position.set(mx, 0.04, 26);
+        bldgRootGroup.add(mark);
+      });
+
+      // === TANAH KOSONG (Selasar Barat - area terbuka) ===
       var tanahKosong = new THREE.Mesh(
         new THREE.BoxGeometry(8.6, 0.16, 14.0),
-        new THREE.MeshStandardMaterial({ color: 0x86efac, roughness: 0.92 })
+        new THREE.MeshStandardMaterial({ color: 0xa3d977, roughness: 0.92 })
       );
       tanahKosong.position.set(-6.7, 0.08, 7.0);
       tanahKosong.receiveShadow = true;
       bldgRootGroup.add(tanahKosong);
 
+      // Pohon di area tanah kosong
+      bldgRootGroup.add(createPineTree(-8.5, 3.0, 0.72));
+      bldgRootGroup.add(createPineTree(-8.5, 10.5, 0.68));
+      bldgRootGroup.add(createPineTree(-4.5, 1.5, 0.60));
+
+      // === PLINTH / PODIUM BETON ===
       var plinthGeo = new THREE.ExtrudeGeometry(createInvertedLShape(-0.6), { depth: 0.45, bevelEnabled: false });
       plinthGeo.rotateX(-Math.PI / 2);
       var plinth = new THREE.Mesh(plinthGeo, matPodium);
       plinth.receiveShadow = true;
       bldgRootGroup.add(plinth);
 
-      var canopy = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.32, 3.2), matPurple);
-      canopy.position.set(4.5, 2.75, 15.6);
+      // === KANOPI PINTU MASUK UTAMA (selatan, lantai 1) ===
+      var canopy = new THREE.Mesh(new THREE.BoxGeometry(8.0, 0.36, 3.6), matPurple);
+      canopy.position.set(4.5, 2.78, 15.6);
       canopy.castShadow = true;
       bldgRootGroup.add(canopy);
+      // Trim kuning-emas
       var canopyTrim = new THREE.Mesh(
-        new THREE.BoxGeometry(7.4, 0.12, 3.35),
-        new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4 })
+        new THREE.BoxGeometry(8.2, 0.14, 3.75),
+        new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.4, metalness: 0.2 })
       );
-      canopyTrim.position.set(4.5, 2.95, 15.6);
+      canopyTrim.position.set(4.5, 2.98, 15.6);
       bldgRootGroup.add(canopyTrim);
+      // Tiang kanopi
+      [[0.5, 15.8], [8.5, 15.8]].forEach(function(pt) {
+        var pillar = new THREE.Mesh(new THREE.BoxGeometry(0.4, 2.8, 0.4), matPodium);
+        pillar.position.set(pt[0], 1.4, pt[1]);
+        bldgRootGroup.add(pillar);
+      });
 
+      // === KOLOM VERTIKAL UNGU (structural columns sesuai foto) ===
+      // Koordinat kolom di sudut-sudut Inverted-L footprint
       var pillarCoords = [
+        // Sisi timur (+X=11)
         [11.05, -14.05], [11.05, -7.0], [11.05, 0.0], [11.05, 7.0], [11.05, 14.05],
-        [-2.38, 14.05], [4.5, 14.05], [-2.38, 7.0], [-2.38, 0.0],
-        [-11.05, 0.0], [-11.05, -7.0], [-11.05, -14.05], [-3.5, -14.05], [4.2, -14.05]
+        // Sisi selatan (Z=+14) wing utama
+        [-2.38, 14.05], [4.5, 14.05],
+        // Notch corner (pojok L)
+        [-2.38, 7.0], [-2.38, 0.0],
+        // Sisi barat (-X=-11)
+        [-11.05, 0.0], [-11.05, -7.0], [-11.05, -14.05],
+        // Sisi utara (Z=-14)
+        [-3.5, -14.05], [4.2, -14.05]
       ];
-      var totalH = floors.length * (floorH + 0.08) + 0.5;
       pillarCoords.forEach(function (pt) {
-        var col = new THREE.Mesh(new THREE.BoxGeometry(0.78, totalH, 0.78), matPurple);
+        var col = new THREE.Mesh(new THREE.BoxGeometry(0.88, totalH, 0.88), matPurple);
         col.position.set(pt[0], totalH / 2 + 0.35, pt[1]);
         col.castShadow = true;
         col.userData.isSpineCol = true;
         bldgRootGroup.add(col);
       });
 
-      // South-facing West Stairwell Blue Curtain Glass + North Corridor Glass between Lift 1 & Lift 2!
-      var southStairGlass = new THREE.Mesh(new THREE.BoxGeometry(5.2, totalH - 0.8, 0.32), matGlassBlue);
-      southStairGlass.position.set(-6.8, totalH / 2 + 0.25, 0.08);
+      // === HORIZONTAL BELT / SPANDREL BAND tiap 3 lantai (garis ungu horisontal menonjol) ===
+      [3, 6, 9, 12].forEach(function(beltFloor) {
+        var by = 0.45 + (beltFloor - 1) * (floorH + 0.08) + floorH;
+        // East face belt
+        var bE = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.42, 28.1), matPurple);
+        bE.position.set(11.1, by, 0);
+        bldgRootGroup.add(bE);
+        // South face belt (wing utama)
+        var bS = new THREE.Mesh(new THREE.BoxGeometry(13.5, 0.42, 0.28), matPurple);
+        bS.position.set(4.5, by, 14.1);
+        bldgRootGroup.add(bS);
+        // North face belt
+        var bN = new THREE.Mesh(new THREE.BoxGeometry(22.2, 0.42, 0.28), matPurple);
+        bN.position.set(0, by, -14.1);
+        bldgRootGroup.add(bN);
+      });
+
+      // === CURTAIN GLASS BARAT (Tangga) + KORIDOR UTARA — full-height ===
+      var southStairGlass = new THREE.Mesh(new THREE.BoxGeometry(5.4, totalH - 0.6, 0.30), matGlassBlue);
+      southStairGlass.position.set(-6.8, totalH / 2 + 0.35, 0.08);
+      southStairGlass.castShadow = false;
       southStairGlass.userData.isSpineCol = true;
       bldgRootGroup.add(southStairGlass);
 
-      var northCorridorGlass = new THREE.Mesh(new THREE.BoxGeometry(2.3, totalH - 0.8, 0.32), matGlassBlue);
-      northCorridorGlass.position.set(-5.3, totalH / 2 + 0.25, -14.08);
+      var northCorridorGlass = new THREE.Mesh(new THREE.BoxGeometry(2.4, totalH - 0.6, 0.30), matGlassBlue);
+      northCorridorGlass.position.set(-5.3, totalH / 2 + 0.35, -14.1);
       northCorridorGlass.userData.isSpineCol = true;
       bldgRootGroup.add(northCorridorGlass);
+
+      // === PARAPET ATAP — tutup atas gedung ===
+      var parapetGeo = new THREE.ExtrudeGeometry(createInvertedLShape(-0.3), { depth: 0.55, bevelEnabled: false });
+      parapetGeo.rotateX(-Math.PI / 2);
+      var parapet = new THREE.Mesh(parapetGeo, matPurple);
+      parapet.position.y = totalH + 0.35;
+      parapet.castShadow = true;
+      bldgRootGroup.add(parapet);
 
       var edgeGeo = new THREE.EdgesGeometry(extGeo);
 
@@ -1296,71 +1379,106 @@
         var baseY = 0.45 + idx * (floorH + 0.08);
         fg.position.y = baseY;
 
-        var bodyMat = matLimeWall.clone();
+        // Pilih material badan berdasar lantai
+        var bodyMat;
         if (fNum <= 2) {
           bodyMat = matGlassDark.clone();
         } else if (fNum >= 10) {
           bodyMat = matPeachWall.clone();
+        } else {
+          bodyMat = matLimeWall.clone();
         }
 
         var shell = new THREE.Mesh(extGeo, bodyMat);
         shell.castShadow = true;
         shell.receiveShadow = true;
-        shell.add(new THREE.LineSegments(edgeGeo, new THREE.LineBasicMaterial({ color: 0x3b204a, transparent: true, opacity: 0.32 })));
+        // Edge outline tipis untuk definisi tiap slab
+        shell.add(new THREE.LineSegments(edgeGeo,
+          new THREE.LineBasicMaterial({ color: 0x3b1f4a, transparent: true, opacity: 0.28 })));
         fg.add(shell);
 
+        // === SUNSHADE LEDGE + JENDELA tiap lantai 3-11 ===
         if (fNum >= 3 && fNum <= 11) {
           var isBrFloor = (fNum === 3 || fNum === 6);
+
+          // Jendela sisi TIMUR (+X)
           var eastWinZ = isBrFloor ? [-10.5, -5.8, 4.2, 10.2] : [-10.5, -3.5, 3.5, 10.5];
           eastWinZ.forEach(function (wz) {
-            var winPane = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.35, 3.8), matGlassDark);
-            winPane.position.set(11.02, floorH * 0.46, wz);
+            var winPane = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.4, 3.9), matGlassDark);
+            winPane.position.set(11.04, floorH * 0.44, wz);
             fg.add(winPane);
-            var shade = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.14, 4.3), matLedge);
-            shade.position.set(11.3, floorH * 0.82, wz);
+            // Sunshade ledge — tebal & menonjol keluar seperti foto
+            var shade = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.18, 4.4), matPurple);
+            shade.position.set(11.5, floorH * 0.84, wz);
             fg.add(shade);
           });
+
+          // Jendela sisi SELATAN (+Z, wing utama)
           [0.8, 7.6].forEach(function (wx) {
-            var winS = new THREE.Mesh(new THREE.BoxGeometry(4.0, 1.35, 0.14), matGlassDark);
-            winS.position.set(wx, floorH * 0.46, 14.02);
+            var winS = new THREE.Mesh(new THREE.BoxGeometry(4.1, 1.4, 0.16), matGlassDark);
+            winS.position.set(wx, floorH * 0.44, 14.04);
             fg.add(winS);
-            var shadeS = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.14, 0.68), matLedge);
-            shadeS.position.set(wx, floorH * 0.82, 14.3);
+            var shadeS = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.18, 1.0), matPurple);
+            shadeS.position.set(wx, floorH * 0.84, 14.5);
             fg.add(shadeS);
           });
-          // Inner-West windows facing Tanah Kosong + North-East exterior windows
+
+          // Jendela sisi BARAT dalam (menghadap tanah kosong)
           [3.5, 10.0].forEach(function (wz) {
-            var winW = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.35, 3.8), matGlassDark);
-            winW.position.set(-2.40, floorH * 0.46, wz);
+            var winW = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.4, 3.9), matGlassDark);
+            winW.position.set(-2.42, floorH * 0.44, wz);
             fg.add(winW);
-            var shadeW = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.14, 4.3), matLedge);
-            shadeW.position.set(-2.70, floorH * 0.82, wz);
+            var shadeW = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.18, 4.4), matPurple);
+            shadeW.position.set(-2.85, floorH * 0.84, wz);
             fg.add(shadeW);
           });
+
+          // Jendela sisi UTARA (-Z)
           [0.8, 7.4].forEach(function (wx) {
-            var winN = new THREE.Mesh(new THREE.BoxGeometry(3.8, 1.35, 0.14), matGlassDark);
-            winN.position.set(wx, floorH * 0.46, -14.04);
+            var winN = new THREE.Mesh(new THREE.BoxGeometry(3.9, 1.4, 0.16), matGlassDark);
+            winN.position.set(wx, floorH * 0.44, -14.04);
             fg.add(winN);
+            var shadeN = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.18, 0.9), matPurple);
+            shadeN.position.set(wx, floorH * 0.84, -14.45);
+            fg.add(shadeN);
           });
+
+          // Horizontal purple spandrel strip di bawah setiap jendela (seperti pita warna di foto)
+          var spandrelE = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.32, 28.2), matPurple);
+          spandrelE.position.set(11.1, floorH * 0.08, 0);
+          fg.add(spandrelE);
         }
 
-        // Jembatan Penghubung di sisi TIMUR (+X) tepat di slot tengah [460..660] -> Z = -1.5 (Lt. 3 & Lt. 6)!
+        // === JEMBATAN PENGHUBUNG Lantai 3 & 6 (sisi TIMUR) ===
         if (fNum === 3 || fNum === 6) {
           var bridgeGroup = new THREE.Group();
-          var bridgeDeck = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.35, 4.6), matLimeWall);
-          bridgeDeck.position.set(14.6, 0.2, -1.5);
-          var bridgeGlass = new THREE.Mesh(new THREE.BoxGeometry(7.1, 1.45, 4.2), matGlassDark);
-          bridgeGlass.position.set(14.6, 1.1, -1.5);
-          var bridgeRoof = new THREE.Mesh(new THREE.BoxGeometry(7.4, 0.32, 4.8), matPurple);
-          bridgeRoof.position.set(14.6, 1.98, -1.5);
-          bridgeGroup.add(bridgeDeck, bridgeGlass, bridgeRoof);
+          var bridgeDeck = new THREE.Mesh(new THREE.BoxGeometry(7.4, 0.38, 4.8), matLimeWall);
+          bridgeDeck.position.set(14.7, 0.19, -1.5);
+          var bridgeSide1 = new THREE.Mesh(new THREE.BoxGeometry(7.3, 1.5, 0.22), matGlassBlue);
+          bridgeSide1.position.set(14.7, 1.0, 0.8);
+          var bridgeSide2 = new THREE.Mesh(new THREE.BoxGeometry(7.3, 1.5, 0.22), matGlassBlue);
+          bridgeSide2.position.set(14.7, 1.0, -3.8);
+          var bridgeRoof = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.36, 5.2), matPurple);
+          bridgeRoof.position.set(14.7, 2.0, -1.5);
+          bridgeGroup.add(bridgeDeck, bridgeSide1, bridgeSide2, bridgeRoof);
           fg.add(bridgeGroup);
         }
 
+        // === ROOFTOP Lantai 12 — atap auditorium ===
         if (fNum === 12) {
-          var roofTop = new THREE.Mesh(new THREE.BoxGeometry(11.5, 1.2, 15.0), matPurple);
-          roofTop.position.set(3.2, floorH + 0.55, 1.0);
-          fg.add(roofTop);
+          // Atap penuh Inverted-L
+          var roofCapGeo = new THREE.ExtrudeGeometry(createInvertedLShape(-0.5), { depth: 0.9, bevelEnabled: false });
+          roofCapGeo.rotateX(-Math.PI / 2);
+          var roofCap = new THREE.Mesh(roofCapGeo, matPurple);
+          roofCap.position.y = floorH + 0.1;
+          roofCap.castShadow = true;
+          fg.add(roofCap);
+          // Overhang cornice semua sisi (menonjol keluar)
+          var corniceGeo = new THREE.ExtrudeGeometry(createInvertedLShape(-1.2), { depth: 0.3, bevelEnabled: false });
+          corniceGeo.rotateX(-Math.PI / 2);
+          var cornice = new THREE.Mesh(corniceGeo, matLedge);
+          cornice.position.y = floorH + 1.05;
+          fg.add(cornice);
         }
 
         fg.userData = {
@@ -1584,41 +1702,71 @@
         controls.target.set(0, 14.5, 0);
       }
 
-      scene.add(new THREE.HemisphereLight(0xf8fbff, 0x64748b, 0.95));
+      // Hemisphere sky + ground bounce
+      scene.add(new THREE.HemisphereLight(0xddeeff, 0x887766, 1.1));
 
-      var sun = new THREE.DirectionalLight(0xfff8e7, 1.05);
-      sun.position.set(34, 58, 36);
+      // Matahari — SE sudut (depan gedung kanan atas)
+      var sun = new THREE.DirectionalLight(0xfff3cc, 1.35);
+      sun.position.set(42, 72, 44);
       sun.castShadow = true;
-      sun.shadow.mapSize.width = 1024;
-      sun.shadow.mapSize.height = 1024;
+      sun.shadow.mapSize.width = 2048;
+      sun.shadow.mapSize.height = 2048;
       sun.shadow.camera.near = 5;
-      sun.shadow.camera.far = 160;
-      sun.shadow.camera.left = -45;
-      sun.shadow.camera.right = 45;
-      sun.shadow.camera.top = 45;
-      sun.shadow.camera.bottom = -45;
+      sun.shadow.camera.far = 180;
+      sun.shadow.camera.left = -50;
+      sun.shadow.camera.right = 50;
+      sun.shadow.camera.top = 55;
+      sun.shadow.camera.bottom = -50;
+      sun.shadow.bias = -0.001;
       scene.add(sun);
 
-      var fill = new THREE.DirectionalLight(0xcbdcff, 0.38);
-      fill.position.set(-32, 24, -28);
+      // Fill light dari arah barat (menerangi sisi tangga kaca)
+      var fill = new THREE.DirectionalLight(0xaad4ff, 0.55);
+      fill.position.set(-38, 28, -20);
       scene.add(fill);
 
+      // Rim light bawah (pantulan tanah)
+      var rimLight = new THREE.DirectionalLight(0xffeedd, 0.22);
+      rimLight.position.set(0, -8, 20);
+      scene.add(rimLight);
+
+      // Ground plane luas — warna tanah/aspal kampus
       var ground = new THREE.Mesh(
         new THREE.PlaneGeometry(280, 280),
-        new THREE.MeshStandardMaterial({ color: 0xe6eef6, roughness: 0.95 })
+        new THREE.MeshStandardMaterial({ color: 0x4a5568, roughness: 0.96 })
       );
       ground.rotation.x = -Math.PI / 2;
       ground.receiveShadow = true;
       scene.add(ground);
 
-      var road = new THREE.Mesh(
-        new THREE.BoxGeometry(150, 0.12, 9.0),
-        new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.9 })
+      // Area hijau sekeliling gedung
+      var lawn = new THREE.Mesh(
+        new THREE.BoxGeometry(120, 0.08, 60),
+        new THREE.MeshStandardMaterial({ color: 0x6ea84f, roughness: 0.92 })
       );
-      road.position.set(0, 0.06, 26.5);
+      lawn.position.set(0, 0.04, -10);
+      lawn.receiveShadow = true;
+      scene.add(lawn);
+
+      // Jalan selatan
+      var road = new THREE.Mesh(
+        new THREE.BoxGeometry(150, 0.14, 10.0),
+        new THREE.MeshStandardMaterial({ color: 0x374151, roughness: 0.92 })
+      );
+      road.position.set(0, 0.07, 27.5);
       scene.add(road);
 
-      [[-14, 18, 1.2], [-18, -6, 1.15], [17, 17, 1.25], [18, -11, 1.1], [-9, 10, 0.95], [16, 4, 1.0]].forEach(function (t) {
+      // Trotoar/pedestrian path
+      var sidewalkScene = new THREE.Mesh(
+        new THREE.BoxGeometry(50, 0.10, 3.5),
+        new THREE.MeshStandardMaterial({ color: 0xd1d5db, roughness: 0.88 })
+      );
+      sidewalkScene.position.set(0, 0.05, 20.8);
+      scene.add(sidewalkScene);
+
+      // Pohon area luar gedung
+      [[-20, 22, 1.2], [-26, -8, 1.15], [24, 20, 1.25], [26, -14, 1.1], [-12, 12, 0.95], [24, 5, 1.0],
+       [-22, 5, 1.1], [0, 24, 0.9], [12, 24, 0.85]].forEach(function (t) {
         scene.add(createPineTree(t[0], t[1], t[2]));
       });
 
