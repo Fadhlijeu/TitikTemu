@@ -635,7 +635,7 @@ def run_images_zip_refresh() -> None:
     jobs: list[tuple[str, pathlib.Path, dict[str, Any]]] = [
         # Left side of `titiktemu` (light_side='right')
         ("headphones", zip_dir / "Gemini_Generated_Image_v1lkxav1lkxav1lk 1-2.png", {"mode": "rgba_existing", "light_side": "right", "warmth": 1.12, "vibrance": 1.16, "rim_strength": 0.34}),
-        ("notebook", zip_dir / "Gemini_Generated_Image_gzx4zcgzx4zcgzx4 1-7.png", {"mode": "rgba_existing", "light_side": "right", "warmth": 1.08, "vibrance": 1.16, "rim_strength": 0.32}),
+        ("notebook", pathlib.Path(r"D:\DOWNLOAD\images (2)\Gemini_Generated_Image_c5pr6mc5pr6mc5pr 1-1.png"), {"mode": "rgba_existing", "light_side": "right", "warmth": 1.10, "exposure": 1.04, "vibrance": 1.15, "rim_strength": 0.32}),
         ("tumbler", zip_dir / "Gemini_Generated_Image_1mts9k1mts9k1mts 1-8.png", {"mode": "rgba_existing", "flip_x": True, "light_side": "right", "warmth": 1.12, "exposure": 1.08, "vibrance": 1.18, "rim_strength": 0.36}),
         ("smartkeys", zip_dir / "Gemini_Generated_Image_pn1nfypn1nfypn1n 1-3.png", {"mode": "rgba_existing", "rotate_deg": 140.0, "light_side": "right", "warmth": 1.10, "exposure": 1.08, "vibrance": 1.16, "rim_strength": 0.36}),
         ("wallet", wallet_bak, {"mode": "rgba_existing", "light_side": "right", "warmth": 1.12, "exposure": 1.10, "vibrance": 1.16, "rim_strength": 0.36}),
@@ -645,66 +645,44 @@ def run_images_zip_refresh() -> None:
         ("ktm_lanyard", zip_dir / "Gemini_Generated_Image_bociyhbociyhboci 1-5.png", {"mode": "rgba_existing", "light_side": "left", "warmth": 1.08, "exposure": 1.04, "vibrance": 1.14, "rim_strength": 0.30}),
         ("earbuds", zip_dir / "Gemini_Generated_Image_s05pa7s05pa7s05p 1-9.png", {"mode": "rgba_existing", "light_side": "left", "warmth": 1.10, "exposure": 1.05, "vibrance": 1.16, "rim_strength": 0.32}),
         ("sunglasses", zip_dir / "Gemini_Generated_Image_la8r7gla8r7gla8r 1-6.png", {"mode": "rgba_existing", "light_side": "left", "warmth": 1.12, "exposure": 1.10, "vibrance": 1.14, "rim_strength": 0.34}),
-        # Full-width natural long handover image uploaded by user (zero cloned extensions needed)
-        ("handover_tumbler", art / ".user_uploaded" / "media_1795779214735_8038837b.jpg", {"mode": "rgba_existing", "flush_left": True, "flush_right": True, "light_side": "none", "max_dim": 2048, "warmth": 1.06, "exposure": 1.04, "vibrance": 1.14, "rim_strength": 0.16}),
+        # Smooth full-res RGBA handover from D:\DOWNLOAD\images (1)
+        ("handover_tumbler", pathlib.Path(r"D:\DOWNLOAD\images (1)\Gemini_Generated_Image_gxa8zagxa8zagxa8 (1) 1-1.png"), {"mode": "rgba_existing", "flush_left": True, "flush_right": True, "light_side": "none", "max_dim": 2400, "warmth": 1.06, "exposure": 1.03, "vibrance": 1.14, "rim_strength": 0.14}),
     ]
 
-    def process_long_handover_white(src_path: pathlib.Path, dst_path: pathlib.Path) -> tuple[int, int]:
-        """Extract halo-free long handover arms from pure white backdrop without synthetic arm cloning."""
-        raw = Image.open(src_path).convert("RGB")
-        # 2x smooth Lanczos upscale for crisp anti-aliased edge matting
-        w2, h2 = raw.width * 2, raw.height * 2
-        up = raw.resize((w2, h2), Image.Resampling.LANCZOS)
-        # Pad left & right flush arms outward temporarily using reflected edge columns so rembg never erodes outer wrists
-        pad_x = 96
-        np_up = np.array(up)
-        padded = np.pad(np_up, ((0, 0), (pad_x, pad_x), (0, 0)), mode="reflect")
-        cut_pad = remove(
-            Image.fromarray(padded),
-            session=get_session(),
-            alpha_matting=True,
-            alpha_matting_foreground_threshold=238,
-            alpha_matting_background_threshold=18,
-            alpha_matting_erode_size=4,
-            post_process_mask=True,
-        )
-        rgba = np.array(cut_pad, dtype=np.float32)[:, pad_x:pad_x + w2, :]
+    def process_rgba_handover_smooth(src_path: pathlib.Path, dst_path: pathlib.Path) -> tuple[int, int]:
+        """Process full-res RGBA handover image (2752x1536), cleaning dark finger-gap pockets safely."""
+        im = Image.open(src_path).convert("RGBA")
+        arr = np.array(im, dtype=np.uint8)
+        h, w = arr.shape[:2]
 
-        # Pure white-matte background suppression & color decontamination in soft alpha transition band
-        orig_f = np_up.astype(np.float32)
-        min_ch = orig_f.min(axis=2)
-        max_ch = orig_f.max(axis=2)
-        chroma = max_ch - min_ch
-        bg_white = min_ch > 244.0
-        rgba[bg_white, 3] = np.minimum(rgba[bg_white, 3], np.clip((250.0 - min_ch[bg_white]) * 25.0, 0.0, 255.0))
-        # Clear white/neutral trapped pockets between fingers cleanly (skin has chroma >= 18)
-        finger_hole = (min_ch > 202.0) & (chroma < 20.0) & (rgba[:, :, 3] < 248.0)
-        rgba[finger_hole, 3] = 0.0
+        # Surgical cleanup of small jet-black inner pockets strictly between fingers (x=0.515..0.585, y=0.59..0.81)
+        roi_y0, roi_y1 = int(h * 0.59), int(h * 0.81)
+        roi_x0, roi_x1 = int(w * 0.515), int(w * 0.585)
+        roi = arr[roi_y0:roi_y1, roi_x0:roi_x1]
+        lum = 0.299 * roi[:, :, 0] + 0.587 * roi[:, :, 1] + 0.114 * roi[:, :, 2]
+        dark_mask = ((roi[:, :, 3] > 20) & (lum < 34.0)).astype(np.uint8)
+        num_labels, labels, stats, _ = cv2.connectedComponentsWithStats(dark_mask, connectivity=8)
+        clean_roi_alpha = roi[:, :, 3].copy().astype(np.float32)
+        for lbl in range(1, num_labels):
+            area = int(stats[lbl, cv2.CC_STAT_AREA])
+            # Only zero true pocket gaps between fingers (small-to-mid blobs, never massive continuous solids)
+            if 12 <= area <= 8500:
+                clean_roi_alpha[labels == lbl] = 0.0
+        # Soft feather boundary around cleaned finger slots
+        feather = cv2.GaussianBlur(clean_roi_alpha, (3, 3), 0.75)
+        roi[:, :, 3] = np.clip(np.where(clean_roi_alpha < roi[:, :, 3], feather, roi[:, :, 3]), 0, 255).astype(np.uint8)
+        arr[roi_y0:roi_y1, roi_x0:roi_x1] = roi
 
-        # Slight 1px outer erode + Gaussian anti-alias to strip residual white studio halo against midnight navy
-        a_u8 = (rgba[:, :, 3] > 32).astype(np.uint8)
-        inner = cv2.erode(a_u8, np.ones((3, 3), np.uint8), iterations=1)
-        soft_a = cv2.GaussianBlur(inner.astype(np.float32) * rgba[:, :, 3], (3, 3), 0.7)
-        rgba[:, :, 3] = np.where(rgba[:, :, 3] > 236, rgba[:, :, 3], soft_a)
-
-        # Unmix white background contribution along semi-transparent perimeter (rgb_true = (rgb - (1-a)*255)/a)
-        a_norm = rgba[:, :, 3:4] / 255.0
-        fringe = (a_norm[:, :, 0] > 0.04) & (a_norm[:, :, 0] < 0.96)
-        unmixed = np.where(
-            fringe[:, :, None],
-            np.clip((orig_f - (1.0 - a_norm) * 255.0) / np.maximum(a_norm, 0.14), 0.0, 255.0),
-            orig_f,
-        )
-        rgba[:, :, :3] = unmixed
-        rgba_u8 = decontaminate_edges(np.clip(rgba, 0, 255).astype(np.uint8))
-        graded = grade_and_highlight_object(rgba_u8, light_side="none", warmth=1.06, exposure=1.03, vibrance=1.14, rim_strength=0.14)
+        # Slight halo polish & editorial twilight grading
+        rgba_clean = decontaminate_edges(arr)
+        graded = grade_and_highlight_object(rgba_clean, light_side="none", warmth=1.06, exposure=1.03, vibrance=1.14, rim_strength=0.14)
 
         pil_out = Image.fromarray(graded, mode="RGBA")
-        # Crop vertical empty margins while keeping exact full edge-to-edge arm span (x=0..w2)
         a_col = graded[:, :, 3]
         ys = np.where(a_col > 6)[0]
         if len(ys):
             pil_out = pil_out.crop((0, max(0, int(ys.min()) - 2), pil_out.width, min(pil_out.height, int(ys.max()) + 3)))
+        pil_out.thumbnail((2400, 960), Image.Resampling.LANCZOS)
         pil_out.save(dst_path, "PNG", optimize=True)
         return pil_out.size
 
@@ -869,13 +847,43 @@ def run_images_zip_refresh() -> None:
         rgb_v = rgb_v * (0.88 + 0.20 * n_v[:, :, None])
         rgba_v = np.dstack([np.clip(rgb_v, 0, 255), np.clip(alpha_v * 255.0, 0, 255)]).astype(np.uint8)
         Image.fromarray(rgba_v, mode="RGBA").save(COLLAGE_DIR / "handover-mist-veil.png", "PNG", optimize=True)
-        print("MIST & BACKDROP LAYERS OK: mist-back, mist-front, handover-clouds-bg, handover-mist-veil")
+
+        # 5. Upper Wing Cloud Layers Beside `titiktemu`: wrapping left (around tumbler) & right (around KTM)
+        hu = 360
+        y_u = np.linspace(0.0, 1.0, hu, dtype=np.float32)[:, None]
+        n_u = fbm_noise(hu, w, ((220, 0.48), (92, 0.32), (36, 0.20)))
+        n_ub = fbm_noise(hu, w, ((260, 0.52), (112, 0.30), (44, 0.18)))
+
+        # Targeted horizontal cloud envelopes strictly beside wordmark:
+        # Left lobe covers x ~ 0.10..0.28 around tumbler; right lobe covers x ~ 0.80..0.99 around KTM
+        left_wing = np.exp(-((x_u - 0.175) / 0.085) ** 2)
+        right_wing = np.exp(-((x_u - 0.90) / 0.085) ** 2)
+        vert_env = np.exp(-((y_u - 0.56) / 0.26) ** 2)
+
+        # Upper back clouds (z-index: 4, swirling behind KTM & Bromo flanks)
+        alpha_ub = np.clip((left_wing * 0.85 + right_wing * 0.95) * np.exp(-((y_u - 0.50) / 0.29) ** 2) * (n_ub ** 0.95) * 1.15, 0.0, 0.78)
+        alpha_ub = cv2.GaussianBlur(alpha_ub, (23, 23), 6.0)
+        col_ul = np.array([152.0, 194.0, 236.0], dtype=np.float32)
+        col_ur = np.array([248.0, 212.0, 184.0], dtype=np.float32)
+        rgb_ub = np.where(x_u[..., None] < 0.5, col_ul, col_ur) * (0.90 + 0.18 * n_ub[:, :, None])
+        rgba_ub = np.dstack([np.clip(rgb_ub, 0, 255), np.clip(alpha_ub * 255.0, 0, 255)]).astype(np.uint8)
+        Image.fromarray(rgba_ub, mode="RGBA").save(COLLAGE_DIR / "mist-upper-back.png", "PNG", optimize=True)
+
+        # Upper front cloud veil (z-index: 7, gently veiling lower/outer contour of tumbler & KTM beside titiktemu)
+        alpha_uf = np.clip((left_wing * 0.90 + right_wing * 0.96) * vert_env * (n_u ** 0.92) * 1.25, 0.0, 0.82)
+        alpha_uf = cv2.GaussianBlur(alpha_uf, (19, 19), 5.0)
+        col_ufl = np.array([194.0, 224.0, 250.0], dtype=np.float32)
+        col_ufr = np.array([254.0, 234.0, 214.0], dtype=np.float32)
+        rgb_uf = np.where(x_u[..., None] < 0.5, col_ufl, col_ufr) * (0.90 + 0.18 * n_u[:, :, None])
+        rgba_uf = np.dstack([np.clip(rgb_uf, 0, 255), np.clip(alpha_uf * 255.0, 0, 255)]).astype(np.uint8)
+        Image.fromarray(rgba_uf, mode="RGBA").save(COLLAGE_DIR / "mist-upper-front.png", "PNG", optimize=True)
+        print("MIST & BACKDROP LAYERS OK: mist-back, mist-front, handover-clouds-bg, handover-mist-veil, mist-upper-*")
 
     results = []
     for name, src, kw in jobs:
         dst = OUT_DIR / f"{name}.png"
         if name == "handover_tumbler":
-            sz = process_long_handover_white(src, dst)
+            sz = process_rgba_handover_smooth(src, dst)
         else:
             sz = process_cutout(src, dst, **kw)
         results.append((name, dst, sz))

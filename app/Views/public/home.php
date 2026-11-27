@@ -39,7 +39,13 @@ $activityList = $recentActivities ?? [];
     <div class="collage-horizon-fade"></div>
   </div>
 
-  <!-- Plane 4: Back Alpine Mist Cloud Layer Behind Wallet & Sunglasses -->
+  <!-- Plane 4: Back Alpine Mist Cloud Layers (Upper Wings + Lower Valley Behind KTM, Wallet & Sunglasses) -->
+  <img
+    src="<?= asset('images/collage/mist-upper-back.png') ?>"
+    alt=""
+    class="collage-mist-upper-back"
+    aria-hidden="true"
+  >
   <img
     src="<?= asset('images/collage/mist-back.png') ?>"
     alt=""
@@ -47,8 +53,17 @@ $activityList = $recentActivities ?? [];
     aria-hidden="true"
   >
 
-  <!-- Plane 5: Midground Cutouts Partially Veiled by Two-Layer Mist -->
+  <!-- Plane 5: Midground Cutouts Partially Veiled by Mist (KTM, Wallet & Sunglasses) -->
   <div class="collage-stage-mid-objs" aria-hidden="true">
+    <figure class="collage-obj-slot collage-obj-slot--ktm">
+      <img
+        src="<?= asset('images/cutouts/ktm_lanyard.png') ?>"
+        alt=""
+        class="collage-obj"
+        data-parallax-depth="-15"
+        data-base-rotate="-9deg"
+      >
+    </figure>
     <figure class="collage-obj-slot collage-obj-slot--wallet">
       <img
         src="<?= asset('images/cutouts/wallet.png') ?>"
@@ -69,7 +84,13 @@ $activityList = $recentActivities ?? [];
     </figure>
   </div>
 
-  <!-- Plane 6: Seamless Two-Way Front Cloud Seam Spanning Into Handover Backdrop -->
+  <!-- Plane 6: Seamless Front Cloud Veils (Upper Wings on Tumbler/KTM & Two-Way Bridge Seam) -->
+  <img
+    src="<?= asset('images/collage/mist-upper-front.png') ?>"
+    alt=""
+    class="collage-mist-upper-front"
+    aria-hidden="true"
+  >
   <img
     src="<?= asset('images/collage/mist-front.png') ?>"
     alt=""
@@ -113,15 +134,6 @@ $activityList = $recentActivities ?? [];
         class="collage-obj"
         data-parallax-depth="16"
         data-base-rotate="-6deg"
-      >
-    </figure>
-    <figure class="collage-obj-slot collage-obj-slot--ktm">
-      <img
-        src="<?= asset('images/cutouts/ktm_lanyard.png') ?>"
-        alt=""
-        class="collage-obj"
-        data-parallax-depth="-15"
-        data-base-rotate="-9deg"
       >
     </figure>
     <figure class="collage-obj-slot collage-obj-slot--earbuds">

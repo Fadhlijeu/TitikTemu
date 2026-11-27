@@ -475,6 +475,28 @@
   - **HTTP E2E (`tests/e2e/run_e2e.py --reseed`)**: **17 / 17 PASS** (`AppLog delta bytes: 0`, `AppLog errors: 0`).
   - **Static & Playwright UI Audit (`scripts/capture_ui_review.py`)**: Static **PASS** (`0` violations); Chrome **44 / 44** rute **PASS**; **9 / 9** `320x720` (`overflow=0px`) **PASS**; **6 / 6** interactive checks **PASS**; inspeksi visual penuh memastikan `0` garis patah antara hero, kabut, tangan, dan strip `.stats-ribbon`.
 
+---
+
+### SESSION 016 — 2026-11-27
+
+**Agent**: Antigravity Principal Design Engineer & Full-Stack Architect  
+**Task**: Mengganti aset tangan handover dengan foto RGBA resolusi penuh lebih halus (`D:\DOWNLOAD\images (1)`), mengganti aset buku/binder kiri dengan foto binder baru (`D:\DOWNLOAD\images (2)`), dan menambahkan dua lapisan awan/kabut di samping `titiktemu` (`mist-upper-back.png` & `mist-upper-front.png`) yang menyentuh `tumbler` dan kartu `KTM`.
+
+#### Actions Taken
+- ✅ **Integrasi Foto Tangan Smooth & Pembersihan Celah Jari (`process_rgba_handover_smooth` di [cutout_pipeline.py](file:///d:/PROJECT/TitikTemu/scripts/cutout_pipeline.py)):**
+  - Memproses `D:\DOWNLOAD\images (1)\Gemini_Generated_Image_gxa8zagxa8zagxa8 (1) 1-1.png` (`2752x1536` RGBA → `2400x779` PNG), membersihkan kantong hitam antar-jari secara selektif dengan *connected components* pada ROI jari, menerapkan `decontaminate_edges` + `grade_and_highlight_object`.
+- ✅ **Penggantian Binder Baru `images (2)` ([cutout_pipeline.py](file:///d:/PROJECT/TitikTemu/scripts/cutout_pipeline.py)):**
+  - Mengganti `notebook.png` (`760x589`) dari `D:\DOWNLOAD\images (2)\Gemini_Generated_Image_c5pr6mc5pr6mc5pr 1-1.png` dengan `light_side='right'` menghadap pusat cahaya `titiktemu`.
+- ✅ **Lapisan Kabut Atas di Samping `titiktemu` Menutupi Tumbler & KTM ([cutout_pipeline.py](file:///d:/PROJECT/TitikTemu/scripts/cutout_pipeline.py), [home.php](file:///d:/PROJECT/TitikTemu/app/Views/public/home.php), [main.css](file:///d:/PROJECT/TitikTemu/public/assets/css/main.css)):**
+  - Menambahkan `mist-upper-back.png` (`z-index: 4`) & `mist-upper-front.png` (`z-index: 7`, `top: clamp(104px, 10vw, 148px)`) mengapit `titiktemu` (kiri membungkus sisi/puncak `tumbler.png`, kanan membalut lembut separuh tepi `ktm_lanyard.png` yang dipindah ke `.collage-stage-mid-objs` `z-index: 5`), dengan layar `<768px` menyembunyikannya bersih.
+- ✅ **Hasil Verifikasi Akhir (Pasca-Edit Terakhir):**
+  - **Multi-Viewport & Windows `reduced_motion="reduce"` Audit (`probe_home.py`)**: `OVERLAPS = []` pada `1920x1080`, `1440x900`, `1280x800`, `1024x768`, `390x844`, `320x720`; `preScroll = (False, op=0, cat=False)` → `AFTER SCROLL = (revealed=True, op=1)` di `no-preference` & `reduce`.
+  - **PHP Lint**: `0` error sintaks (`app/Views/public/home.php`).
+  - **Integration Tests (`tests/run_tests.php`)**: **34 / 34 PASS (100%)**.
+  - **HTTP E2E (`tests/e2e/run_e2e.py --reseed`)**: **17 / 17 PASS** (`AppLog delta bytes: 0`, `AppLog errors: 0`).
+  - **Static & Playwright UI Audit (`scripts/capture_ui_review.py`)**: Static **PASS** (`0` violations); Chrome **44 / 44** rute **PASS**; **9 / 9** `320x720` (`overflow=0px`) **PASS**; **6 / 6** interactive checks **PASS**.
+
+
 
 
 

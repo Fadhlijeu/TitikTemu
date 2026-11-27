@@ -1308,7 +1308,20 @@ textarea.form-control-modern {
   pointer-events: none;
 }
 
-/* Plane 4 & Plane 7: Two-Layer Seamless Mist/Cloud Bridge (Zero Horizontal Seam) */
+/* Plane 4 & Plane 7: Two-Layer Seamless Mist/Cloud Bridge + Upper Wordmark Flank Clouds */
+.collage-mist-upper-back {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: clamp(96px, 9.4vw, 138px);
+  width: 100%;
+  height: clamp(220px, 23vw, 340px);
+  object-fit: cover;
+  object-position: center;
+  z-index: 4;
+  pointer-events: none;
+}
+
 .collage-mist-back {
   position: absolute;
   left: 0;
@@ -1328,6 +1341,19 @@ textarea.form-control-modern {
   pointer-events: none;
   overflow: clip;
   z-index: 5;
+}
+
+.collage-mist-upper-front {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: clamp(104px, 10vw, 148px);
+  width: 100%;
+  height: clamp(210px, 22vw, 325px);
+  object-fit: cover;
+  object-position: center;
+  z-index: 7;
+  pointer-events: none;
 }
 
 .collage-mist-front {
@@ -3819,6 +3845,8 @@ textarea.form-control-modern {
     height: 360px;
   }
 
+  .collage-mist-upper-back,
+  .collage-mist-upper-front,
   .collage-obj-slot--notebook,
   .collage-obj-slot--behind-tumbler,
   .collage-obj-slot--behind-watch,

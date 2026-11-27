@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-27T12:15:15.531889+00:00",
+  "timestamp": "2026-11-27T13:08:03.835896+00:00",
   "base_url": "http://127.0.0.1:8000",
   "passed": true,
   "static_checks": {
@@ -47,14 +47,14 @@
         "rule": "S2-advisory",
         "file": "public/assets/css/main.css",
         "active": true,
-        "line": 1762,
+        "line": 1788,
         "message": "Box-shadow transition detected (`transition: transform var(--duration-press) var(--ease-out),\n              backg`)"
       },
       {
         "rule": "S2-advisory",
         "file": "public/assets/css/main.css",
         "active": true,
-        "line": 1821,
+        "line": 1847,
         "message": "Box-shadow transition detected (`transition: transform var(--duration-fast) var(--ease-out),\n              box-sh`)"
       }
     ],
@@ -109,15 +109,17 @@
           "/assets/images/cutouts/tumbler.png",
           "/assets/images/cutouts/smartwatch.png",
           "/assets/images/collage/campus-horizon.png",
+          "/assets/images/collage/mist-upper-back.png",
           "/assets/images/collage/mist-back.png",
+          "/assets/images/cutouts/ktm_lanyard.png",
           "/assets/images/cutouts/wallet.png",
           "/assets/images/cutouts/sunglasses.png",
+          "/assets/images/collage/mist-upper-front.png",
           "/assets/images/collage/mist-front.png",
           "/assets/images/cutouts/headphones.png",
           "/assets/images/cutouts/notebook.png",
           "/assets/images/cutouts/smartkeys.png",
           "/assets/images/cutouts/laptop.png",
-          "/assets/images/cutouts/ktm_lanyard.png",
           "/assets/images/cutouts/earbuds.png",
           "/assets/images/collage/handover-clouds-bg.png",
           "/assets/images/collage/handover-mist-veil.png"
