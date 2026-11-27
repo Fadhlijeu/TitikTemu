@@ -1092,24 +1092,30 @@ class TestSuite
         $lt6 = CampusMap::getFloorPlan('K2', 6);
         $lt6Cls = array_values(array_filter($lt6['rooms'] ?? [], static fn($r) => $r['category'] === 'classroom'));
         $lt6Codes = array_column($lt6['rooms'] ?? [], 'room_code');
+        $lt6Stairs = array_values(array_filter($lt6['rooms'] ?? [], static fn($r) => $r['category'] === 'staircase'));
         $lt3 = CampusMap::getFloorPlan('K2', 3);
         $lt3Codes = array_column($lt3['rooms'] ?? [], 'room_code');
         $lt3Cls = array_values(array_filter($lt3['rooms'] ?? [], static fn($r) => $r['category'] === 'classroom'));
+        $lt3Stairs = array_values(array_filter($lt3['rooms'] ?? [], static fn($r) => $r['category'] === 'staircase'));
 
         $this->assert(
             'TC-36',
-            'Floors 4-11 (excl. 6) follow new 4-West / 5-East + SE Stair schema; Floor 6 has Bridge+8 classes; Floor 3 has Sekdos, Perpus, Praktikum & Musholla',
+            'Floors 4-11 (excl. 6) enforce 4W/5E+SE stair; Floor 3 & Floor 6 share open mid-East Bridge [460..660] + SE Stair schema',
             $classCountsConsistent
                 && count($lt6Cls) === 8
                 && in_array('K2-6JMB', $lt6Codes, true)
+                && in_array('K2-608', $lt6Codes, true)
+                && in_array('K2-609', $lt6Codes, true)
+                && count($lt6Stairs) === 2
                 && count($lt3Cls) === 0
                 && in_array('K2-3JMB', $lt3Codes, true)
                 && in_array('K2-3SEK', $lt3Codes, true)
                 && in_array('K2-3LIB', $lt3Codes, true)
                 && in_array('K2-3PRK', $lt3Codes, true)
-                && in_array('K2-3MSH', $lt3Codes, true),
-            '4-11(excl 6)=4W+5E classes+2 stairs; Lt6=Bridge+8 classes; Lt3=0 classes + Sekdos/Perpus/Praktikum/Musholla',
-            'consistent=' . ($classCountsConsistent ? 'yes' : 'no') . ', lt6Cls=' . count($lt6Cls) . ', lt3Cls=' . count($lt3Cls)
+                && in_array('K2-3MSH', $lt3Codes, true)
+                && count($lt3Stairs) === 2,
+            '4-11(excl 6)=4W+5E+2 stairs; Lt6=Bridge+8 classes+2 stairs; Lt3=0 classes+Bridge+2 stairs+Sekdos/Perpus/Praktikum/Musholla',
+            'consistent=' . ($classCountsConsistent ? 'yes' : 'no') . ', lt6Cls=' . count($lt6Cls) . ', lt3Stairs=' . count($lt3Stairs)
         );
 
         $lt1 = CampusMap::getFloorPlan('K2', 1);
@@ -1171,7 +1177,9 @@ class TestSuite
                 && $lt4EastFlush
                 && count($lt4['geometry']['windows'] ?? []) >= 6
                 && ($lt3['geometry']['skybridge']['side'] ?? '') === 'east'
+                && (int) ($lt3['geometry']['skybridge']['y'] ?? 0) === 460
                 && ($lt6['geometry']['skybridge']['side'] ?? '') === 'east'
+                && (int) ($lt6['geometry']['skybridge']['y'] ?? 0) === 460
                 && $lt2Void !== null && !empty($lt2Void['metadata']['is_void'])
                 && $lt12Stage !== null && $lt12Stage['category'] === 'stage' && str_contains($lt12Stage['room_name'], 'Panggung')
                 && !in_array('K2-12FOY', array_keys($lt12ByCode), true),

@@ -497,245 +497,184 @@ return (static function (): array {
         'rooms' => $lt2Rooms,
     ];
 
-    // -------------------------------------------------------------------------
-    // LANTAI 3 — L-grid Terpadu (depan Tangga ada gap [300..405] sebelum Ruangan Barat [405..655, 385..1180])
-    // - Jembatan Timur tepat antara Musholla & Ruangan Timur
-    // - Sekdos di Barat berhadapan dengan Perpustakaan; Praktikum di sebelah Perpus
-    // -------------------------------------------------------------------------
-    $lt3Rooms = array_merge($makeCoreRooms(3, 'std'), [
-        [
-            'code' => '2305',
-            'name' => 'Ruangan (2305)',
-            'category' => 'office',
-            'status' => 'available',
-            'desc' => 'Ruangan di seberang gap Tangga Barat dan bersebelahan dengan Sekretariat Dosen (Sekdos).',
-            'geom' => ['type' => 'rect', 'x' => 405, 'y' => 385, 'w' => 250, 'h' => 199],
-            'meta' => [],
-        ],
-        [
-            'code' => 'K2-3SEK',
-            'name' => 'Sekretariat Dosen (Sekdos)',
-            'category' => 'office',
-            'status' => 'available',
-            'desc' => 'Sekretariat Dosen di sisi barat tepat di seberang Perpustakaan.',
-            'geom' => ['type' => 'rect', 'x' => 405, 'y' => 584, 'w' => 250, 'h' => 199],
-            'meta' => [],
-        ],
-        [
-            'code' => 'K2-303',
-            'name' => 'Ruangan Barat 3',
-            'category' => 'office',
-            'status' => 'available',
-            'desc' => 'Ruangan non-kelas ketiga di sisi barat Lantai 3.',
-            'geom' => ['type' => 'rect', 'x' => 405, 'y' => 783, 'w' => 250, 'h' => 198],
-            'meta' => [],
-        ],
-        [
-            'code' => 'K2-304',
-            'name' => 'Ruangan Barat 4',
-            'category' => 'office',
-            'status' => 'available',
-            'desc' => 'Ruangan non-kelas keempat di ujung selatan sisi barat Lantai 3.',
-            'geom' => ['type' => 'rect', 'x' => 405, 'y' => 981, 'w' => 250, 'h' => 199],
-            'meta' => [],
-        ],
-        [
-            'code' => 'K2-3MSH',
-            'name' => 'Musholla Lantai 3',
-            'category' => 'prayer_room',
-            'status' => 'available',
-            'desc' => 'Musholla di sudut timur laut di sebelah utara Jembatan Lantai 3.',
-            'geom' => ['type' => 'rect', 'x' => 745, 'y' => 60, 'w' => 195, 'h' => 180],
-            'meta' => [],
-        ],
-        [
-            'code' => 'K2-3JMB',
-            'name' => 'Jembatan Penghubung Lantai 3',
-            'category' => 'corridor',
-            'status' => 'available',
-            'desc' => 'Jembatan penghubung di sisi Timur tepat antara Musholla dan Ruangan Timur.',
-            'geom' => ['type' => 'rect', 'x' => 745, 'y' => 240, 'w' => 195, 'h' => 120],
-            'meta' => ['bridge' => true],
-        ],
-        [
-            'code' => 'K2-305',
-            'name' => 'Ruangan Timur',
-            'category' => 'office',
-            'status' => 'available',
-            'desc' => 'Ruangan timur di sisi selatan Jembatan Lantai 3.',
-            'geom' => ['type' => 'rect', 'x' => 745, 'y' => 360, 'w' => 195, 'h' => 240],
-            'meta' => [],
-        ],
-        [
-            'code' => 'K2-3LIB',
-            'name' => 'Perpustakaan (Perpus)',
-            'category' => 'library',
-            'status' => 'available',
-            'desc' => 'Perpustakaan tepat di seberang Sekdos dan sebelah Ruang Praktikum.',
-            'geom' => ['type' => 'rect', 'x' => 745, 'y' => 600, 'w' => 195, 'h' => 290],
-            'meta' => [],
-        ],
-        [
-            'code' => 'K2-3PRK',
-            'name' => 'Ruang Praktikum',
-            'category' => 'laboratory',
-            'status' => 'available',
-            'desc' => 'Ruang Praktikum tepat di samping Perpustakaan.',
-            'geom' => ['type' => 'rect', 'x' => 745, 'y' => 890, 'w' => 195, 'h' => 290],
-            'meta' => [],
-        ],
-        [
-            'code' => 'K2-3ST1',
-            'name' => 'Tangga Barat',
-            'category' => 'staircase',
-            'status' => 'available',
-            'desc' => 'Tangga sisi barat dengan kaca tangga pada dinding selatan.',
-            'geom' => ['type' => 'rect', 'x' => 60, 'y' => 385, 'w' => 240, 'h' => 150],
-            'meta' => [],
-        ],
-    ]);
-    $floors[] = [
-        'building_code' => 'K2',
-        'floor_number' => 3,
-        'label' => 'Lantai 3',
-        'source_status' => 'confirmed',
-        'is_typical_layout' => 0,
-        'source_note' => 'Lantai 3 — Gedung 2 Kampus K',
-        'geometry' => [
-            'footprint' => ['x' => 60, 'y' => 60, 'w' => 880, 'h' => 1120],
-            'footprintPolygon' => $invertedLPoints,
-            'outdoorLot' => $outdoorEmptyLot,
-            'windows' => array_merge($baseWindows, $buildRoomExteriorWindows($lt3Rooms)),
-            'liftFacingDoors' => true,
-            'skybridge' => [
-                'x' => 940, 'y' => 252, 'w' => 52, 'h' => 96,
-                'side' => 'east',
-                'label' => 'JEMBATAN LT. 3',
-            ],
-            'corridors' => [
-                ['x' => 60,  'y' => 240, 'w' => 345, 'h' => 145], // Lobby Lift [60..405]
-                ['x' => 300, 'y' => 385, 'w' => 105, 'h' => 150], // Landing Gap depan Tangga
-                ['x' => 405, 'y' => 240, 'w' => 250, 'h' => 145], // Koridor Toilet
-                ['x' => 655, 'y' => 60,  'w' => 90,  'h' => 1120], // Koridor Utama Vertikal
-            ],
-            'walls' => array_merge($perimeterWalls, $makeCoreWalls('std'), [
-                ['x1' => 60,  'y1' => 385, 'x2' => 300, 'y2' => 385, 'kind' => 'interior'], // Pembatas atas tangga Barat
-                // Barat 4 rooms flush L-wall x=405..655, y=385..1180
-                ['x1' => 405, 'y1' => 385, 'x2' => 655, 'y2' => 385, 'kind' => 'interior'],
-                ['x1' => 405, 'y1' => 385, 'x2' => 405, 'y2' => 535, 'kind' => 'structural'], // Wall in front of stairs across gap!
-                ['x1' => 405, 'y1' => 584, 'x2' => 655, 'y2' => 584, 'kind' => 'interior'],
-                ['x1' => 405, 'y1' => 783, 'x2' => 655, 'y2' => 783, 'kind' => 'interior'],
-                ['x1' => 405, 'y1' => 981, 'x2' => 655, 'y2' => 981, 'kind' => 'interior'],
-                ['x1' => 655, 'y1' => 385, 'x2' => 655, 'y2' => 415, 'kind' => 'interior'],
-                ['x1' => 655, 'y1' => 468, 'x2' => 655, 'y2' => 614, 'kind' => 'interior'],
-                ['x1' => 655, 'y1' => 667, 'x2' => 655, 'y2' => 813, 'kind' => 'interior'],
-                ['x1' => 655, 'y1' => 866, 'x2' => 655, 'y2' => 1011, 'kind' => 'interior'],
-                ['x1' => 655, 'y1' => 1064, 'x2' => 655, 'y2' => 1180, 'kind' => 'interior'],
-                // Timur wing [745..940, 60..1180]
-                ['x1' => 745, 'y1' => 60,  'x2' => 745, 'y2' => 125, 'kind' => 'interior'],
-                ['x1' => 745, 'y1' => 180, 'x2' => 745, 'y2' => 240, 'kind' => 'interior'],
-                ['x1' => 745, 'y1' => 240, 'x2' => 940, 'y2' => 240, 'kind' => 'interior'],
-                ['x1' => 745, 'y1' => 360, 'x2' => 940, 'y2' => 360, 'kind' => 'interior'],
-                ['x1' => 745, 'y1' => 600, 'x2' => 940, 'y2' => 600, 'kind' => 'interior'],
-                ['x1' => 745, 'y1' => 890, 'x2' => 940, 'y2' => 890, 'kind' => 'interior'],
-                ['x1' => 745, 'y1' => 360, 'x2' => 745, 'y2' => 440, 'kind' => 'interior'],
-                ['x1' => 745, 'y1' => 495, 'x2' => 745, 'y2' => 680, 'kind' => 'interior'],
-                ['x1' => 745, 'y1' => 735, 'x2' => 745, 'y2' => 970, 'kind' => 'interior'],
-                ['x1' => 745, 'y1' => 1025, 'x2' => 745, 'y2' => 1180, 'kind' => 'interior'],
-            ]),
-            'doors' => array_merge($makeCoreDoors('std'), [
-                ['x' => 745, 'y' => 125, 'r' => 50, 'dir' => 'se'],
-                ['x' => 655, 'y' => 415, 'r' => 48, 'dir' => 'sw'],
-                ['x' => 655, 'y' => 614, 'r' => 48, 'dir' => 'sw'],
-                ['x' => 655, 'y' => 813, 'r' => 48, 'dir' => 'sw'],
-                ['x' => 655, 'y' => 1011, 'r' => 48, 'dir' => 'sw'],
-                ['x' => 745, 'y' => 440, 'r' => 50, 'dir' => 'se'],
-                ['x' => 745, 'y' => 680, 'r' => 50, 'dir' => 'se'],
-                ['x' => 745, 'y' => 970, 'r' => 50, 'dir' => 'se'],
-            ]),
-            'stairs' => [$westStairGeom],
-            'entrances' => [],
-        ],
-        'rooms' => $lt3Rooms,
+    // Perimeter walls for Bridge floors (Lt 3 & Lt 6): East wall x=940 opens cleanly across y=460..660 for ARAH JEMBATAN!
+    $bridgePerimeterWalls = [
+        ['x1' => 60,  'y1' => 60,   'x2' => 940, 'y2' => 60,   'kind' => 'structural'],
+        ['x1' => 940, 'y1' => 60,   'x2' => 940, 'y2' => 460,  'kind' => 'structural'],
+        ['x1' => 940, 'y1' => 660,  'x2' => 940, 'y2' => 1180, 'kind' => 'structural'],
+        ['x1' => 405, 'y1' => 1180, 'x2' => 940, 'y2' => 1180, 'kind' => 'structural'],
+        ['x1' => 405, 'y1' => 535,  'x2' => 405, 'y2' => 1180, 'kind' => 'structural'],
+        ['x1' => 60,  'y1' => 535,  'x2' => 405, 'y2' => 535,  'kind' => 'structural'],
+        ['x1' => 60,  'y1' => 60,   'x2' => 60,  'y2' => 535,  'kind' => 'structural'],
     ];
 
-    // -------------------------------------------------------------------------
-    // LANTAI 4–11 (SKEMA BARU untuk 4–11 kecuali 6):
-    // - Lantai 4,5,7,8,9,10,11: 4 Kelas Barat [405..655, 385..1180] + 5 Kelas Timur [745..940, 60..1045] + Tangga Tenggara [745..940, 1045..1180] + Tangga Barat [60..300, 385..535]
-    // - Lantai 6 (kecuali 6): 4 Kelas Barat [405..655, 385..1180] + 4 Kelas Timur + Jembatan Timur [745..940, 60..1180]
-    // -------------------------------------------------------------------------
-    for ($f = 4; $f <= 11; $f++) {
-        $hasBridge = ($f === 6);
-
-        // West column (4 identical classes aligned cleanly to L-wall x=405, directly ahead of Tangga gap!)
-        $westWalls = [
-            ['x1' => 60,  'y1' => 385, 'x2' => 300, 'y2' => 385, 'kind' => 'interior'], // Pembatas atas tangga Barat
-            ['x1' => 405, 'y1' => 385, 'x2' => 655, 'y2' => 385, 'kind' => 'interior'], // Dinding atas Kelas 1
-            ['x1' => 405, 'y1' => 385, 'x2' => 405, 'y2' => 535, 'kind' => 'structural'], // Dinding depan tangga membentuk L!
+    // Shared West 4-slot wing [405..655, 385..1180] with front wall across Tangga Barat gap forming Inverted-L
+    $buildWestWing4 = static function (array $specs): array {
+        $walls = [
+            ['x1' => 60,  'y1' => 385, 'x2' => 300, 'y2' => 385, 'kind' => 'interior'],
+            ['x1' => 405, 'y1' => 385, 'x2' => 655, 'y2' => 385, 'kind' => 'interior'],
+            ['x1' => 405, 'y1' => 385, 'x2' => 405, 'y2' => 535, 'kind' => 'structural'],
         ];
-        $westDoors = [];
-        $westRooms = [];
-        $westHeights = [199, 199, 198, 199];
+        $doors = [];
+        $rooms = [];
+        $heights = [199, 199, 198, 199];
         $curY = 385;
-        for ($wIdx = 1; $wIdx <= 4; $wIdx++) {
+        for ($i = 0; $i < 4; $i++) {
             $yTop = $curY;
-            $yBot = $yTop + $westHeights[$wIdx - 1];
+            $yBot = $yTop + $heights[$i];
             $curY = $yBot;
-            if ($wIdx < 4) {
-                $westWalls[] = ['x1' => 405, 'y1' => $yBot, 'x2' => 655, 'y2' => $yBot, 'kind' => 'interior'];
+            if ($i < 3) {
+                $walls[] = ['x1' => 405, 'y1' => $yBot, 'x2' => 655, 'y2' => $yBot, 'kind' => 'interior'];
             }
             $doorY = $yTop + 34;
-            $westWalls[] = ['x1' => 655, 'y1' => $yTop, 'x2' => 655, 'y2' => $doorY, 'kind' => 'interior'];
-            $westWalls[] = ['x1' => 655, 'y1' => $doorY + 50, 'x2' => 655, 'y2' => $yBot, 'kind' => 'interior'];
-            $westDoors[] = ['x' => 655, 'y' => $doorY, 'r' => 48, 'dir' => 'sw'];
-
-            $rCode = sprintf('K2-%d0%d', $f, $wIdx);
-            $westRooms[] = [
-                'code' => $rCode,
-                'name' => "Kelas {$rCode}",
-                'category' => 'classroom',
+            $walls[] = ['x1' => 655, 'y1' => $yTop, 'x2' => 655, 'y2' => $doorY, 'kind' => 'interior'];
+            $walls[] = ['x1' => 655, 'y1' => $doorY + 50, 'x2' => 655, 'y2' => $yBot, 'kind' => 'interior'];
+            $doors[] = ['x' => 655, 'y' => $doorY, 'r' => 48, 'dir' => 'sw'];
+            $sp = $specs[$i];
+            $rooms[] = [
+                'code' => $sp['code'],
+                'name' => $sp['name'],
+                'category' => $sp['category'],
                 'status' => 'available',
-                'desc' => "Ruang kelas sisi barat Lantai {$f} (unit {$wIdx} dari 4 kelas barat).",
+                'desc' => $sp['desc'],
                 'geom' => ['type' => 'rect', 'x' => 405, 'y' => $yTop, 'w' => 250, 'h' => $yBot - $yTop],
-                'meta' => [],
+                'meta' => $sp['meta'] ?? [],
             ];
         }
+        return ['walls' => $walls, 'doors' => $doors, 'rooms' => $rooms];
+    };
 
-        // East column
+    // Shared East Wing for Bridge Floors (Lt 3 & Lt 6):
+    // Slots 5 & 6 above open Bridge hallway [460..660], Slots 8 & 9 + Tangga Tenggara below Bridge!
+    $buildBridgeEastWing = static function (int $flNum, array $specs): array {
+        $slots = [
+            ['yTop' => 60,  'yBot' => 260,  'doorOff' => 115, 'specIdx' => 0],
+            ['yTop' => 260, 'yBot' => 460,  'doorOff' => 115, 'specIdx' => 1],
+            ['yTop' => 660, 'yBot' => 860,  'doorOff' => 115, 'specIdx' => 2],
+            ['yTop' => 860, 'yBot' => 1045, 'doorOff' => 105, 'specIdx' => 3],
+        ];
+        $walls = [
+            ['x1' => 745, 'y1' => 260,  'x2' => 940, 'y2' => 260,  'kind' => 'interior'],
+            ['x1' => 745, 'y1' => 460,  'x2' => 940, 'y2' => 460,  'kind' => 'interior'], // North parapet of Arah Jembatan
+            ['x1' => 745, 'y1' => 660,  'x2' => 940, 'y2' => 660,  'kind' => 'interior'], // South parapet of Arah Jembatan
+            ['x1' => 745, 'y1' => 860,  'x2' => 940, 'y2' => 860,  'kind' => 'interior'],
+            ['x1' => 745, 'y1' => 1045, 'x2' => 940, 'y2' => 1045, 'kind' => 'interior'],
+        ];
+        $doors = [];
+        $rooms = [];
+        foreach ($slots as $s) {
+            $doorY = $s['yTop'] + $s['doorOff'];
+            $walls[] = ['x1' => 745, 'y1' => $s['yTop'], 'x2' => 745, 'y2' => $doorY, 'kind' => 'interior'];
+            $walls[] = ['x1' => 745, 'y1' => $doorY + 50, 'x2' => 745, 'y2' => $s['yBot'], 'kind' => 'interior'];
+            $doors[] = ['x' => 745, 'y' => $doorY, 'r' => 48, 'dir' => 'se'];
+            $sp = $specs[$s['specIdx']];
+            $rooms[] = [
+                'code' => $sp['code'],
+                'name' => $sp['name'],
+                'category' => $sp['category'],
+                'status' => 'available',
+                'desc' => $sp['desc'],
+                'geom' => ['type' => 'rect', 'x' => 745, 'y' => $s['yTop'], 'w' => 195, 'h' => $s['yBot'] - $s['yTop']],
+                'meta' => $sp['meta'] ?? [],
+            ];
+        }
+        // Open Middle Bridge Hallway (y=460..660, protruding East to x=994)
+        $rooms[] = [
+            'code' => "K2-{$flNum}JMB",
+            'name' => "Arah Jembatan Lantai {$flNum}",
+            'category' => 'corridor',
+            'status' => 'available',
+            'desc' => "Lorong jembatan penghubung sisi Timur Lantai {$flNum} menuju Gedung 1.",
+            'geom' => ['type' => 'rect', 'x' => 745, 'y' => 460, 'w' => 195, 'h' => 200],
+            'meta' => ['bridge' => true],
+        ];
+        // South-East Staircase [745..940, 1045..1180]
+        $rooms[] = [
+            'code' => "K2-{$flNum}ST2",
+            'name' => 'Tangga Tenggara',
+            'category' => 'staircase',
+            'status' => 'available',
+            'desc' => "Tangga sisi tenggara di ujung selatan koridor Lantai {$flNum}.",
+            'geom' => ['type' => 'rect', 'x' => 745, 'y' => 1045, 'w' => 195, 'h' => 135],
+            'meta' => [],
+        ];
+        return [
+            'walls' => $walls,
+            'doors' => $doors,
+            'rooms' => $rooms,
+            'skybridge' => [
+                'x' => 940, 'y' => 460, 'w' => 54, 'h' => 200,
+                'side' => 'east', 'label' => 'ARAH JEMBATAN',
+            ],
+            'stair' => [
+                'x' => 745, 'y' => 1045, 'w' => 195, 'h' => 135,
+                'steps' => 8, 'orient' => 'v', 'label' => 'Tangga Tenggara',
+            ],
+        ];
+    };
+
+    // -------------------------------------------------------------------------
+    // LANTAI 3 & LANTAI 4–11 (Sesuai Skema Denah 3/6 & Skema Denah 4–11 kecuali 6)
+    // -------------------------------------------------------------------------
+    for ($f = 3; $f <= 11; $f++) {
+        $hasBridge = ($f === 3 || $f === 6);
+
+        // West 4 slots
+        if ($f === 3) {
+            $westSpecs = [
+                ['code' => '2305',    'name' => 'Ruangan (2305)',              'category' => 'office', 'desc' => 'Ruangan di seberang gap Tangga Barat dan bersebelahan dengan Sekretariat Dosen (Sekdos).'],
+                ['code' => 'K2-3SEK', 'name' => 'Sekretariat Dosen (Sekdos)',  'category' => 'office', 'desc' => 'Sekretariat Dosen di sisi barat tepat di seberang Perpustakaan.'],
+                ['code' => 'K2-303',  'name' => 'Ruangan Barat 3',             'category' => 'office', 'desc' => 'Ruangan non-kelas ketiga di sisi barat Lantai 3.'],
+                ['code' => 'K2-304',  'name' => 'Ruangan Barat 4',             'category' => 'office', 'desc' => 'Ruangan non-kelas keempat di ujung selatan sisi barat Lantai 3.'],
+            ];
+        } else {
+            $westSpecs = [];
+            for ($wIdx = 1; $wIdx <= 4; $wIdx++) {
+                $rCode = sprintf('K2-%d0%d', $f, $wIdx);
+                $westSpecs[] = [
+                    'code' => $rCode,
+                    'name' => "Kelas {$rCode}",
+                    'category' => 'classroom',
+                    'desc' => "Ruang kelas sisi barat Lantai {$f} (unit {$wIdx} dari 4 kelas barat).",
+                ];
+            }
+        }
+        $westBuilt = $buildWestWing4($westSpecs);
+        $westWalls = $westBuilt['walls'];
+        $westDoors = $westBuilt['doors'];
+        $westRooms = $westBuilt['rooms'];
+
+        // East Wing
         $eastWalls = [];
         $eastDoors = [];
         $eastRooms = [];
         $floorStairs = [$westStairGeom];
+        $skybridgeGeom = null;
 
         if ($hasBridge) {
-            // Lantai 6: K2-605 north of Bridge + Bridge + K2-606..608 south of Bridge
-            $eastWalls = [
-                ['x1' => 745, 'y1' => 60,  'x2' => 745, 'y2' => 125, 'kind' => 'interior'],
-                ['x1' => 745, 'y1' => 180, 'x2' => 745, 'y2' => 240, 'kind' => 'interior'],
-                ['x1' => 745, 'y1' => 240, 'x2' => 940, 'y2' => 240, 'kind' => 'interior'],
-                ['x1' => 745, 'y1' => 360, 'x2' => 940, 'y2' => 360, 'kind' => 'interior'],
-                ['x1' => 745, 'y1' => 633, 'x2' => 940, 'y2' => 633, 'kind' => 'interior'],
-                ['x1' => 745, 'y1' => 906, 'x2' => 940, 'y2' => 906, 'kind' => 'interior'],
-                ['x1' => 745, 'y1' => 360, 'x2' => 745, 'y2' => 430, 'kind' => 'interior'],
-                ['x1' => 745, 'y1' => 485, 'x2' => 745, 'y2' => 700, 'kind' => 'interior'],
-                ['x1' => 745, 'y1' => 755, 'x2' => 745, 'y2' => 975, 'kind' => 'interior'],
-                ['x1' => 745, 'y1' => 1030, 'x2' => 745, 'y2' => 1180, 'kind' => 'interior'],
-            ];
-            $eastDoors = [
-                ['x' => 745, 'y' => 125, 'r' => 50, 'dir' => 'se'],
-                ['x' => 745, 'y' => 430, 'r' => 50, 'dir' => 'se'],
-                ['x' => 745, 'y' => 700, 'r' => 50, 'dir' => 'se'],
-                ['x' => 745, 'y' => 975, 'r' => 50, 'dir' => 'se'],
-            ];
-            $eastRooms = [
-                ['code' => 'K2-605', 'name' => 'Kelas K2-605', 'category' => 'classroom', 'status' => 'available', 'desc' => 'Ruang kelas sisi timur laut di utara Jembatan Lantai 6.', 'geom' => ['type' => 'rect', 'x' => 745, 'y' => 60, 'w' => 195, 'h' => 180], 'meta' => []],
-                ['code' => 'K2-6JMB', 'name' => 'Jembatan Penghubung Lantai 6', 'category' => 'corridor', 'status' => 'available', 'desc' => 'Jembatan penghubung di sisi Timur Lantai 6.', 'geom' => ['type' => 'rect', 'x' => 745, 'y' => 240, 'w' => 195, 'h' => 120], 'meta' => ['bridge' => true]],
-                ['code' => 'K2-606', 'name' => 'Kelas K2-606', 'category' => 'classroom', 'status' => 'available', 'desc' => 'Ruang kelas sisi timur tepat di selatan Jembatan Lantai 6.', 'geom' => ['type' => 'rect', 'x' => 745, 'y' => 360, 'w' => 195, 'h' => 273], 'meta' => []],
-                ['code' => 'K2-607', 'name' => 'Kelas K2-607', 'category' => 'classroom', 'status' => 'available', 'desc' => 'Ruang kelas sisi timur tengah Lantai 6.', 'geom' => ['type' => 'rect', 'x' => 745, 'y' => 633, 'w' => 195, 'h' => 273], 'meta' => []],
-                ['code' => 'K2-608', 'name' => 'Kelas K2-608', 'category' => 'classroom', 'status' => 'available', 'desc' => 'Ruang kelas sisi timur selatan Lantai 6.', 'geom' => ['type' => 'rect', 'x' => 745, 'y' => 906, 'w' => 195, 'h' => 274], 'meta' => []],
-            ];
+            if ($f === 3) {
+                $eastSpecs = [
+                    ['code' => 'K2-3MSH', 'name' => 'Musholla Lantai 3',     'category' => 'prayer_room', 'desc' => 'Musholla di sudut timur laut di atas jalur Jembatan Lantai 3.'],
+                    ['code' => 'K2-305',  'name' => 'Ruangan Timur',         'category' => 'office',      'desc' => 'Ruangan timur di sebelah utara Arah Jembatan Lantai 3.'],
+                    ['code' => 'K2-3LIB', 'name' => 'Perpustakaan (Perpus)', 'category' => 'library',     'desc' => 'Perpustakaan tepat di seberang Sekdos dan di sebelah Ruang Praktikum.'],
+                    ['code' => 'K2-3PRK', 'name' => 'Ruang Praktikum',       'category' => 'laboratory',  'desc' => 'Ruang Praktikum tepat di samping Perpustakaan dan utara Tangga Tenggara.'],
+                ];
+            } else {
+                $eastSpecs = [
+                    ['code' => 'K2-605', 'name' => 'Kelas K2-605', 'category' => 'classroom', 'desc' => 'Ruang kelas sisi timur Lantai 6 (unit 1 dari 4 kelas timur, di utara jembatan).'],
+                    ['code' => 'K2-606', 'name' => 'Kelas K2-606', 'category' => 'classroom', 'desc' => 'Ruang kelas sisi timur Lantai 6 (unit 2, tepat di utara Arah Jembatan).'],
+                    ['code' => 'K2-608', 'name' => 'Kelas K2-608', 'category' => 'classroom', 'desc' => 'Ruang kelas sisi timur Lantai 6 (unit 3, tepat di selatan Arah Jembatan).'],
+                    ['code' => 'K2-609', 'name' => 'Kelas K2-609', 'category' => 'classroom', 'desc' => 'Ruang kelas sisi timur Lantai 6 (unit 4, di sebelah utara Tangga Tenggara).'],
+                ];
+            }
+            $bridgeBuilt = $buildBridgeEastWing($f, $eastSpecs);
+            $eastWalls = $bridgeBuilt['walls'];
+            $eastDoors = $bridgeBuilt['doors'];
+            $eastRooms = $bridgeBuilt['rooms'];
+            $skybridgeGeom = $bridgeBuilt['skybridge'];
+            $floorStairs[] = $bridgeBuilt['stair'];
         } else {
-            // 5 East Classrooms (Kelas 5..9: y=60..1045) + South-East Tangga [745..940, 1045..1180] matching user diagram!
+            // Floors 4,5,7,8,9,10,11: 5 East Classrooms (Kelas 5..9: y=60..1045) + Tangga Tenggara [745..940, 1045..1180]
             $eastHeights = [200, 200, 200, 200, 185];
             $curEY = 60;
             for ($eIdx = 0; $eIdx < 5; $eIdx++) {
@@ -743,10 +682,7 @@ return (static function (): array {
                 $yBot = $yTop + $eastHeights[$eIdx];
                 $curEY = $yBot;
                 $eastWalls[] = ['x1' => 745, 'y1' => $yBot, 'x2' => 940, 'y2' => $yBot, 'kind' => 'interior'];
-                $doorY = $yTop + 115;
-                if ($eIdx === 4) {
-                    $doorY = $yTop + 105;
-                }
+                $doorY = ($eIdx === 4) ? ($yTop + 105) : ($yTop + 115);
                 $eastWalls[] = ['x1' => 745, 'y1' => $yTop, 'x2' => 745, 'y2' => $doorY, 'kind' => 'interior'];
                 $eastWalls[] = ['x1' => 745, 'y1' => $doorY + 50, 'x2' => 745, 'y2' => $yBot, 'kind' => 'interior'];
                 $eastDoors[] = ['x' => 745, 'y' => $doorY, 'r' => 48, 'dir' => 'se'];
@@ -767,7 +703,6 @@ return (static function (): array {
                 ];
             }
 
-            // South-East Secondary Staircase [745..940, 1045..1180]
             $eastRooms[] = [
                 'code' => "K2-{$f}ST2",
                 'name' => 'Tangga Tenggara',
@@ -798,6 +733,7 @@ return (static function (): array {
             ]]
         );
 
+        $perimToUse = $hasBridge ? $bridgePerimeterWalls : $perimeterWalls;
         $geomArr = [
             'footprint' => ['x' => 60, 'y' => 60, 'w' => 880, 'h' => 1120],
             'footprintPolygon' => $invertedLPoints,
@@ -805,23 +741,19 @@ return (static function (): array {
             'windows' => array_merge($baseWindows, $buildRoomExteriorWindows($allRooms)),
             'liftFacingDoors' => true,
             'corridors' => [
-                ['x' => 60,  'y' => 240, 'w' => 345, 'h' => 145], // Lift hall lobby
-                ['x' => 300, 'y' => 385, 'w' => 105, 'h' => 150], // Landing gap depan Tangga Barat
-                ['x' => 405, 'y' => 240, 'w' => 250, 'h' => 145], // Horizontal corridor beside Toilets
-                ['x' => 655, 'y' => 60,  'w' => 90,  'h' => 1120], // Vertical central corridor
+                ['x' => 60,  'y' => 240, 'w' => 345, 'h' => 145],
+                ['x' => 300, 'y' => 385, 'w' => 105, 'h' => 150],
+                ['x' => 405, 'y' => 240, 'w' => 250, 'h' => 145],
+                ['x' => 655, 'y' => 60,  'w' => 90,  'h' => 1120],
             ],
-            'walls' => array_merge($perimeterWalls, $makeCoreWalls('std'), $westWalls, $eastWalls),
+            'walls' => array_merge($perimToUse, $makeCoreWalls('std'), $westWalls, $eastWalls),
             'doors' => array_merge($makeCoreDoors('std'), $westDoors, $eastDoors),
             'stairs' => $floorStairs,
             'entrances' => [],
         ];
 
-        if ($hasBridge) {
-            $geomArr['skybridge'] = [
-                'x' => 940, 'y' => 252, 'w' => 52, 'h' => 96,
-                'side' => 'east',
-                'label' => 'JEMBATAN LT. 6',
-            ];
+        if ($skybridgeGeom !== null) {
+            $geomArr['skybridge'] = $skybridgeGeom;
         }
 
         $floors[] = [

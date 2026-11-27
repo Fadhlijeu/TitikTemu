@@ -1155,6 +1155,14 @@ def run_interactive_checks(
         assert p.locator("#campus-floor-svg .map-svg-railing").count() >= 1, "Missing dashed Void railing on Lt 2"
         p.screenshot(path=str(DEFAULT_OUT_DIR / "campus_map_lt2_desktop.png"), full_page=False)
 
+        p.locator("[data-floor-btn='6']").first.click()
+        time.sleep(0.85)
+        cls6 = p.locator("#campus-floor-svg .map-svg-room--classroom").count()
+        assert cls6 == 8, f"Expected 8 classrooms on Lantai 6, got {cls6}"
+        assert p.locator("#campus-floor-svg .map-svg-bridge").count() == 1, "Bridge graphic missing on Lt 6"
+        assert p.locator("#campus-floor-svg [data-room-code='K2-6ST2']").count() == 1, "SE Staircase missing on Lt 6"
+        p.screenshot(path=str(DEFAULT_OUT_DIR / "campus_map_lt6_desktop.png"), full_page=False)
+
         p.locator("[data-floor-btn='4']").first.click()
         time.sleep(0.85)
         cls4 = p.locator("#campus-floor-svg .map-svg-room--classroom").count()

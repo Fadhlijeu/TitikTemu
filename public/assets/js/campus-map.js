@@ -622,23 +622,6 @@
       panZoomLayer.appendChild(svgEl('rect', { x: fp.x, y: fp.y, width: fp.w, height: fp.h, fill: '#ffffff' }));
     }
 
-    // East Skybridge on Lantai 3 & Lantai 6 (right between Musholla/Kelas Timur 1 & Ruangan Timur!)
-    if (geom.skybridge) {
-      var sb = geom.skybridge;
-      panZoomLayer.appendChild(svgEl('rect', {
-        x: sb.x, y: sb.y, width: sb.w, height: sb.h,
-        fill: '#e0f2fe', stroke: '#0284c7', 'stroke-width': 2.5
-      }));
-      panZoomLayer.appendChild(svgEl('line', {
-        x1: sb.x + 6, y1: sb.y + sb.h / 2, x2: sb.x + sb.w - 8, y2: sb.y + sb.h / 2,
-        stroke: '#0369a1', 'stroke-width': 2, 'stroke-dasharray': '5 4'
-      }));
-      panZoomLayer.appendChild(svgEl('text', {
-        x: sb.x + sb.w - 4, y: sb.y - 10,
-        'text-anchor': 'end', 'class': 'map-bridge-label'
-      }, sb.label || 'JEMBATAN'));
-    }
-
     // 2. Corridors underlay
     (geom.corridors || []).forEach(function (c) {
       panZoomLayer.appendChild(svgEl('rect', {
@@ -690,7 +673,7 @@
       var cx = rg.x + rg.w / 2;
       var cy = rg.y + rg.h / 2;
       var labelWrapY = (rm.category === 'toilet' && rg.h >= 150) ? (cy + 20) : cy;
-      if (rm.category !== 'staircase') {
+      if (rm.category !== 'staircase' && !(rm.metadata && rm.metadata.bridge)) {
         var showSub = (rg.w >= 120 && rg.h >= 90);
         g.appendChild(svgEl('text', {
           'class': 'map-room-code-label',
@@ -773,6 +756,44 @@
       }
     });
     panZoomLayer.appendChild(stairsGroup);
+
+    // 4a. Open East Bridge Overlay (Arah Jembatan on Lantai 3 & Lantai 6 painted crisp OVER rooms layer!)
+    if (geom.skybridge) {
+      var sb = geom.skybridge;
+      var sbGroup = svgEl('g', { 'class': 'map-svg-bridge', 'pointer-events': 'none' });
+      sbGroup.appendChild(svgEl('rect', {
+        x: 745, y: sb.y, width: (sb.x - 745) + sb.w, height: sb.h,
+        fill: '#e0f2fe', 'fill-opacity': '0.55'
+      }));
+      sbGroup.appendChild(svgEl('line', {
+        x1: 745, y1: sb.y, x2: sb.x + sb.w, y2: sb.y,
+        stroke: '#0f172a', 'stroke-width': 10, 'stroke-linecap': 'square'
+      }));
+      sbGroup.appendChild(svgEl('line', {
+        x1: 745, y1: sb.y + sb.h, x2: sb.x + sb.w, y2: sb.y + sb.h,
+        stroke: '#0f172a', 'stroke-width': 10, 'stroke-linecap': 'square'
+      }));
+      sbGroup.appendChild(svgEl('line', {
+        x1: sb.x + sb.w, y1: sb.y + 4, x2: sb.x + sb.w, y2: sb.y + sb.h - 4,
+        stroke: '#0284c7', 'stroke-width': 3, 'stroke-dasharray': '7 5'
+      }));
+
+      // Twin stylized East-pointing arrows matching "ARAH JEMBATAN" schematic
+      [sb.y + 52, sb.y + sb.h - 52].forEach(function (ay) {
+        sbGroup.appendChild(svgEl('path', {
+          d: 'M 835 ' + (ay - 9) + ' L 892 ' + (ay - 9) + ' L 892 ' + (ay - 17)
+            + ' L 916 ' + ay + ' L 892 ' + (ay + 17) + ' L 892 ' + (ay + 9)
+            + ' L 835 ' + (ay + 9) + ' Z',
+          fill: '#0284c7', stroke: '#0f172a', 'stroke-width': 1.5, 'stroke-linejoin': 'round'
+        }));
+      });
+
+      sbGroup.appendChild(svgEl('text', {
+        x: 868, y: sb.y + sb.h / 2 + 5,
+        'text-anchor': 'middle', 'class': 'map-bridge-label'
+      }, sb.label || 'ARAH JEMBATAN'));
+      panZoomLayer.appendChild(sbGroup);
+    }
 
     // 4b. Lantai 2 Dashed Guardrail / Pagar Void Atrium separating Selasar from Lobby overlook
     var railingsGroup = svgEl('g', { id: 'map-svg-railings-layer', 'pointer-events': 'none' });
@@ -1267,14 +1288,15 @@
       var edgeGeo = new THREE.EdgesGeometry(extGeo);
 
       floors.forEach(function (fl, idx) {
+        var fNum = parseInt(fl.floor_number, 10);
         var fg = new THREE.Group();
         var baseY = 0.45 + idx * (floorH + 0.08);
         fg.position.y = baseY;
 
         var bodyMat = matLimeWall.clone();
-        if (fl.floor_number <= 2) {
+        if (fNum <= 2) {
           bodyMat = matGlassDark.clone();
-        } else if (fl.floor_number >= 10) {
+        } else if (fNum >= 10) {
           bodyMat = matPeachWall.clone();
         }
 
@@ -1284,8 +1306,10 @@
         shell.add(new THREE.LineSegments(edgeGeo, new THREE.LineBasicMaterial({ color: 0x3b204a, transparent: true, opacity: 0.32 })));
         fg.add(shell);
 
-        if (fl.floor_number >= 3 && fl.floor_number <= 11) {
-          [-10.5, -3.5, 3.5, 10.5].forEach(function (wz) {
+        if (fNum >= 3 && fNum <= 11) {
+          var isBrFloor = (fNum === 3 || fNum === 6);
+          var eastWinZ = isBrFloor ? [-10.5, -5.8, 4.2, 10.2] : [-10.5, -3.5, 3.5, 10.5];
+          eastWinZ.forEach(function (wz) {
             var winPane = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.35, 3.8), matGlassDark);
             winPane.position.set(11.02, floorH * 0.46, wz);
             fg.add(winPane);
@@ -1317,20 +1341,20 @@
           });
         }
 
-        // Jembatan Penghubung di sisi TIMUR (+X) tepat antara Musholla Lt. 3 & Ruangan Timur (Lt. 3 & Lt. 6)!
-        if (fl.floor_number === 3 || fl.floor_number === 6) {
+        // Jembatan Penghubung di sisi TIMUR (+X) tepat di slot tengah [460..660] -> Z = -1.5 (Lt. 3 & Lt. 6)!
+        if (fNum === 3 || fNum === 6) {
           var bridgeGroup = new THREE.Group();
-          var bridgeDeck = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.35, 3.6), matLimeWall);
-          bridgeDeck.position.set(14.6, 0.2, -5.8);
-          var bridgeGlass = new THREE.Mesh(new THREE.BoxGeometry(7.1, 1.45, 3.2), matGlassDark);
-          bridgeGlass.position.set(14.6, 1.1, -5.8);
-          var bridgeRoof = new THREE.Mesh(new THREE.BoxGeometry(7.4, 0.32, 3.8), matPurple);
-          bridgeRoof.position.set(14.6, 1.98, -5.8);
+          var bridgeDeck = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.35, 4.6), matLimeWall);
+          bridgeDeck.position.set(14.6, 0.2, -1.5);
+          var bridgeGlass = new THREE.Mesh(new THREE.BoxGeometry(7.1, 1.45, 4.2), matGlassDark);
+          bridgeGlass.position.set(14.6, 1.1, -1.5);
+          var bridgeRoof = new THREE.Mesh(new THREE.BoxGeometry(7.4, 0.32, 4.8), matPurple);
+          bridgeRoof.position.set(14.6, 1.98, -1.5);
           bridgeGroup.add(bridgeDeck, bridgeGlass, bridgeRoof);
           fg.add(bridgeGroup);
         }
 
-        if (fl.floor_number === 12) {
+        if (fNum === 12) {
           var roofTop = new THREE.Mesh(new THREE.BoxGeometry(11.5, 1.2, 15.0), matPurple);
           roofTop.position.set(3.2, floorH + 0.55, 1.0);
           fg.add(roofTop);
@@ -1338,7 +1362,7 @@
 
         fg.userData = {
           buildingCode: 'K2',
-          floorNumber: fl.floor_number,
+          floorNumber: fNum,
           baseY: baseY,
           idx: idx,
           shellMesh: shell,

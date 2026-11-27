@@ -675,6 +675,28 @@
   - **HTTP E2E (`tests/e2e/run_e2e.py --reseed`)**: **17 / 17 PASS** (`AppLog delta bytes: 0`, `AppLog errors: 0`).
   - **Static & Playwright Audit**: Static **PASS** (`0` violations); Chrome **46 / 46** rute **PASS**; **10 / 10** `320x720` **PASS**; semua alur interaktif **PASS**.
 
+---
+
+### SESSION 022 — 2026-11-28
+
+**Agent**: Antigravity Principal Design Engineer & Full-Stack Architect  
+**Task**: Penyelarasan total **Lantai 3 dan Lantai 6** sesuai skema terbaru pengguna (2 ruang Timur di utara jembatan + koridor terbuka **ARAH JEMBATAN** di tengah `y=460..660` + 2 ruang Timur di selatan jembatan + **Tangga Tenggara**).
+
+#### Actions Taken
+- ✅ **Skema Baru Lantai 3 & Lantai 6 ([campus_map_data.php](file:///d:/PROJECT/TitikTemu/database/campus_map_data.php), [seed.sql](file:///d:/PROJECT/TitikTemu/database/seed.sql), [titiktemu.sql](file:///d:/PROJECT/TitikTemu/database/titiktemu.sql)):**
+  - Mengekstrak helper bersama `$buildWestWing4()` dan `$buildBridgeEastWing()` beserta `$bridgePerimeterWalls` agar dinding luar timur (`x=940`) terbuka mulus melintasi jalur **ARAH JEMBATAN** (`y=460..660`).
+  - **Lantai 6**: 4 Kelas Barat (`K2-601..604`), 2 Kelas Timur utara jembatan (`K2-605`, `K2-606`), lorong jembatan terbuka `K2-6JMB` (`y=460..660`), 2 Kelas Timur selatan jembatan (`K2-608`, `K2-609`), serta **Tangga Barat** & **Tangga Tenggara (`K2-6ST2`)**.
+  - **Lantai 3**: 4 Ruang Non-Kelas Barat (`2305`, `K2-3SEK` Sekdos, `K2-303`, `K2-304`), 2 ruang Timur utara jembatan (`K2-3MSH` Musholla Lantai 3, `K2-305` Ruangan Timur), lorong jembatan terbuka `K2-3JMB` (`y=460..660`), 2 ruang Timur selatan jembatan (`K2-3LIB` Perpustakaan berhadapan Sekdos, `K2-3PRK` Ruang Praktikum), serta **Tangga Barat** & **Tangga Tenggara (`K2-3ST2`)**.
+- ✅ **Overlay Jembatan 2D & Posisi Jembatan 3D ([campus-map.js](file:///d:/PROJECT/TitikTemu/public/assets/js/campus-map.js)):**
+  - Memindahkan render layer `.map-svg-bridge` (`ARAH JEMBATAN` + dua anak panah ganda arah Timur `==>`) setelah `roomsGroup` sehingga tampil bersih di atas kotak lorong jembatan, serta melewati render teks `room_code` duplikat untuk entitas jembatan.
+  - Mengubah perbandingan `fl.floor_number` pada model Three.js 3D memakai `parseInt(fl.floor_number, 10)` dan memindahkan **Jembatan Lantai 3 & Lantai 6** di 3D ke `Z = -1.5` (tengah fasad timur, slot `y=460..660`) serta menyesuaikan posisi jendela sampingnya.
+- ✅ **Hasil Verifikasi Lengkap ([run_tests.php](file:///d:/PROJECT/TitikTemu/tests/run_tests.php), [capture_ui_review.py](file:///d:/PROJECT/TitikTemu/scripts/capture_ui_review.py)):**
+  - **SQL Sync**: [seed.sql](file:///d:/PROJECT/TitikTemu/database/seed.sql) & [titiktemu.sql](file:///d:/PROJECT/TitikTemu/database/titiktemu.sql) diperbarui (`SYNC_RESEED_OK=83924`) & MySQL di-reseed.
+  - **PHP Unit (`tests/run_tests.php`)**: **38 / 38 PASS (100%)** (`TC-36`, `TC-37` memvalidasi jembatan tengah Lt. 3 & Lt. 6 + Tangga Tenggara).
+  - **HTTP E2E (`tests/e2e/run_e2e.py --reseed`)**: **17 / 17 PASS** (`AppLog delta bytes: 0`, `AppLog errors: 0`).
+  - **Static & Playwright Audit (`scripts/capture_ui_review.py`)**: Static **PASS** (`0` violations); Chrome **46 / 46** rute **PASS**; **10 / 10** `320x720` **PASS**; semua alur interaktif **PASS** beserta verifikasi visual tangkapan layar Lantai 3 & Lantai 6.
+
+
 
 
 
