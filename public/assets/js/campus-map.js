@@ -386,12 +386,77 @@
         }));
       }
     } else if (room.category === 'toilet') {
-      g.appendChild(svgEl('circle', {
-        cx: cx, cy: geom.y + 40, r: 10, fill: 'none', stroke: '#64748b', 'stroke-width': 1.8
+      var rawGender = (room.metadata && room.metadata.gender) ? String(room.metadata.gender).toLowerCase() : '';
+      var isFemale = rawGender === 'female' || room.room_name.toLowerCase().indexOf('wanita') !== -1;
+      var genderKey = isFemale ? 'female' : 'male';
+      var glyphColor = isFemale ? '#be185d' : '#1d4ed8';
+      var glyphFill = isFemale ? '#fce7f3' : '#dbeafe';
+      var tg = svgEl('g', { 'data-toilet-gender': genderKey });
+
+      // Crisp architectural Male / Female human figure + Mars/Venus symbol
+      tg.appendChild(svgEl('circle', {
+        cx: cx, cy: geom.y + 38, r: 9.5,
+        fill: glyphFill, stroke: glyphColor, 'stroke-width': 2.2
       }));
-      g.appendChild(svgEl('rect', {
-        x: cx - 10, y: geom.y + 54, width: 20, height: 14, rx: 4, fill: 'none', stroke: '#64748b', 'stroke-width': 1.8
-      }));
+
+      if (isFemale) {
+        // Female dress / A-line skirt silhouette + legs
+        tg.appendChild(svgEl('path', {
+          d: 'M ' + (cx - 7) + ' ' + (geom.y + 50)
+            + ' L ' + (cx + 7) + ' ' + (geom.y + 50)
+            + ' L ' + (cx + 15) + ' ' + (geom.y + 74)
+            + ' L ' + (cx - 15) + ' ' + (geom.y + 74) + ' Z',
+          fill: glyphFill, stroke: glyphColor, 'stroke-width': 2.1, 'stroke-linejoin': 'round'
+        }));
+        tg.appendChild(svgEl('line', {
+          x1: cx - 5, y1: geom.y + 74, x2: cx - 5, y2: geom.y + 88,
+          stroke: glyphColor, 'stroke-width': 2.4, 'stroke-linecap': 'round'
+        }));
+        tg.appendChild(svgEl('line', {
+          x1: cx + 5, y1: geom.y + 74, x2: cx + 5, y2: geom.y + 88,
+          stroke: glyphColor, 'stroke-width': 2.4, 'stroke-linecap': 'round'
+        }));
+        // Venus symbol (female cross below ring) at top-right
+        var fx = cx + 22;
+        var fy = geom.y + 36;
+        tg.appendChild(svgEl('circle', {
+          cx: fx, cy: fy, r: 5.5, fill: 'none', stroke: glyphColor, 'stroke-width': 2
+        }));
+        tg.appendChild(svgEl('line', {
+          x1: fx, y1: fy + 5.5, x2: fx, y2: fy + 15, stroke: glyphColor, 'stroke-width': 2
+        }));
+        tg.appendChild(svgEl('line', {
+          x1: fx - 4.5, y1: fy + 10.5, x2: fx + 4.5, y2: fy + 10.5, stroke: glyphColor, 'stroke-width': 2
+        }));
+      } else {
+        // Male rectangular torso / shoulders + trouser legs
+        tg.appendChild(svgEl('rect', {
+          x: cx - 10, y: geom.y + 50, width: 20, height: 21, rx: 4,
+          fill: glyphFill, stroke: glyphColor, 'stroke-width': 2.1
+        }));
+        tg.appendChild(svgEl('line', {
+          x1: cx - 5, y1: geom.y + 71, x2: cx - 5, y2: geom.y + 88,
+          stroke: glyphColor, 'stroke-width': 2.6, 'stroke-linecap': 'round'
+        }));
+        tg.appendChild(svgEl('line', {
+          x1: cx + 5, y1: geom.y + 71, x2: cx + 5, y2: geom.y + 88,
+          stroke: glyphColor, 'stroke-width': 2.6, 'stroke-linecap': 'round'
+        }));
+        // Mars symbol (male arrow up-right) at top-right
+        var mx = cx + 22;
+        var my = geom.y + 42;
+        tg.appendChild(svgEl('circle', {
+          cx: mx, cy: my, r: 5.5, fill: 'none', stroke: glyphColor, 'stroke-width': 2
+        }));
+        tg.appendChild(svgEl('path', {
+          d: 'M ' + (mx + 4) + ' ' + (my - 4) + ' L ' + (mx + 11) + ' ' + (my - 11)
+            + ' M ' + (mx + 5.5) + ' ' + (my - 11) + ' L ' + (mx + 11) + ' ' + (my - 11)
+            + ' L ' + (mx + 11) + ' ' + (my - 5.5),
+          fill: 'none', stroke: glyphColor, 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'
+        }));
+      }
+
+      g.appendChild(tg);
     } else if (room.category === 'auditorium') {
       for (var r = 1; r <= 5; r++) {
         var ay = geom.y + 85 + r * 84;
@@ -683,32 +748,46 @@
       }));
     });
 
-    // 7. Architectural Curtain Glass Panes (beside West stairs + North end between Lifts!)
+    // 7. Architectural Curtain Glass & Classroom Perimeter Windows
     (geom.windows || []).forEach(function (win) {
+      var wLabel = (typeof win.label === 'string') ? win.label : (win.orient === 'h' ? 'Kaca Utara' : 'Kaca Tangga');
       wallsGroup.appendChild(svgEl('line', {
         x1: win.x1, y1: win.y1, x2: win.x2, y2: win.y2,
-        stroke: '#38bdf8',
-        'stroke-width': 10,
+        stroke: '#0284c7',
+        'stroke-width': 11,
+        'stroke-linecap': 'butt',
+        'class': 'map-svg-window'
+      }));
+      wallsGroup.appendChild(svgEl('line', {
+        x1: win.x1, y1: win.y1, x2: win.x2, y2: win.y2,
+        stroke: '#bae6fd',
+        'stroke-width': 5.5,
         'stroke-linecap': 'butt'
       }));
       wallsGroup.appendChild(svgEl('line', {
         x1: win.x1, y1: win.y1, x2: win.x2, y2: win.y2,
-        stroke: '#e0f2fe',
-        'stroke-width': 3.5,
+        stroke: '#f0f9ff',
+        'stroke-width': 2,
+        'stroke-dasharray': '14 4',
         'stroke-linecap': 'butt'
       }));
-      if (win.orient === 'h') {
-        wallsGroup.appendChild(svgEl('text', {
-          x: (win.x1 + win.x2) / 2, y: win.y1 - 16,
-          'text-anchor': 'middle', 'class': 'map-glass-label'
-        }, win.label || 'Kaca Utara'));
-      } else {
-        wallsGroup.appendChild(svgEl('text', {
-          x: win.x1 - 14, y: (win.y1 + win.y2) / 2,
-          'text-anchor': 'middle',
-          transform: 'rotate(-90 ' + (win.x1 - 14) + ' ' + ((win.y1 + win.y2) / 2) + ')',
-          'class': 'map-glass-label'
-        }, win.label || 'Kaca Tangga'));
+      if (wLabel) {
+        if (win.orient === 'h') {
+          var labelY = win.side === 'south' ? (win.y1 + 24) : (win.y1 - 16);
+          wallsGroup.appendChild(svgEl('text', {
+            x: (win.x1 + win.x2) / 2, y: labelY,
+            'text-anchor': 'middle', 'class': 'map-glass-label'
+          }, wLabel));
+        } else {
+          var sideX = win.side === 'east' ? (win.x1 + 16) : (win.x1 - 14);
+          var midY = (win.y1 + win.y2) / 2;
+          wallsGroup.appendChild(svgEl('text', {
+            x: sideX, y: midY,
+            'text-anchor': 'middle',
+            transform: 'rotate(-90 ' + sideX + ' ' + midY + ')',
+            'class': 'map-glass-label'
+          }, wLabel));
+        }
       }
     });
 
@@ -1092,11 +1171,11 @@
         bldgRootGroup.add(col);
       });
 
-      // North-West West Staircase Blue Curtain Glass + North Corridor Glass between Lift 1 & Lift 2!
-      var westGlassShaft = new THREE.Mesh(new THREE.BoxGeometry(0.32, totalH - 0.8, 4.4), matGlassBlue);
-      westGlassShaft.position.set(-11.08, totalH / 2 + 0.25, -2.5);
-      westGlassShaft.userData.isSpineCol = true;
-      bldgRootGroup.add(westGlassShaft);
+      // South-facing West Stairwell Blue Curtain Glass + North Corridor Glass between Lift 1 & Lift 2!
+      var southStairGlass = new THREE.Mesh(new THREE.BoxGeometry(4.4, totalH - 0.8, 0.32), matGlassBlue);
+      southStairGlass.position.set(-7.85, totalH / 2 + 0.25, 0.08);
+      southStairGlass.userData.isSpineCol = true;
+      bldgRootGroup.add(southStairGlass);
 
       var northCorridorGlass = new THREE.Mesh(new THREE.BoxGeometry(2.3, totalH - 0.8, 0.32), matGlassBlue);
       northCorridorGlass.position.set(-5.0, totalH / 2 + 0.25, -14.08);
@@ -1139,6 +1218,20 @@
             var shadeS = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.14, 0.68), matLedge);
             shadeS.position.set(wx, floorH * 0.82, 14.3);
             fg.add(shadeS);
+          });
+          // Inner-West windows facing Tanah Kosong + North-East exterior windows
+          [3.5, 10.0].forEach(function (wz) {
+            var winW = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.35, 3.8), matGlassDark);
+            winW.position.set(-4.66, floorH * 0.46, wz);
+            fg.add(winW);
+            var shadeW = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.14, 4.3), matLedge);
+            shadeW.position.set(-4.95, floorH * 0.82, wz);
+            fg.add(shadeW);
+          });
+          [0.8, 7.4].forEach(function (wx) {
+            var winN = new THREE.Mesh(new THREE.BoxGeometry(3.8, 1.35, 0.14), matGlassDark);
+            winN.position.set(wx, floorH * 0.46, -14.04);
+            fg.add(winN);
           });
         }
 

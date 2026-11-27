@@ -632,6 +632,31 @@
   - **HTTP E2E (`tests/e2e/run_e2e.py --reseed`)**: **17 / 17 PASS** (`AppLog delta bytes: 0`, `AppLog errors: 0`).
   - **Static & Playwright Audit (`scripts/capture_ui_review.py`)**: Static **PASS** (`0` violations); Chrome **46 / 46** rute **PASS**; **10 / 10** `320x720` **PASS**; **7 / 7** interactive checks **PASS**.
 
+---
+
+### SESSION 020 — 2026-11-28
+
+**Agent**: Antigravity Principal Design Engineer & Full-Stack Architect  
+**Task**: 7 penyempurnaan final Peta Gedung 2 Kampus K: jendela luar setiap sisi ruangan/kelas, kaca tangga di dinding selatan, penghapusan bar deskripsi per-lantai, perbaikan bug canvas 3D membesar vertikal saat kembali dari 2D, perapatan Ruang 2105 (Lt. 1) & sambungan tembok Ruangan Tengah ke Tangga (Lt. 2), penghapusan gap sisi Timur, serta pelebaran & simbol Pria/Wanita Toilet.
+
+#### Actions Taken
+- ✅ **Jendela Keliling Ruangan, Kaca Tangga Selatan & Perapatan Dinding ([campus_map_data.php](file:///d:/PROJECT/TitikTemu/database/campus_map_data.php), [seed.sql](file:///d:/PROJECT/TitikTemu/database/seed.sql), [titiktemu.sql](file:///d:/PROJECT/TitikTemu/database/titiktemu.sql)):**
+  - Memindahkan **`Kaca Tangga`** ke dinding **Selatan (`y=535`)** berhadapan area luar Tanah Kosong, serta menambahkan generator `$buildRoomExteriorWindows()` yang merender kaca jendela keliling di setiap sisi luar kelas/ruangan (membaca key `geom` maupun `geometry`).
+  - Merapatkan **`Ruangan Lantai 1 (2105)`** hingga menyentuh tembok pembatas selatan (`y=385`, `h=325`) tanpa celah bawah serta menghapus garis dinding/pintu duplikat di `y=385`.
+  - Menyambungkan dinding **`Ruangan Tengah Lantai 2` (`K2-202`)** langsung ke struktur **`Tangga Barat`** (`x=255..565`) dengan garis tembok kontinu.
+  - Merapatkan seluruh ruangan sayap Barat ke `x=265` (Lantai 3, 6 & unit 2–5 Lantai 4–11) dan mempertahankan seluruh ruangan sayap Timur rapat tanpa celah ke tembok timur (`x=940`).
+  - Memperlebar **Toilet Pria & Toilet Wanita** (`150px` per kompartemen di Lt. 1–11; `270px`/`275px` di Lt. 12) rata dengan sumbu dinding Timur `x=695`, disertai `metadata['gender']` (`male`/`female`).
+- ✅ **Bar Deskripsi Dihapus, Fix Bug Tinggi 3D, Simbol Gender Toilet & Jendela 3D/2D ([map.php](file:///d:/PROJECT/TitikTemu/app/Views/public/map.php), [main.css](file:///d:/PROJECT/TitikTemu/public/assets/css/main.css), [campus-map.js](file:///d:/PROJECT/TitikTemu/public/assets/js/campus-map.js)):**
+  - Menghapus `#map-2d-status-bar` (keterangan teks panjang di bawah denah 2D) di seluruh lantai.
+  - Mengunci tinggi `.map-stage-workspace` desktop (`height: clamp(580px, calc(100vh - 180px), 760px)`) dan menempatkan `#campus-webgl-canvas` secara `position: absolute; inset: 0;` agar tidak pernah membesar vertikal saat berpindah `Denah 2D` ↔ `3D Gedung`.
+  - Menggambar simbol arsitektural **Pria (♂ biru)** dan **Wanita (♀ rose)** terpisah (`data-toilet-gender`), label selatan khusus `Kaca Tangga`, jendela kaca bertingkat ganda di 2D SVG, serta jendela kaca tangga selatan (`southStairGlass`) + jendela luar barat-dalam & utara di model Three.js 3D.
+- ✅ **Regresi & Verifikasi Akhir Lengkap ([run_tests.php](file:///d:/PROJECT/TitikTemu/tests/run_tests.php), [capture_ui_review.py](file:///d:/PROJECT/TitikTemu/scripts/capture_ui_review.py)):**
+  - Memperluas `TC-37` & `campus_map_interactive_flow` untuk memverifikasi ketiadaan `#map-2d-status-bar`, simbol Pria/Wanita WC, jendela luar `.map-svg-window`, dan penguncian tinggi panel 3D (`720px`) lintas toggle berulang `3D -> 2D -> 3D`.
+  - **PHP Unit (`tests/run_tests.php`)**: **38 / 38 PASS (100%)**.
+  - **HTTP E2E (`tests/e2e/run_e2e.py --reseed`)**: **17 / 17 PASS** (`AppLog delta bytes: 0`, `AppLog errors: 0`).
+  - **Static & Playwright Audit (`scripts/capture_ui_review.py`)**: Static **PASS** (`0` violations); Chrome **46 / 46** rute **PASS**; **10 / 10** `320x720` **PASS**; **7 / 7** interactive checks **PASS** (`K2 floors=12, compass+lt3_prk+wc_mf+win=ok, search_jump=K2-1202, lt2_void=ok, lt4_classes=9, 3d_h=720px_locked`).
+
+
 
 
 

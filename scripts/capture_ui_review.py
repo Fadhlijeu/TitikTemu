@@ -1094,13 +1094,18 @@ def run_interactive_checks(
         p.goto(f"{base_url}/map.php", wait_until="networkidle")
         time.sleep(0.35)
 
-        # Verify 2 clean mode tabs ("3D Gedung", "Denah 2D") and zero placeholder labels
+        # Verify 2 clean mode tabs ("3D Gedung", "Denah 2D"), no description bar, and zero placeholder labels
         mode_tabs_count = p.locator("[data-mode-tab]").count()
         assert mode_tabs_count == 2, f"Expected 2 mode tabs (3D Gedung, Denah 2D), got {mode_tabs_count}"
+        assert p.locator("#map-2d-status-bar").count() == 0, "#map-2d-status-bar should be removed across all floors"
         body_txt = p.locator("#campus-map-app").inner_text()
         assert "Direkonstruksi" not in body_txt and "Placeholder" not in body_txt, (
             "Found unexpected Direkonstruksi/Placeholder text in map UI"
         )
+
+        # Measure initial 3D panel height before 3D <-> 2D toggles (guards against vertical growth bug)
+        box_3d_init = p.locator("#map-3d-panel").bounding_box()
+        assert box_3d_init is not None and box_3d_init["height"] > 400, f"Invalid initial 3D box: {box_3d_init}"
 
         floor_btns = p.locator("[data-floor-btn]").count()
         assert floor_btns == 12, f"Expected 12 floor buttons for Gedung 2, got {floor_btns}"
@@ -1113,6 +1118,9 @@ def run_interactive_checks(
 
         assert p.locator("#campus-floor-svg .map-svg-compass").count() == 1, "Compass Rose missing from 2D SVG"
         assert p.locator("#campus-floor-svg [data-room-code='K2-3PRK']").count() == 1, "Ruang Praktikum missing on Lt 3"
+        assert p.locator("#campus-floor-svg [data-toilet-gender='male']").count() == 1, "Male WC icon missing on Lt 3"
+        assert p.locator("#campus-floor-svg [data-toilet-gender='female']").count() == 1, "Female WC icon missing on Lt 3"
+        assert p.locator("#campus-floor-svg .map-svg-window").count() >= 6, "Exterior windows missing on Lt 3"
 
         # Level D: Click K2-3SEK -> check selected state + drawer
         sek_el = p.locator("#campus-floor-svg [data-room-code='K2-3SEK']").first
@@ -1144,18 +1152,31 @@ def run_interactive_checks(
         time.sleep(0.85)
         cls4 = p.locator("#campus-floor-svg .map-svg-room--classroom").count()
         assert cls4 == 9, f"Expected 9 classrooms on Lantai 4, got {cls4}"
+        assert p.locator("#campus-floor-svg .map-svg-window").count() >= 6, "Exterior windows missing on Lt 4"
         p.screenshot(path=str(DEFAULT_OUT_DIR / "campus_map_lt4_desktop.png"), full_page=False)
 
-        # Return to Fixed 3D POV button check
+        # Return to Fixed 3D POV button check + verify height never grows across multiple 2D <-> 3D toggles
         p.locator("#map-2d-back-3d").first.click()
-        time.sleep(0.35)
+        time.sleep(0.40)
         assert p.locator("#map-3d-panel").first.is_visible(), "Did not return to 3D panel"
+        box_3d_after_1 = p.locator("#map-3d-panel").bounding_box()
+        p.locator("[data-mode-tab='floor']").first.click()
+        time.sleep(0.85)
+        p.locator("#map-2d-back-3d").first.click()
+        time.sleep(0.40)
+        box_3d_after_2 = p.locator("#map-3d-panel").bounding_box()
+        assert box_3d_after_1 and abs(box_3d_after_1["height"] - box_3d_init["height"]) <= 2.0, (
+            f"3D panel height grew after first 2D->3D toggle: init={box_3d_init['height']}, after1={box_3d_after_1['height']}"
+        )
+        assert box_3d_after_2 and abs(box_3d_after_2["height"] - box_3d_init["height"]) <= 2.0, (
+            f"3D panel height grew after second 2D->3D toggle: init={box_3d_init['height']}, after2={box_3d_after_2['height']}"
+        )
 
         assert not map_errors, f"Campus map runtime console/page errors: {map_errors}"
         checks.append({
             "name": "campus_map_interactive_flow",
             "passed": True,
-            "detail": f"K2 floors={floor_btns}, compass+lt3_prk=ok, search_jump=K2-1202, lt2_void=ok, lt4_classes={cls4}",
+            "detail": f"K2 floors={floor_btns}, compass+lt3_prk+wc_mf+win=ok, search_jump=K2-1202, lt2_void=ok, lt4_classes={cls4}, 3d_h={box_3d_init['height']:.0f}px_locked",
         })
         ctx.close()
     except Exception as exc:

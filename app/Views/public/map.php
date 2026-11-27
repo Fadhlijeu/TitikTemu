@@ -152,11 +152,6 @@ $initialFloorJson = json_encode($initialFloor, JSON_UNESCAPED_UNICODE | JSON_UNE
 
     <!-- Level C: Interactive 2D Architectural SVG Floor Plan -->
     <div class="map-canvas-panel map-2d-panel" id="map-2d-panel" hidden>
-      <div class="map-2d-status-bar" id="map-2d-status-bar">
-        <span class="status-chip chip-published font-mono" id="map-floor-source-badge">Lantai 3</span>
-        <span class="map-2d-source-note" id="map-floor-source-note">Denah Lantai Gedung 2 Kampus K</span>
-      </div>
-
       <div class="map-2d-svg-viewport" id="map-2d-viewport">
         <svg
           id="campus-floor-svg"

@@ -4187,10 +4187,9 @@ textarea.form-control-modern {
 .map-stage-workspace {
   position: relative;
   z-index: 1;
-  flex: 1 1 auto;
   display: flex;
   align-items: stretch;
-  min-height: 580px;
+  height: clamp(580px, calc(100vh - 180px), 760px);
   background: #dbe7f7;
   overflow: hidden;
 }
@@ -4384,15 +4383,16 @@ textarea.form-control-modern {
   position: relative;
   flex: 1 1 auto;
   width: 100%;
-  min-height: 580px;
+  height: 100%;
   overflow: hidden;
 }
 
 #campus-webgl-canvas {
+  position: absolute;
+  inset: 0;
   display: block;
-  width: 100%;
-  height: 100%;
-  min-height: 580px;
+  width: 100% !important;
+  height: 100% !important;
   outline: none;
 }
 
@@ -4934,6 +4934,7 @@ textarea.form-control-modern {
 
   .map-stage-workspace {
     flex-direction: column;
+    height: auto;
     min-height: 0;
   }
 
@@ -4954,9 +4955,9 @@ textarea.form-control-modern {
   }
 
   .map-canvas-panel,
-  #campus-webgl-canvas,
   .map-webgl-fallback {
-    min-height: 430px;
+    height: 440px;
+    min-height: 440px;
   }
 
   .map-webgl-fallback,

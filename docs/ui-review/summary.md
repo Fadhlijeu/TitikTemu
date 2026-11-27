@@ -1,6 +1,6 @@
 # TitikTemu UI & Motion Verification Summary
 
-- **Timestamp (UTC)**: `2026-11-27T14:22:12.221109+00:00`
+- **Timestamp (UTC)**: `2026-11-27T17:18:30.521197+00:00`
 - **Base URL**: `http://127.0.0.1:8000`
 - **Mode**: `static + playwright (chrome)`
 - **Overall Passed**: `PASS`
@@ -88,4 +88,4 @@
 | `item_gallery_switcher` | PASS | Single-image item (id=20); switcher skipped cleanly |
 | `navbar_user_dropdown` | PASS | Dropdown opened cleanly |
 | `prefers_reduced_motion_emulation` | PASS | opacities={'.hero-title': '1', '.hero-lead': '1', '.stats-ribbon': '1'} |
-| `campus_map_interactive_flow` | PASS | K2 floors=12, compass+lt3_prk=ok, search_jump=K2-1202, lt2_void=ok, lt4_classes=9 |
+| `campus_map_interactive_flow` | PASS | K2 floors=12, compass+lt3_prk+wc_mf+win=ok, search_jump=K2-1202, lt2_void=ok, lt4_classes=9, 3d_h=720px_locked |

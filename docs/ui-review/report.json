@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-27T14:22:12.221109+00:00",
+  "timestamp": "2026-11-27T17:18:30.521197+00:00",
   "base_url": "http://127.0.0.1:8000",
   "passed": true,
   "static_checks": {
@@ -1238,7 +1238,7 @@
       {
         "name": "campus_map_interactive_flow",
         "passed": true,
-        "detail": "K2 floors=12, compass+lt3_prk=ok, search_jump=K2-1202, lt2_void=ok, lt4_classes=9"
+        "detail": "K2 floors=12, compass+lt3_prk+wc_mf+win=ok, search_jump=K2-1202, lt2_void=ok, lt4_classes=9, 3d_h=720px_locked"
       }
     ]
   }

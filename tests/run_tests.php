@@ -1111,37 +1111,59 @@ class TestSuite
 
         $lt1 = CampusMap::getFloorPlan('K2', 1);
         $lt2 = CampusMap::getFloorPlan('K2', 2);
+        $lt4 = CampusMap::getFloorPlan('K2', 4);
         $lt12 = CampusMap::getFloorPlan('K2', 12);
         $lt1Codes = array_column($lt1['rooms'] ?? [], 'room_code');
-        $lt2Void = null;
-        foreach (($lt2['rooms'] ?? []) as $r) {
-            if ($r['room_code'] === 'K2-2VOID') {
-                $lt2Void = $r;
+        $lt1ByCode = array_column($lt1['rooms'] ?? [], null, 'room_code');
+        $lt2ByCode = array_column($lt2['rooms'] ?? [], null, 'room_code');
+        $lt2Void = $lt2ByCode['K2-2VOID'] ?? null;
+        $lt12ByCode = array_column($lt12['rooms'] ?? [], null, 'room_code');
+        $lt12Stage = $lt12ByCode['K2-1202'] ?? null;
+
+        $lt1StairWin = null;
+        foreach (($lt1['geometry']['windows'] ?? []) as $win) {
+            if (($win['label'] ?? '') === 'Kaca Tangga') {
+                $lt1StairWin = $win;
             }
         }
-        $lt12Stage = null;
-        $lt12Codes = array_column($lt12['rooms'] ?? [], 'room_code');
-        foreach (($lt12['rooms'] ?? []) as $r) {
-            if ($r['room_code'] === 'K2-1202') {
-                $lt12Stage = $r;
+        $lt4EastFlush = true;
+        foreach (($lt4['rooms'] ?? []) as $r4) {
+            $g4 = $r4['geometry'] ?? [];
+            if (($g4['x'] ?? 0) >= 600 && (($g4['x'] ?? 0) + ($g4['w'] ?? 0)) !== 940) {
+                $lt4EastFlush = false;
             }
         }
 
+        $r2105 = $lt1ByCode['2105'] ?? null;
+        $r1T1 = $lt1ByCode['K2-1T1'] ?? null;
+        $r1T2 = $lt1ByCode['K2-1T2'] ?? null;
+        $r202 = $lt2ByCode['K2-202'] ?? null;
+
         $this->assert(
             'TC-37',
-            'Inverted-L footprint, facing elevator doors, West-only staircases, glass windows, East bridges (Lt3 & Lt6), Void Atrium Lt2 & Panggung Lt12',
+            'Inverted-L footprint, facing lifts, South stair glass, exterior class windows, flush walls (2105/Lt2/East) & gendered wide WC',
             !empty($lt1['geometry']['footprintPolygon'])
                 && !empty($lt1['geometry']['outdoorLot'])
                 && !empty($lt1['geometry']['liftFacingDoors'])
-                && count($lt1['geometry']['windows'] ?? []) === 2
+                && ($lt1StairWin['side'] ?? '') === 'south'
+                && (int) ($lt1StairWin['y1'] ?? 0) === 535
                 && !in_array('K2-1ST2', $lt1Codes, true)
+                && $r2105 !== null && (($r2105['geometry']['y'] ?? 0) + ($r2105['geometry']['h'] ?? 0)) === 385
+                && $r1T1 !== null && ($r1T1['geometry']['w'] ?? 0) >= 140 && ($r1T1['metadata']['gender'] ?? '') === 'male'
+                && $r1T2 !== null && ($r1T2['geometry']['w'] ?? 0) >= 140 && ($r1T2['metadata']['gender'] ?? '') === 'female'
+                && $r202 !== null && ($r202['geometry']['x'] ?? 0) === 255
+                && $lt4EastFlush
+                && count($lt4['geometry']['windows'] ?? []) >= 6
                 && ($lt3['geometry']['skybridge']['side'] ?? '') === 'east'
                 && ($lt6['geometry']['skybridge']['side'] ?? '') === 'east'
                 && $lt2Void !== null && !empty($lt2Void['metadata']['is_void'])
                 && $lt12Stage !== null && $lt12Stage['category'] === 'stage' && str_contains($lt12Stage['room_name'], 'Panggung')
-                && !in_array('K2-12FOY', $lt12Codes, true),
-            'Inverted-L + West stairs + North/Stair glass + East bridge + Void Lt2 + Panggung Lt12 (no Foy)',
-            'void=' . ($lt2Void ? 'ok' : 'missing') . ', bridgeSide=' . ($lt3['geometry']['skybridge']['side'] ?? 'none') . ', stage=' . ($lt12Stage['room_name'] ?? 'none')
+                && !in_array('K2-12FOY', array_keys($lt12ByCode), true),
+            'Inverted-L + South Kaca Tangga + 2105 flush y=385 + WC>=140 M/F + Lt2 wall x=255 + East flush + Lt4 windows>=6',
+            '2105end=' . (($r2105['geometry']['y'] ?? 0) + ($r2105['geometry']['h'] ?? 0))
+                . ', stairSide=' . ($lt1StairWin['side'] ?? 'none')
+                . ', wcW=' . ($r1T1['geometry']['w'] ?? 0)
+                . ', lt4win=' . count($lt4['geometry']['windows'] ?? [])
         );
 
         $resPanggung = CampusMap::searchRooms('panggung');
