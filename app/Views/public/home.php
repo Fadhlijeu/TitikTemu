@@ -38,7 +38,45 @@ $activityList = $recentActivities ?? [];
   >
   <div class="collage-bottom-scrim" aria-hidden="true"></div>
 
-  <!-- Plane 4-7: Zero-Overlap Poker-Dealt Side Objects Facing Light from `titiktemu` -->
+  <!-- Plane 4: Back Alpine Mist Cloud Layer Behind Wallet & Sunglasses -->
+  <img
+    src="<?= asset('images/collage/mist-back.png') ?>"
+    alt=""
+    class="collage-mist-back"
+    aria-hidden="true"
+  >
+
+  <!-- Plane 5: Midground Cutouts Partially Veiled by Two-Layer Mist -->
+  <div class="collage-stage-mid-objs" aria-hidden="true">
+    <figure class="collage-obj-slot collage-obj-slot--wallet">
+      <img
+        src="<?= asset('images/cutouts/wallet.png') ?>"
+        alt=""
+        class="collage-obj"
+        data-parallax-depth="12"
+        data-base-rotate="-8deg"
+      >
+    </figure>
+    <figure class="collage-obj-slot collage-obj-slot--sunglasses">
+      <img
+        src="<?= asset('images/cutouts/sunglasses.png') ?>"
+        alt=""
+        class="collage-obj"
+        data-parallax-depth="14"
+        data-base-rotate="7deg"
+      >
+    </figure>
+  </div>
+
+  <!-- Plane 6: Front Wispy Cloud Veil Over Lower Wallet/Sunglasses Transition -->
+  <img
+    src="<?= asset('images/collage/mist-front.png') ?>"
+    alt=""
+    class="collage-mist-front"
+    aria-hidden="true"
+  >
+
+  <!-- Plane 7: Zero-Overlap Poker-Dealt Side Objects Facing Light from `titiktemu` -->
   <div class="collage-stage-fg-objs" aria-hidden="true">
     <figure class="collage-obj-slot collage-obj-slot--headphones">
       <img
@@ -67,15 +105,6 @@ $activityList = $recentActivities ?? [];
         data-base-rotate="8deg"
       >
     </figure>
-    <figure class="collage-obj-slot collage-obj-slot--wallet">
-      <img
-        src="<?= asset('images/cutouts/wallet.png') ?>"
-        alt=""
-        class="collage-obj"
-        data-parallax-depth="15"
-        data-base-rotate="-8deg"
-      >
-    </figure>
     <figure class="collage-obj-slot collage-obj-slot--laptop">
       <img
         src="<?= asset('images/cutouts/laptop.png') ?>"
@@ -101,15 +130,6 @@ $activityList = $recentActivities ?? [];
         class="collage-obj"
         data-parallax-depth="-20"
         data-base-rotate="-8deg"
-      >
-    </figure>
-    <figure class="collage-obj-slot collage-obj-slot--sunglasses">
-      <img
-        src="<?= asset('images/cutouts/sunglasses.png') ?>"
-        alt=""
-        class="collage-obj"
-        data-parallax-depth="18"
-        data-base-rotate="7deg"
       >
     </figure>
   </div>

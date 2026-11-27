@@ -556,12 +556,13 @@
       targets.forEach((el) => el.classList.add('is-revealed'));
     };
 
-    if (typeof IntersectionObserver !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // Respect browser JS availability while keeping scroll reveals functional across desktop OS power settings
+    if (typeof IntersectionObserver !== 'function') {
       revealAllNow();
       return;
     }
 
-    // Only subpage top headers (<45% of fold) appear immediately; lower homepage sections wait strictly for real user scroll
+    // Only subpage top headers (<45% of fold, non-handover) reveal immediately; landing lower bands reveal on user scroll
     const immediateLine = window.innerHeight * 0.45;
     const pending = [];
     targets.forEach((el) => {
@@ -578,14 +579,14 @@
     document.documentElement.classList.add('js-reveal-ready');
     void document.documentElement.offsetHeight;
 
-    let userHasScrolled = window.scrollY > 12;
+    let userHasScrolled = window.scrollY > 8;
 
     const revealPendingEligible = () => {
       if (!userHasScrolled) return;
       for (let i = pending.length - 1; i >= 0; i--) {
         const el = pending[i];
         const isHandover = el.getAttribute('data-reveal') === 'handover';
-        const cutoff = isHandover ? window.innerHeight * 0.88 : window.innerHeight * 0.88;
+        const cutoff = isHandover ? window.innerHeight * 0.96 : window.innerHeight * 0.88;
         const r = el.getBoundingClientRect();
         if (r.top <= cutoff) {
           el.classList.add('is-revealed');

@@ -645,165 +645,147 @@ def run_images_zip_refresh() -> None:
         ("ktm_lanyard", zip_dir / "Gemini_Generated_Image_bociyhbociyhboci 1-5.png", {"mode": "rgba_existing", "light_side": "left", "warmth": 1.08, "exposure": 1.04, "vibrance": 1.14, "rim_strength": 0.30}),
         ("earbuds", zip_dir / "Gemini_Generated_Image_s05pa7s05pa7s05p 1-9.png", {"mode": "rgba_existing", "light_side": "left", "warmth": 1.10, "exposure": 1.05, "vibrance": 1.16, "rim_strength": 0.32}),
         ("sunglasses", zip_dir / "Gemini_Generated_Image_la8r7gla8r7gla8r 1-6.png", {"mode": "rgba_existing", "light_side": "left", "warmth": 1.12, "exposure": 1.10, "vibrance": 1.14, "rim_strength": 0.34}),
-        # Full-bleed handover bridge
-        ("handover_tumbler", zip_dir / "Gemini_Generated_Image_mfkrw8mfkrw8mfkr 1-1.png", {"mode": "rgba_existing", "flush_left": True, "flush_right": True, "light_side": "none", "max_dim": 2700, "warmth": 1.08, "exposure": 1.06, "vibrance": 1.14, "rim_strength": 0.22}),
+        # Full-width natural long handover image uploaded by user (zero cloned extensions needed)
+        ("handover_tumbler", art / ".user_uploaded" / "media_1795779214735_8038837b.jpg", {"mode": "rgba_existing", "flush_left": True, "flush_right": True, "light_side": "none", "max_dim": 2048, "warmth": 1.06, "exposure": 1.04, "vibrance": 1.14, "rim_strength": 0.16}),
     ]
 
-    def extend_forearms_seamless(im_src: Image.Image, ext: int = 560) -> Image.Image:
-        """
-        Extend both forearms cleanly using non-mirrored periodic cosine-looped forearm
-        swaths mapped along C1-continuous tapered edge splines via cubic cv2.remap.
-        Guarantees 0 vertical seam steps, 0 pore mirroring, and crisp anti-aliased contours.
-        """
-        edge_trim = 28
-        w_raw, h_raw = im_src.size
-        im_trim = im_src.crop((edge_trim, 0, w_raw - edge_trim, h_raw))
-        arr = np.array(im_trim, dtype=np.float32)
+    def process_long_handover_white(src_path: pathlib.Path, dst_path: pathlib.Path) -> tuple[int, int]:
+        """Extract halo-free long handover arms from pure white backdrop without synthetic arm cloning."""
+        raw = Image.open(src_path).convert("RGB")
+        # 2x smooth Lanczos upscale for crisp anti-aliased edge matting
+        w2, h2 = raw.width * 2, raw.height * 2
+        up = raw.resize((w2, h2), Image.Resampling.LANCZOS)
+        # Pad left & right flush arms outward temporarily using reflected edge columns so rembg never erodes outer wrists
+        pad_x = 96
+        np_up = np.array(up)
+        padded = np.pad(np_up, ((0, 0), (pad_x, pad_x), (0, 0)), mode="reflect")
+        cut_pad = remove(
+            Image.fromarray(padded),
+            session=get_session(),
+            alpha_matting=True,
+            alpha_matting_foreground_threshold=238,
+            alpha_matting_background_threshold=18,
+            alpha_matting_erode_size=4,
+            post_process_mask=True,
+        )
+        rgba = np.array(cut_pad, dtype=np.float32)[:, pad_x:pad_x + w2, :]
 
-        # Clean studio green chroma spill along outer semi-transparent boundary pixels
-        g_ex = arr[:, :, 1] - np.maximum(arr[:, :, 0], arr[:, :, 2])
-        spill = (g_ex > 6.0) & (arr[:, :, 3] < 248)
-        arr[spill, 1] = np.maximum(arr[spill, 0], arr[spill, 2])
-        arr[(g_ex > 18.0) & (arr[:, :, 3] < 210), 3] = 0.0
+        # Pure white-matte background suppression & color decontamination in soft alpha transition band
+        orig_f = np_up.astype(np.float32)
+        min_ch = orig_f.min(axis=2)
+        max_ch = orig_f.max(axis=2)
+        chroma = max_ch - min_ch
+        bg_white = min_ch > 244.0
+        rgba[bg_white, 3] = np.minimum(rgba[bg_white, 3], np.clip((250.0 - min_ch[bg_white]) * 25.0, 0.0, 255.0))
+        # Clear white/neutral trapped pockets between fingers cleanly (skin has chroma >= 18)
+        finger_hole = (min_ch > 202.0) & (chroma < 20.0) & (rgba[:, :, 3] < 248.0)
+        rgba[finger_hole, 3] = 0.0
 
-        h_o, w_o = arr.shape[:2]
-        pad_top, pad_bot = 140, 140
-        h_canv = h_o + pad_top + pad_bot
-        w_canv = w_o + ext * 2
-        canvas = np.zeros((h_canv, w_canv, 4), dtype=np.float32)
-        canvas[pad_top:pad_top + h_o, ext:ext + w_o] = arr
+        # Slight 1px outer erode + Gaussian anti-alias to strip residual white studio halo against midnight navy
+        a_u8 = (rgba[:, :, 3] > 32).astype(np.uint8)
+        inner = cv2.erode(a_u8, np.ones((3, 3), np.uint8), iterations=1)
+        soft_a = cv2.GaussianBlur(inner.astype(np.float32) * rgba[:, :, 3], (3, 3), 0.7)
+        rgba[:, :, 3] = np.where(rgba[:, :, 3] > 236, rgba[:, :, 3], soft_a)
 
-        # Measure per-column arm top/bottom silhouette in original coordinates (+pad_top offset)
-        def arm_bounds(sub_rgba: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-            a_col = sub_rgba[:, :, 3]
-            ws = sub_rgba.shape[1]
-            yt = np.zeros(ws, dtype=np.float32)
-            yb = np.zeros(ws, dtype=np.float32)
-            for cx in range(ws):
-                ys = np.where(a_col[:, cx] > 20.0)[0]
-                if len(ys):
-                    yt[cx] = float(ys[0]) + pad_top
-                    yb[cx] = float(ys[-1]) + pad_top
-                elif cx > 0:
-                    yt[cx] = yt[cx - 1]
-                    yb[cx] = yb[cx - 1]
-            # Smooth sub-pixel noise slightly without blurring bends
-            k = np.ones(9, dtype=np.float32) / 9.0
-            yt_s = np.convolve(np.pad(yt, 4, mode="edge"), k, mode="valid")
-            yb_s = np.convolve(np.pad(yb, 4, mode="edge"), k, mode="valid")
-            return yt_s, yb_s
+        # Unmix white background contribution along semi-transparent perimeter (rgb_true = (rgb - (1-a)*255)/a)
+        a_norm = rgba[:, :, 3:4] / 255.0
+        fringe = (a_norm[:, :, 0] > 0.04) & (a_norm[:, :, 0] < 0.96)
+        unmixed = np.where(
+            fringe[:, :, None],
+            np.clip((orig_f - (1.0 - a_norm) * 255.0) / np.maximum(a_norm, 0.14), 0.0, 255.0),
+            orig_f,
+        )
+        rgba[:, :, :3] = unmixed
+        rgba_u8 = decontaminate_edges(np.clip(rgba, 0, 255).astype(np.uint8))
+        graded = grade_and_highlight_object(rgba_u8, light_side="none", warmth=1.06, exposure=1.03, vibrance=1.14, rim_strength=0.14)
 
-        def extend_side(side_arr: np.ndarray, is_right: bool) -> np.ndarray:
-            """Produce normalized periodic arm strip and return rendered extension columns."""
-            if is_right:
-                side_arr = side_arr[:, ::-1, :].copy()
-            yt, yb = arm_bounds(side_arr)
+        pil_out = Image.fromarray(graded, mode="RGBA")
+        # Crop vertical empty margins while keeping exact full edge-to-edge arm span (x=0..w2)
+        a_col = graded[:, :, 3]
+        ys = np.where(a_col > 6)[0]
+        if len(ys):
+            pil_out = pil_out.crop((0, max(0, int(ys.min()) - 2), pil_out.width, min(pil_out.height, int(ys.max()) + 3)))
+        pil_out.save(dst_path, "PNG", optimize=True)
+        return pil_out.size
 
-            # Robust edge slope anchored near inner boundary x in [20..170]
-            xs_fit = np.arange(15, 165, dtype=np.float32)
-            s_top = float(np.polyfit(xs_fit, yt[15:165], 1)[0])
-            s_bot = float(np.polyfit(xs_fit, yb[15:165], 1)[0])
-            # Recall x increases inward (rightward for left side, leftward for mirrored right side),
-            # so stepping OUTWARD by d pixels negates slope: yt(ext - d) = yt(0) - s_top * L * (1 - exp(-d/L))
-            L_ease = 440.0
-            d = np.arange(ext, 0, -1, dtype=np.float32)  # d=ext at canvas x=0, d=1 at canvas x=ext-1
-            yt_ext = yt[0] - s_top * L_ease * (1.0 - np.exp(-d / L_ease))
-            yb_ext = yb[0] - s_bot * L_ease * (1.0 - np.exp(-d / L_ease))
+    def build_hero_mist_layers() -> None:
+        """Build 2 atmospheric fractal mist/cloud RGBA PNGs for lower hero depth between wallet & sunglasses."""
+        rng = np.random.default_rng(2026)
 
-            # Build normalized height-invariant premultiplied swath from clean cols 0..270
-            swath_w = 270
-            P = 180
-            O = 90
-            H_norm = 460
-            pad_px = 14.0
+        def fbm_noise(h: int, w: int, octaves: tuple[tuple[int, float], ...]) -> np.ndarray:
+            acc = np.zeros((h, w), dtype=np.float32)
+            for scale, amp in octaves:
+                gw = max(4, w // scale)
+                gh = max(4, h // scale)
+                grid = rng.uniform(0.0, 1.0, (gh, gw)).astype(np.float32)
+                up = cv2.resize(grid, (w, h), interpolation=cv2.INTER_CUBIC)
+                acc += up * amp
+            acc = (acc - acc.min()) / max(1e-5, acc.max() - acc.min())
+            return acc
 
-            # Extract premultiplied RGBA
-            pre = np.zeros((h_o, swath_w, 4), dtype=np.float32)
-            a_sub = side_arr[:, :swath_w, 3:4] / 255.0
-            pre[:, :, :3] = side_arr[:, :swath_w, :3] * a_sub
-            pre[:, :, 3] = side_arr[:, :swath_w, 3]
+        w, hb, hf = 1800, 380, 270
+        x_u = np.linspace(0.0, 1.0, w, dtype=np.float32)[None, :]
 
-            gx_n = np.broadcast_to(np.arange(swath_w, dtype=np.float32)[None, :], (H_norm, swath_w))
-            v_lin = np.linspace(0.0, 1.0, H_norm, dtype=np.float32)[:, None]
-            y0_s = (yt[:swath_w] - pad_top - pad_px)[None, :]
-            y1_s = (yb[:swath_w] - pad_top + pad_px)[None, :]
-            gy_n = y0_s + v_lin * np.maximum(16.0, y1_s - y0_s)
-            norm = cv2.remap(pre, gx_n, gy_n, interpolation=cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0))
+        # --- Back Mist Layer: Higher soft blue-silver/peach plumes rising cleanly behind wallet & sunglasses ---
+        y_b = np.linspace(0.0, 1.0, hb, dtype=np.float32)[:, None]
+        # Higher billows on outer thirds (wallet left, sunglasses right), gentle dip in center
+        ridge_b = 0.34 + 0.24 * np.exp(-((x_u - 0.14) / 0.14) ** 2) + 0.22 * np.exp(-((x_u - 0.86) / 0.14) ** 2)
+        ridge_b += 0.08 * np.sin(x_u * np.pi * 5.2 + 0.4)
+        cloud_n_b = fbm_noise(hb, w, ((260, 0.55), (120, 0.30), (54, 0.15)))
+        dist_b = (y_b - (1.0 - ridge_b)) + (cloud_n_b - 0.5) * 0.26
+        alpha_b = np.clip(dist_b / 0.36, 0.0, 1.0) ** 1.25 * 0.82
+        alpha_b = cv2.GaussianBlur(alpha_b, (21, 21), 5.0)
 
-            # Construct seamless periodic tile (period P=180) with cosine crossfade across overlap O=90
-            tile = np.zeros((H_norm, P, 4), dtype=np.float32)
-            t = np.linspace(0.0, 1.0, O, dtype=np.float32)[None, :, None]
-            w_cos = 0.5 - 0.5 * np.cos(np.pi * t)
-            tile[:, :O, :] = (1.0 - w_cos) * norm[:, P:P + O, :] + w_cos * norm[:, :O, :]
-            tile[:, O:P, :] = norm[:, O:P, :]
+        col_l = np.array([138.0, 174.0, 216.0], dtype=np.float32)
+        col_m = np.array([152.0, 168.0, 206.0], dtype=np.float32)
+        col_r = np.array([228.0, 198.0, 182.0], dtype=np.float32)
+        rgb_b = np.where(x_u[..., None] < 0.5,
+                         col_l * (1.0 - x_u[..., None] * 2.0) + col_m * (x_u[..., None] * 2.0),
+                         col_m * (2.0 - x_u[..., None] * 2.0) + col_r * (x_u[..., None] * 2.0 - 1.0))
+        # Darken base softly toward #081538 navy
+        navy = np.array([8.0, 21.0, 56.0], dtype=np.float32)
+        base_mix_b = np.clip((y_b - 0.62) / 0.38, 0.0, 1.0)[..., None]
+        rgb_b = rgb_b * (1.0 - base_mix_b * 0.72) + navy * (base_mix_b * 0.72)
+        rgba_b = np.dstack([np.clip(rgb_b, 0, 255), np.clip(alpha_b * 255.0, 0, 255)]).astype(np.uint8)
+        Image.fromarray(rgba_b, mode="RGBA").save(COLLAGE_DIR / "mist-back.png", "PNG", optimize=True)
 
-            # Blend window [ext .. ext+120] onto exact same C1 target splines
-            ov = 110
-            yt_all = np.concatenate([yt_ext, yt[:ov]])
-            yb_all = np.concatenate([yb_ext, yb[:ov]])
-            total_w = ext + ov
+        # --- Front Mist Veil: Wispy lower clouds veiling bottom ~45% of wallet & sunglasses & bridging seam ---
+        y_f = np.linspace(0.0, 1.0, hf, dtype=np.float32)[:, None]
+        ridge_f = 0.36 + 0.34 * np.exp(-((x_u - 0.10) / 0.13) ** 2) + 0.34 * np.exp(-((x_u - 0.90) / 0.13) ** 2)
+        ridge_f += 0.09 * np.cos(x_u * np.pi * 6.4) + 0.05 * np.sin(x_u * np.pi * 11.0)
+        cloud_n_f = fbm_noise(hf, w, ((220, 0.46), (96, 0.30), (38, 0.24)))
+        dist_f = (y_f - (1.0 - ridge_f)) + (cloud_n_f - 0.46) * 0.28
+        alpha_f = np.clip(dist_f / 0.26, 0.0, 1.0) ** 1.05 * 0.98
+        # Solid midnight foundation at bottom 22% of front mist
+        bot_anchor = np.clip((y_f - 0.72) / 0.28, 0.0, 1.0)
+        alpha_f = np.maximum(alpha_f, bot_anchor)
+        alpha_f = cv2.GaussianBlur(alpha_f, (15, 15), 3.6)
 
-            # Coordinates into periodic tile where x_local = ext corresponds to tile u = 0 (= norm[180] matching yt/yb!)
-            u_coords = np.mod(np.arange(total_w, dtype=np.float32) - float(ext), float(P)) + 3.0
-            tile_wrap = np.concatenate([tile[:, -3:, :], tile, tile[:, :4, :]], axis=1)
-            y_canvas = np.arange(h_canv, dtype=np.float32)[:, None]
-            y0_t = (yt_all - pad_px)[None, :]
-            y1_t = (yb_all + pad_px)[None, :]
-            span_t = np.maximum(16.0, y1_t - y0_t)
-            v_map = ((y_canvas - y0_t) / span_t) * (H_norm - 1)
-            # Zero outside valid forearm vertical band to avoid boundary clamp smear
-            valid_band = (v_map >= 0.0) & (v_map <= H_norm - 1)
-            gx_out = np.broadcast_to(u_coords[None, :], (h_canv, total_w))
-            gy_out = np.where(valid_band, v_map, -5.0).astype(np.float32)
-
-            rendered_pre = cv2.remap(tile_wrap, gx_out, gy_out, interpolation=cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0))
-            out_rgba = np.zeros_like(rendered_pre)
-            a_out = np.clip(rendered_pre[:, :, 3:4], 0.0, 255.0)
-            nz = a_out[:, :, 0] > 0.5
-            out_rgba[nz, :3] = np.clip(rendered_pre[nz, :3] / (a_out[nz] / 255.0), 0.0, 255.0)
-            out_rgba[:, :, 3] = a_out[:, :, 0]
-            if is_right:
-                out_rgba = out_rgba[:, ::-1, :].copy()
-            return out_rgba
-
-        # Left side fill [0 .. ext+ov] with smooth ramp into untouched original arr at [ext+70 .. ext+110]
-        left_ext = extend_side(arr, is_right=False)
-        ov = 110
-        canvas[:, :ext, :] = left_ext[:, :ext, :]
-        ramp_l = np.linspace(1.0, 0.0, ov, dtype=np.float32)[None, :, None]
-        ramp_l[:, :25, :] = 1.0  # Smoothly lock near u=0 while fading cleanly over interior original pixels
-        # Weight smoothly transitions from 1 at x=ext to 0 at x=ext+ov
-        x_t = np.linspace(0.0, 1.0, ov, dtype=np.float32)[None, :, None]
-        w_ov = 0.5 + 0.5 * np.cos(np.pi * x_t)
-        canvas[:, ext:ext + ov, :] = w_ov * left_ext[:, ext:ext + ov, :] + (1.0 - w_ov) * canvas[:, ext:ext + ov, :]
-
-        # Right side fill [ext+w_o-ov .. end]
-        right_ext = extend_side(arr, is_right=True)
-        canvas[:, ext + w_o:, :] = right_ext[:, ov:, :]
-        w_ov_r = 0.5 - 0.5 * np.cos(np.pi * x_t)
-        canvas[:, ext + w_o - ov:ext + w_o, :] = (1.0 - w_ov_r) * canvas[:, ext + w_o - ov:ext + w_o, :] + w_ov_r * right_ext[:, :ov, :]
-
-        out_img = Image.fromarray(np.clip(canvas, 0, 255).astype(np.uint8), mode="RGBA")
-        # Tight vertical crop on visible foreground
-        a_final = np.array(out_img)[:, :, 3]
-        ys_vis = np.where(a_final > 4)[0]
-        if len(ys_vis):
-            out_img = out_img.crop((0, max(0, int(ys_vis.min()) - 4), out_img.width, min(out_img.height, int(ys_vis.max()) + 4)))
-        # Keep razor-sharp wide 3.55:1 aspect banner ~2400px wide
-        out_img.thumbnail((2400, 740), Image.Resampling.LANCZOS)
-        return out_img
+        col_fl = np.array([174.0, 206.0, 238.0], dtype=np.float32)
+        col_fm = np.array([196.0, 212.0, 232.0], dtype=np.float32)
+        col_fr = np.array([248.0, 224.0, 202.0], dtype=np.float32)
+        rgb_f = np.where(x_u[..., None] < 0.5,
+                         col_fl * (1.0 - x_u[..., None] * 2.0) + col_fm * (x_u[..., None] * 2.0),
+                         col_fm * (2.0 - x_u[..., None] * 2.0) + col_fr * (x_u[..., None] * 2.0 - 1.0))
+        # Subtle volumetric light variation inside cloud puffs
+        rgb_f = rgb_f * (0.88 + 0.22 * cloud_n_f[:, :, None])
+        base_mix_f = np.clip((y_f - 0.52) / 0.48, 0.0, 1.0)[..., None]
+        rgb_f = rgb_f * (1.0 - base_mix_f * 0.88) + navy * (base_mix_f * 0.88)
+        rgba_f = np.dstack([np.clip(rgb_f, 0, 255), np.clip(alpha_f * 255.0, 0, 255)]).astype(np.uint8)
+        Image.fromarray(rgba_f, mode="RGBA").save(COLLAGE_DIR / "mist-front.png", "PNG", optimize=True)
+        print("MIST LAYERS OK: mist-back.png & mist-front.png")
 
     results = []
     for name, src, kw in jobs:
         dst = OUT_DIR / f"{name}.png"
-        sz = process_cutout(src, dst, **kw)
         if name == "handover_tumbler":
-            im_h = Image.open(dst).convert("RGBA")
-            canvas = extend_forearms_seamless(im_h, ext=560)
-            canvas.save(dst, "PNG", optimize=True)
-            sz = canvas.size
+            sz = process_long_handover_white(src, dst)
+        else:
+            sz = process_cutout(src, dst, **kw)
         results.append((name, dst, sz))
         print(f"ZIP CUTOUT OK: {name}.png -> {sz}")
+
+    build_hero_mist_layers()
 
     cols, rows, tw, th = 4, 3, 320, 250
     sheet = Image.new("RGB", (cols * tw, rows * th), (240, 244, 248))

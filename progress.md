@@ -431,5 +431,29 @@
   - **HTTP E2E (`tests/e2e/run_e2e.py --reseed`)**: **17 / 17 PASS** (`AppLog delta bytes: 0`, `AppLog errors: 0`).
   - **Static & Playwright UI Audit (`scripts/capture_ui_review.py`)**: Static **PASS** (`0` violations); Chrome **44 / 44** rute **PASS**; **9 / 9** `320x720` (`overflow=0px`) **PASS**; **6 / 6** interactive checks **PASS**.
 
+---
+
+### SESSION 014 — 2026-11-27
+
+**Agent**: Antigravity Principal Design Engineer & Full-Stack Architect  
+**Task**: Mengganti aset lengan *handover* ke foto lengan panjang asli dari pengguna (tanpa kloning lengan buatan), memastikan celah aman di bawah seluruh tombol hero, menambahkan transisi kabut/awan dua lapis (`mist-back.png` & `mist-front.png`) di antara `wallet` & `sunglasses`, serta memulihkan *scroll reveal* penuh termasuk pada Windows dengan `MinAnimate=0`.
+
+#### Actions Taken
+- ✅ **Ekstraksi Lengan Panjang Asli (`process_long_handover_white` di [cutout_pipeline.py](file:///d:/PROJECT/TitikTemu/scripts/cutout_pipeline.py)):**
+  - Mengganti ekstensi lengan sintetis menjadi foto lengan panjang asli pengguna (`2048x657` RGBA hasil *2x Lanczos upscale*, padding refleksi sementara agar tepi siku tidak terpotong, pembersihan sela jari netral putih, *white-background unmixing*, serta `decontaminate_edges` + `grade_and_highlight_object`).
+- ✅ **Dua Lapis Kabut / Awan Hero Antara Dompet & Kacamata ([cutout_pipeline.py](file:///d:/PROJECT/TitikTemu/scripts/cutout_pipeline.py), [home.php](file:///d:/PROJECT/TitikTemu/app/Views/public/home.php), [main.css](file:///d:/PROJECT/TitikTemu/public/assets/css/main.css)):**
+  - Menghasilkan `public/assets/images/collage/mist-back.png` (kabut lembah belakang di `z-index: 4`) dan `mist-front.png` (cadar awan lembut di `z-index: 6`) serta menata `.collage-stage-mid-objs` (`wallet.png` & `sunglasses.png` pada `z-index: 5`) agar separuh bawah dompet dan kacamata menyatu organik ke dalam kabut menjelang jembatan tangan.
+- ✅ **Jarak Aman Tombol + `.stats-ribbon` Utuh di Bawah Lengan ([main.css](file:///d:/PROJECT/TitikTemu/public/assets/css/main.css)):**
+  - Menyetel `.handover-seam` (`margin-top: clamp(-88px, -6.2vw, -26px)` + latar belakang `::before` `#081538`) agar tutup tumbler memiliki ruang bersih minimal `106px–239px` di bawah `.collage-tag-strip`, serta memperbesar `padding-top` `.stats-ribbon-inner` (`clamp(4.4rem, 13.4vw, 12.6rem)`) agar seluruh ke-4 angka (`10 | 6 | 2 | Rektorat Lt. 1`) tetap terbuka penuh di bawah tangan.
+- ✅ **Perbaikan Tuntas Scroll Reveal Windows `MinAnimate=0` ([main.js](file:///d:/PROJECT/TitikTemu/public/assets/js/main.js), [main.css](file:///d:/PROJECT/TitikTemu/public/assets/css/main.css)):**
+  - Mencabut penghenti awal `matchMedia('(prefers-reduced-motion: reduce)').matches` dari `initScrollReveals()` di `main.js` dan mencabut `.handover-seam-stage` dari paksaan `opacity: 1 !important; transform: none !important;` di `@media (prefers-reduced-motion: reduce)` (`main.css`).
+- ✅ **Hasil Verifikasi Akhir (Pasca-Edit Terakhir):**
+  - **Multi-Viewport & Windows `reduced_motion="reduce"` Audit (`probe_home.py`)**: `OVERLAPS = []` (`10` item desktop/tablet, `4` item mobile); `preScroll = (False, op=0, cat=False)` dan `AFTER SCROLL = (revealed=True, op=1)` baik di `no-preference` maupun `reduce`, dengan celah `btnBot` vs `handTop` sebesar `+184px` (`1440x900`).
+  - **PHP Lint**: `0` error sintaks (`app/Views/public/home.php`).
+  - **Integration Tests (`tests/run_tests.php`)**: **34 / 34 PASS (100%)**.
+  - **HTTP E2E (`tests/e2e/run_e2e.py --reseed`)**: **17 / 17 PASS** (`AppLog delta bytes: 0`, `AppLog errors: 0`).
+  - **Static & Playwright UI Audit (`scripts/capture_ui_review.py`)**: Static **PASS** (`0` violations); Chrome **44 / 44** rute **PASS**; **9 / 9** `320x720` (`overflow=0px`) **PASS**; **6 / 6** interactive checks **PASS**; diverifikasi visual pada `landing_desktop.png` dan `landing_full_desktop.png`.
+
+
 
 
