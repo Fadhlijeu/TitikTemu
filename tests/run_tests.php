@@ -19,6 +19,7 @@ use App\Core\Session;
 use App\Core\UploadStorage;
 use App\Core\Validator;
 use App\Core\View;
+use App\Models\CampusMap;
 use App\Models\Category;
 use App\Models\Claim;
 use App\Models\ClaimEvidence;
@@ -29,6 +30,7 @@ use App\Models\ReportImage;
 use App\Models\SearchSynonym;
 use App\Models\StatusHistory;
 use App\Models\User;
+use App\Services\CampusMapSeeder;
 use App\Services\ItemMatcher;
 
 class TestSuite
@@ -167,6 +169,54 @@ class TestSuite
                 related_claim_id INTEGER,
                 is_read INTEGER NOT NULL DEFAULT 0,
                 created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+            );
+
+            CREATE TABLE campus_buildings (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                code TEXT NOT NULL UNIQUE,
+                name TEXT NOT NULL,
+                campus_name TEXT NOT NULL,
+                address TEXT NOT NULL,
+                floors_count INTEGER NOT NULL,
+                pos_x REAL NOT NULL DEFAULT 0,
+                pos_z REAL NOT NULL DEFAULT 0,
+                width_m REAL NOT NULL DEFAULT 28,
+                depth_m REAL NOT NULL DEFAULT 34,
+                floor_height_m REAL NOT NULL DEFAULT 3.7,
+                verification_status TEXT NOT NULL DEFAULT 'verified_exterior',
+                summary TEXT,
+                source_notes TEXT,
+                created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+            );
+
+            CREATE TABLE campus_floors (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                building_id INTEGER NOT NULL,
+                floor_number INTEGER NOT NULL,
+                label TEXT NOT NULL,
+                source_status TEXT NOT NULL DEFAULT 'unverified_placeholder',
+                is_typical_layout INTEGER NOT NULL DEFAULT 0,
+                source_note TEXT NOT NULL,
+                viewbox_w INTEGER NOT NULL DEFAULT 1000,
+                viewbox_h INTEGER NOT NULL DEFAULT 1200,
+                geometry_json TEXT NOT NULL,
+                created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE(building_id, floor_number)
+            );
+
+            CREATE TABLE campus_rooms (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                building_id INTEGER NOT NULL,
+                floor_id INTEGER NOT NULL,
+                room_code TEXT NOT NULL,
+                room_name TEXT NOT NULL,
+                category TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'unknown',
+                description TEXT,
+                geometry_json TEXT NOT NULL,
+                metadata_json TEXT,
+                created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE(building_id, floor_id, room_code)
             );
         ");
     }
@@ -1003,6 +1053,87 @@ class TestSuite
                 && $second['primary_image'] === 'assets/images/placeholder.svg',
             'Building & date proximity reasons + placeholder image present',
             'reasons=' . implode('|', $second['match_reasons'] ?? [])
+        );
+
+        // ------------------------------------------------------------
+        // Slice 7: Campus 3D & Interactive Indoor Map (TC-35 .. TC-38)
+        // ------------------------------------------------------------
+
+        $seedSummary = CampusMapSeeder::seed($this->pdo);
+        $overview = CampusMap::getOverviewPayload();
+        $bCodes = array_column($overview['buildings'], 'code');
+        $k2Floors = [];
+        foreach ($overview['buildings'] as $bItem) {
+            if ($bItem['code'] === 'K2') {
+                $k2Floors = $bItem['floors'];
+            }
+        }
+
+        $this->assert(
+            'TC-35',
+            'CampusMapSeeder initializes Gedung 1 (8 floors) and Gedung 2 (12 floors) with unique room codes per floor',
+            $seedSummary['buildings'] === 2
+                && $seedSummary['floors'] === 20
+                && $seedSummary['rooms'] > 100
+                && in_array('K1', $bCodes, true)
+                && in_array('K2', $bCodes, true)
+                && count($k2Floors) === 12,
+            '2 buildings, 20 floors, >100 rooms, K2 has 12 floors',
+            'buildings=' . $seedSummary['buildings'] . ', floors=' . $seedSummary['floors'] . ', rooms=' . $seedSummary['rooms']
+        );
+
+        $sketchFloorNums = [];
+        $placeholderFloorNums = [];
+        foreach ($k2Floors as $fl) {
+            if ($fl['source_status'] === 'reconstructed_from_sketch') {
+                $sketchFloorNums[] = (int)$fl['floor_number'];
+            } elseif ($fl['source_status'] === 'unverified_placeholder') {
+                $placeholderFloorNums[] = (int)$fl['floor_number'];
+            }
+        }
+        sort($sketchFloorNums);
+        sort($placeholderFloorNums);
+
+        $this->assert(
+            'TC-36',
+            'Gedung 2 strictly marks only supplied sketch floors (1,2,3,9,11,12) as reconstructed and keeps 4-8,10 as unverified_placeholder',
+            $sketchFloorNums === [1, 2, 3, 9, 11, 12] && $placeholderFloorNums === [4, 5, 6, 7, 8, 10],
+            'sketch=[1,2,3,9,11,12], placeholder=[4,5,6,7,8,10]',
+            'sketch=' . implode(',', $sketchFloorNums) . '; placeholder=' . implode(',', $placeholderFloorNums)
+        );
+
+        $lt3 = CampusMap::getFloorPlan('K2', 3);
+        $lt3Codes = $lt3 ? array_column($lt3['rooms'], 'room_code') : [];
+        $this->assert(
+            'TC-37',
+            'CampusMap::getFloorPlan(K2, 3) returns decoupled SVG wall/door/stair geometry and sketch rooms (2305, Musholla, Sekdos, Perpus)',
+            $lt3 !== null
+                && !empty($lt3['geometry']['walls'])
+                && !empty($lt3['geometry']['doors'])
+                && !empty($lt3['geometry']['stairs'])
+                && in_array('2305', $lt3Codes, true)
+                && in_array('K2-3MSH', $lt3Codes, true)
+                && in_array('K2-3SEK', $lt3Codes, true)
+                && in_array('K2-3LIB', $lt3Codes, true),
+            'Floor 3 geometry + 2305 + Musholla + Sekdos + Perpus loaded',
+            'codes=' . implode(',', $lt3Codes)
+        );
+
+        $res2305 = CampusMap::searchRooms('2305');
+        $resAud = CampusMap::searchRooms('auditorium');
+        $resElev = CampusMap::searchRooms('elevator');
+        $resK275 = CampusMap::searchRooms('K275');
+        $resK174 = CampusMap::searchRooms('K174');
+        $this->assert(
+            'TC-38',
+            'CampusMap::searchRooms resolves room IDs, English/Indonesian facility synonyms, and verified LEPKOM rooms across buildings',
+            !empty($res2305) && $res2305[0]['room_code'] === '2305' && (int)$res2305[0]['floor_number'] === 3
+                && !empty($resAud) && $resAud[0]['room_code'] === 'K2-1201'
+                && !empty($resElev) && $resElev[0]['category'] === 'elevator'
+                && !empty($resK275) && $resK275[0]['room_code'] === 'K275' && (int)$resK275[0]['floor_number'] === 7
+                && !empty($resK174) && $resK174[0]['building_code'] === 'K1' && (int)$resK174[0]['floor_number'] === 7,
+            '2305->Lt3, auditorium->Lt12, elevator->Lift, K275->K2 Lt7, K174->K1 Lt7',
+            '2305=' . count($res2305) . ', aud=' . count($resAud) . ', elev=' . count($resElev) . ', k275=' . count($resK275) . ', k174=' . count($resK174)
         );
 
         // Summary

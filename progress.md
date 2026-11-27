@@ -433,6 +433,28 @@
 
 ---
 
+### SESSION 017 — 2026-11-27
+
+**Agent**: Antigravity Principal Design Engineer & Full-Stack Architect  
+**Task**: Implementasi fitur terintegrasi **Peta Kampus 3D & Denah Lantai Interaktif Universitas Gunadarma Kampus K (Karawaci)** sesuai spesifikasi `map.md` dan 2 sketsa denah lantai Gedung 2 (`1, 2, 3, 9–11, 12`), memakai arsitektur *3D Building Shell + Interactive 2D SVG Floor Plan* tanpa server Node.
+
+#### Actions Taken
+- ✅ **Vendor Three.js Lokal & Skema Database 3NF ([20261127_campus_map_tables.sql](file:///d:/PROJECT/TitikTemu/database/migrations/20261127_campus_map_tables.sql), [campus_map_data.php](file:///d:/PROJECT/TitikTemu/database/campus_map_data.php), [schema.sql](file:///d:/PROJECT/TitikTemu/database/schema.sql), [seed.sql](file:///d:/PROJECT/TitikTemu/database/seed.sql), [titiktemu.sql](file:///d:/PROJECT/TitikTemu/database/titiktemu.sql)):**
+  - Mengunduh lokal `three.min.js` (`three@0.147.0`), `OrbitControls.js`, dan `LICENSE` MIT ke `public/assets/vendor/three/` agar berjalan **tanpa CDN eksternal saat runtime**.
+  - Menambahkan tabel relasional `campus_buildings` (Gedung 1: 8 lantai; Gedung 2: 12 lantai), `campus_floors` (geometri denah `geometry_json` + status `confirmed` / `reconstructed_from_sketch` / `unverified_placeholder`), dan `campus_rooms` (entitas ruangan dengan `room_code` unik per gedung+lantai terpisah dari geometri).
+  - Menjaga kejujuran data: hanya Gedung 2 Lantai `1, 2, 3, 9, 11, 12` yang bertanda `reconstructed_from_sketch`; Lantai `4–8, 10` Gedung 2 serta seluruh Lantai `1–8` Gedung 1 ditandai eksplisit **`unverified_placeholder`** sembari mencantumkan ruang LEPKOM terverifikasi PTA 2026/2027 (`K174` Lt. 7 G1, `K275` & `K276` Lt. 7 G2).
+- ✅ **Backend Model, Seeder, Controller & JSON API ([CampusMap.php](file:///d:/PROJECT/TitikTemu/app/Models/CampusMap.php), [CampusMapSeeder.php](file:///d:/PROJECT/TitikTemu/app/Services/CampusMapSeeder.php), [MapController.php](file:///d:/PROJECT/TitikTemu/app/Controllers/MapController.php), [map.php](file:///d:/PROJECT/TitikTemu/public/map.php), [api/map.php](file:///d:/PROJECT/TitikTemu/public/api/map.php)):**
+  - Membangun endpoint JSON `/api/map.php` (`action=overview`, `floor`, `search`) lengkap dengan pencarian lintas gedung/lantai dan kamus sinonim dwibahasa (*2305*, *2105*, *auditorium*, *lift/elevator*, *toilet/wc*, *perpus/library*, *musholla*, *sekdos*, *K275*, *K174*).
+- ✅ **Visualisasi 4 Level & Rekonstruksi SVG Arsitektural ([map.php](file:///d:/PROJECT/TitikTemu/app/Views/public/map.php), [campus-map.js](file:///d:/PROJECT/TitikTemu/public/assets/js/campus-map.js), [main.css](file:///d:/PROJECT/TitikTemu/public/assets/css/main.css), [navbar.php](file:///d:/PROJECT/TitikTemu/app/Views/components/navbar.php), [main.php](file:///d:/PROJECT/TitikTemu/app/Views/layouts/main.php)):**
+  - **Level A (Kampus 3D)** & **Level B (3D Gedung + Terurai / Exploded View)**: Scene WebGL Three.js Kampus K (Jl. Kelapa Dua Raya No. 93, Gedung 1 & Gedung 2 interaktif, *raycasting* gedung/lantai, animasi terurai vertikal poros lift, plus fallback **2D Isometric SVG** otomatis bila WebGL nonaktif).
+  - **Level C (Denah 2D SVG Data-Driven)** & **Level D (Seleksi Ruangan)**: Merender ketebalan dinding luar/dalam, koridor, tangga dua arah (`->` / `<-`), ayunan pintu (`D`), simbol lift/toilet/auditorium, arsir *placeholder*, kontrol *pan & zoom*, panel detail ruangan kontekstual tanpa reload halaman, serta perbaikan *stacking context* topbar (`z-index: 45`) dan framing kamera mobile.
+- ✅ **Dokumentasi & Pengujian Menyeluruh ([CAMPUS_MAP_ARCHITECTURE.md](file:///d:/PROJECT/TitikTemu/docs/CAMPUS_MAP_ARCHITECTURE.md), [THIRD_PARTY_NOTICES.md](file:///d:/PROJECT/TitikTemu/docs/THIRD_PARTY_NOTICES.md), [README.md](file:///d:/PROJECT/TitikTemu/README.md), [run_tests.php](file:///d:/PROJECT/TitikTemu/tests/run_tests.php), [capture_ui_review.py](file:///d:/PROJECT/TitikTemu/scripts/capture_ui_review.py)):**
+  - **Unit & Integration (`tests/run_tests.php`)**: **38 / 38 PASS (100%)** (`TC-35` s.d. `TC-38` peta kampus + seluruh 34 tes Lost & Found).
+  - **HTTP E2E (`tests/e2e/run_e2e.py --reseed`)**: **17 / 17 PASS** (`AppLog delta bytes: 0`, `AppLog errors: 0`).
+  - **Static & Playwright UI Audit (`scripts/capture_ui_review.py`)**: Static **PASS** (`0` violations); Chrome **46 / 46** rute **PASS**; **10 / 10** `320x720` (`overflow=0px`) **PASS**; **7 / 7** interactive checks **PASS** (`K2 floors=12, selected=2305, search_jump=K2-1201, lt7_placeholder=verified`).
+
+---
+
 ### SESSION 014 — 2026-11-27
 
 **Agent**: Antigravity Principal Design Engineer & Full-Stack Architect  
@@ -495,6 +517,28 @@
   - **Integration Tests (`tests/run_tests.php`)**: **34 / 34 PASS (100%)**.
   - **HTTP E2E (`tests/e2e/run_e2e.py --reseed`)**: **17 / 17 PASS** (`AppLog delta bytes: 0`, `AppLog errors: 0`).
   - **Static & Playwright UI Audit (`scripts/capture_ui_review.py`)**: Static **PASS** (`0` violations); Chrome **44 / 44** rute **PASS**; **9 / 9** `320x720` (`overflow=0px`) **PASS**; **6 / 6** interactive checks **PASS**.
+
+---
+
+### SESSION 017 — 2026-11-27
+
+**Agent**: Antigravity Principal Design Engineer & Full-Stack Architect  
+**Task**: Implementasi fitur terintegrasi **Peta Kampus 3D & Denah Lantai Interaktif Universitas Gunadarma Kampus K (Karawaci)** sesuai spesifikasi `map.md` dan 2 sketsa denah lantai Gedung 2 (`1, 2, 3, 9–11, 12`), memakai arsitektur *3D Building Shell + Interactive 2D SVG Floor Plan* tanpa server Node.
+
+#### Actions Taken
+- ✅ **Vendor Three.js Lokal & Skema Database 3NF ([20261127_campus_map_tables.sql](file:///d:/PROJECT/TitikTemu/database/migrations/20261127_campus_map_tables.sql), [campus_map_data.php](file:///d:/PROJECT/TitikTemu/database/campus_map_data.php), [schema.sql](file:///d:/PROJECT/TitikTemu/database/schema.sql), [seed.sql](file:///d:/PROJECT/TitikTemu/database/seed.sql), [titiktemu.sql](file:///d:/PROJECT/TitikTemu/database/titiktemu.sql)):**
+  - Mengunduh lokal `three.min.js` (`three@0.147.0`), `OrbitControls.js`, dan `LICENSE` MIT ke `public/assets/vendor/three/` agar berjalan **tanpa CDN eksternal saat runtime**.
+  - Menambahkan tabel relasional `campus_buildings` (Gedung 1: 8 lantai; Gedung 2: 12 lantai), `campus_floors` (geometri denah `geometry_json` + status `confirmed` / `reconstructed_from_sketch` / `unverified_placeholder`), dan `campus_rooms` (entitas ruangan dengan `room_code` unik per gedung+lantai terpisah dari geometri).
+  - Menjaga kejujuran data: hanya Gedung 2 Lantai `1, 2, 3, 9, 11, 12` yang bertanda `reconstructed_from_sketch`; Lantai `4–8, 10` Gedung 2 serta seluruh Lantai `1–8` Gedung 1 ditandai eksplisit **`unverified_placeholder`** sembari mencantumkan ruang LEPKOM terverifikasi PTA 2026/2027 (`K174` Lt. 7 G1, `K275` & `K276` Lt. 7 G2).
+- ✅ **Backend Model, Seeder, Controller & JSON API ([CampusMap.php](file:///d:/PROJECT/TitikTemu/app/Models/CampusMap.php), [CampusMapSeeder.php](file:///d:/PROJECT/TitikTemu/app/Services/CampusMapSeeder.php), [MapController.php](file:///d:/PROJECT/TitikTemu/app/Controllers/MapController.php), [map.php](file:///d:/PROJECT/TitikTemu/public/map.php), [api/map.php](file:///d:/PROJECT/TitikTemu/public/api/map.php)):**
+  - Membangun endpoint JSON `/api/map.php` (`action=overview`, `floor`, `search`) lengkap dengan pencarian lintas gedung/lantai dan kamus sinonim dwibahasa (*2305*, *2105*, *auditorium*, *lift/elevator*, *toilet/wc*, *perpus/library*, *musholla*, *sekdos*, *K275*, *K174*).
+- ✅ **Visualisasi 4 Level & Rekonstruksi SVG Arsitektural ([map.php](file:///d:/PROJECT/TitikTemu/app/Views/public/map.php), [campus-map.js](file:///d:/PROJECT/TitikTemu/public/assets/js/campus-map.js), [main.css](file:///d:/PROJECT/TitikTemu/public/assets/css/main.css), [navbar.php](file:///d:/PROJECT/TitikTemu/app/Views/components/navbar.php), [main.php](file:///d:/PROJECT/TitikTemu/app/Views/layouts/main.php)):**
+  - **Level A (Kampus 3D)** & **Level B (3D Gedung + Terurai / Exploded View)**: Scene WebGL Three.js Kampus K (Jl. Kelapa Dua Raya No. 93, Gedung 1 & Gedung 2 interaktif, *raycasting* gedung/lantai, animasi terurai vertikal poros lift, plus fallback **2D Isometric SVG** otomatis bila WebGL nonaktif).
+  - **Level C (Denah 2D SVG Data-Driven)** & **Level D (Seleksi Ruangan)**: Merender ketebalan dinding luar/dalam, koridor, tangga dua arah (`->` / `<-`), ayunan pintu (`D`), simbol lift/toilet/auditorium, arsir *placeholder*, kontrol *pan & zoom*, panel detail ruangan kontekstual tanpa reload halaman, serta perbaikan *stacking context* topbar (`z-index: 45`) dan framing kamera mobile.
+- ✅ **Dokumentasi & Pengujian Menyeluruh ([CAMPUS_MAP_ARCHITECTURE.md](file:///d:/PROJECT/TitikTemu/docs/CAMPUS_MAP_ARCHITECTURE.md), [THIRD_PARTY_NOTICES.md](file:///d:/PROJECT/TitikTemu/docs/THIRD_PARTY_NOTICES.md), [README.md](file:///d:/PROJECT/TitikTemu/README.md), [run_tests.php](file:///d:/PROJECT/TitikTemu/tests/run_tests.php), [capture_ui_review.py](file:///d:/PROJECT/TitikTemu/scripts/capture_ui_review.py)):**
+  - **Unit & Integration (`tests/run_tests.php`)**: **38 / 38 PASS (100%)** (`TC-35` s.d. `TC-38` peta kampus + seluruh 34 tes Lost & Found).
+  - **HTTP E2E (`tests/e2e/run_e2e.py --reseed`)**: **17 / 17 PASS** (`AppLog delta bytes: 0`, `AppLog errors: 0`).
+  - **Static & Playwright UI Audit (`scripts/capture_ui_review.py`)**: Static **PASS** (`0` violations); Chrome **46 / 46** rute **PASS**; **10 / 10** `320x720` (`overflow=0px`) **PASS**; **7 / 7** interactive checks **PASS** (`K2 floors=12, selected=2305, search_jump=K2-1201, lt7_placeholder=verified`).
 
 
 

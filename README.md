@@ -18,11 +18,12 @@ Sistem ini mengadopsi antarmuka **Dashboard-First** berbasis **CoreUI Free Boots
 1. **Antarmuka Aplikasi Terstruktur (Application Shell):** Sidebar responsif (fixed di desktop, off-canvas drawer di mobile) + Topbar dengan breadcrumbs & live search + Content Workspace terstruktur.
 2. **Dashboard Operasional Berbasis Data Riil:** Halaman utama menampilkan metrik statistik riil dari database MySQL, filter pencarian cepat, tabel laporan terbaru, dan audit trail log aktivitas terkini (tanpa banner promosi atau filler text pemasaran).
 3. **Tiga Peran Navigasi Dinamis:**
-   - **Pengunjung Publik:** Operational Overview, Telusuri Arsip Barang, Buat Laporan Cepat, Masuk/Daftar.
+   - **Pengunjung Publik:** Operational Overview, Telusuri Arsip Barang, Peta Kampus 3D & Denah Lantai (Gunadarma Kampus K), Buat Laporan Cepat, Masuk/Daftar.
    - **Mahasiswa Terdaftar (Student):** Dashboard Pribadi, Form Lapor Hilang/Temuan dengan ciri rahasia, Riwayat Pengajuan Klaim, Pengaturan Profil.
    - **Administrator Kampus:** Pusat Kontrol Metrik, Manajemen Seluruh Laporan, Verifikasi Klaim Komparatif, Master Kategori, Master Lokasi Gedung, Pengguna, dan Audit Trail Permanen.
-4. **CRUD Terintegrasi & Transaksi Atomik:** Persetujuan klaim kepemilikan mengeksekusi perubahan multi-tabel dalam satu transaksi database PDO atomik.
-5. **Zero External AI / ML APIs:** Seluruh pencarian dan rekomendasi sinonim dieksekusi secara deterministik menggunakan SQL murni.
+4. **Peta Kampus 3D & Denah 2D Data-Driven ([docs/CAMPUS_MAP_ARCHITECTURE.md](docs/CAMPUS_MAP_ARCHITECTURE.md)):** Visualisasi **Three.js (lokal tanpa CDN runtime)** untuk Gedung 1 (8 lantai) dan Gedung 2 (12 lantai) Universitas Gunadarma Kampus K dengan mode *Exploded View*, transisi ke **denah SVG 2D interaktif**, seleksi ruangan instan tanpa reload halaman, fallback isometrik otomatis jika WebGL nonaktif, serta pelabelan jujur status sumber lantai (`Direkonstruksi dari Sketsa` vs `Placeholder`).
+5. **CRUD Terintegrasi & Transaksi Atomik:** Persetujuan klaim kepemilikan mengeksekusi perubahan multi-tabel dalam satu transaksi database PDO atomik.
+6. **Zero External AI / ML APIs:** Seluruh pencarian dan rekomendasi sinonim dieksekusi secara deterministik menggunakan SQL murni.
 
 ---
 
@@ -49,7 +50,8 @@ Tangkapan layar asli yang diambil secara otomatis menggunakan browser automation
 | **Database** | MySQL 8.0+ / MariaDB 10.4+ (InnoDB, UTF-8 mb4, 3NF Normalized) |
 | **Database Access** | PDO (PHP Data Objects) Prepared Statements |
 | **UI Framework** | CoreUI Free Bootstrap Admin Template 5.6.0 (Bootstrap 5.3 + CoreUI Components) |
-| **Vendor Assets** | Tersimpan mandiri di `public/assets/vendor/coreui/` (Zero Node server at runtime) |
+| **3D & Peta Indoor** | Three.js r147 (`public/assets/vendor/three/`) + Engine Denah SVG Interaktif |
+| **Vendor Assets** | Tersimpan mandiri di `public/assets/vendor/` (Zero Node server at runtime) |
 | **Autentikasi** | PHP Session (`HttpOnly`, `SameSite=Lax`, `session_regenerate_id`, BCrypt hashing) |
 | **Keamanan** | Proteksi CSRF timing-safe token, validasi MIME upload, HTML escaping output |
 
@@ -97,11 +99,11 @@ php -S localhost:8000 -t public
 
 ## 🧪 Eksekusi Pengujian Otomatis
 
-TitikTemu dilengkapi dengan suite pengujian integrasi otomatis:
+TitikTemu dilengkapi dengan suite pengujian integrasi otomatis (`38` unit/integrasi + `17` skenario E2E HTTP + audit visual Playwright):
 ```bash
 php tests/run_tests.php
 ```
-**Hasil:** 17 Passed, 0 Failed (100% Success Rate).
+**Hasil:** 38 Passed, 0 Failed (100% Success Rate).
 
 ---
 

@@ -17,6 +17,11 @@
     <main id="main-content" tabindex="-1">
       <?= $content ?>
     </main>
+  <?php elseif (!empty($useMapWorkspace)): ?>
+    <main class="map-workspace-main" id="main-content" tabindex="-1">
+      <?php require dirname(__DIR__) . '/components/alert.php'; ?>
+      <?= $content ?>
+    </main>
   <?php else: ?>
     <main class="app-container" id="main-content" tabindex="-1">
       <?php require dirname(__DIR__) . '/components/alert.php'; ?>
@@ -38,5 +43,10 @@
   <?php require dirname(__DIR__) . '/components/footer.php'; ?>
 
   <script src="<?= asset('js/main.js') . '?v=' . (@filemtime(dirname(__DIR__, 3) . '/public/assets/js/main.js') ?: '1') ?>"></script>
+  <?php if (!empty($includeCampusMapAssets)): ?>
+    <script src="<?= asset('vendor/three/three.min.js') ?>"></script>
+    <script src="<?= asset('vendor/three/OrbitControls.js') ?>"></script>
+    <script src="<?= asset('js/campus-map.js') . '?v=' . (@filemtime(dirname(__DIR__, 3) . '/public/assets/js/campus-map.js') ?: '1') ?>"></script>
+  <?php endif; ?>
 </body>
 </html>

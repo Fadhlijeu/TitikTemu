@@ -1083,6 +1083,70 @@ def run_interactive_checks(
     except Exception as exc:
         checks.append({"name": "prefers_reduced_motion_emulation", "passed": False, "detail": str(exc)})
 
+    # 7. Campus 3D & Interactive 2D Floor Plan End-to-End Check (1440x900)
+    try:
+        ctx = browser.new_context(viewport={"width": 1440, "height": 900})
+        p = ctx.new_page()
+        map_errors: list[str] = []
+        p.on("pageerror", lambda e: map_errors.append(str(e)))
+        p.on("console", lambda m: map_errors.append(m.text) if m.type == "error" else None)
+
+        p.goto(f"{base_url}/map.php", wait_until="networkidle")
+        time.sleep(0.35)
+
+        # Level B: Select Gedung 2 -> verify 12 floor buttons
+        p.locator("[data-select-building='K2']").first.click()
+        time.sleep(0.2)
+        floor_btns = p.locator("[data-floor-btn]").count()
+        assert floor_btns == 12, f"Expected 12 floor buttons for Gedung 2, got {floor_btns}"
+
+        # Select Lantai 3 -> Enter Level C 2D Floor Plan
+        p.locator("[data-floor-btn='3']").first.click()
+        time.sleep(0.15)
+        p.locator("#map-enter-2d-btn").first.click()
+        time.sleep(0.25)
+
+        # Level D: Click room 2305 -> check selected state + drawer
+        room2305 = p.locator("#campus-floor-svg [data-room-code='2305']").first
+        assert room2305.count() == 1, "Room 2305 SVG element not found on Lantai 3"
+        room2305.click()
+        time.sleep(0.15)
+        is_selected = "is-selected" in (room2305.get_attribute("class") or "")
+        drawer_visible = p.locator("#map-info-drawer").first.is_visible()
+        info_code = p.locator("#map-info-code").first.inner_text()
+        assert is_selected and drawer_visible and info_code.strip() == "2305", (
+            f"Room 2305 selection failed (selected={is_selected}, drawer={drawer_visible}, code={info_code})"
+        )
+        p.screenshot(path=str(DEFAULT_OUT_DIR / "campus_map_2d_desktop.png"), full_page=False)
+
+        # Search jump: search "auditorium" -> click result -> lands on Floor 12 Auditorium
+        p.locator("#map-room-search").fill("auditorium")
+        time.sleep(0.45)
+        p.locator(".map-search-item").first.click()
+        time.sleep(0.25)
+        jumped_code = p.locator("#map-info-code").first.inner_text().strip()
+        jumped_floor = p.locator("#map-info-floor").first.inner_text().strip()
+        assert jumped_code == "K2-1201" and "12" in jumped_floor, (
+            f"Search jump failed: code={jumped_code}, floor={jumped_floor}"
+        )
+
+        # Verify Lantai 7 shows UNVERIFIED / PLACEHOLDER + K275
+        p.locator("[data-floor-btn='7']").first.click()
+        time.sleep(0.25)
+        badge_txt = p.locator("#map-floor-source-badge").first.inner_text()
+        assert "Placeholder" in badge_txt, f"Expected Placeholder badge on Lt 7, got {badge_txt}"
+        assert p.locator("#campus-floor-svg [data-room-code='K275']").count() == 1, "Missing LEPKOM K275 on Lt 7"
+
+        assert not map_errors, f"Campus map runtime console/page errors: {map_errors}"
+        checks.append({
+            "name": "campus_map_interactive_flow",
+            "passed": True,
+            "detail": f"K2 floors={floor_btns}, selected=2305, search_jump=K2-1201, lt7_placeholder=verified",
+        })
+        ctx.close()
+    except Exception as exc:
+        checks.append({"name": "campus_map_interactive_flow", "passed": False, "detail": str(exc)})
+
     return checks
 
 
@@ -1119,6 +1183,7 @@ def run_runtime_checks(base_url: str, out_dir: Path, browser_channel: str) -> di
                 # (key, path, role, expected_status, desktop_shots, mobile_shots, full_page)
                 ("landing", "/", "guest", 200, ["landing_desktop.png", "public_overview_desktop.png"], ["landing_mobile.png", "public_overview_mobile.png"], True),
                 ("browse", "/browse.php", "guest", 200, ["browse_desktop.png", "browse_items_desktop.png"], ["browse_mobile.png", "browse_items_mobile.png"], False),
+                ("campus_map", "/map.php", "guest", 200, ["campus_map_desktop.png"], ["campus_map_mobile.png"], False),
                 ("item_detail", f"/item.php?id={ids['public_item_id']}", "guest", 200, ["item_detail_desktop.png"], ["item_detail_mobile.png"], False),
                 ("public_404", "/item.php?id=999999", "guest", 404, ["public_404_desktop.png"], ["public_404_mobile.png"], False),
                 ("auth_login", "/login.php", "guest", 200, ["auth_login_desktop.png"], ["auth_login_mobile.png"], False),
@@ -1158,6 +1223,7 @@ def run_runtime_checks(base_url: str, out_dir: Path, browser_channel: str) -> di
             narrow_specs = [
                 ("landing", "/", "guest"),
                 ("browse", "/browse.php", "guest"),
+                ("campus_map", "/map.php", "guest"),
                 ("item_detail", f"/item.php?id={ids['public_item_id']}", "guest"),
                 ("auth_login", "/login.php", "guest"),
                 ("student_dashboard", "/dashboard.php", "student"),

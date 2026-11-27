@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-27T13:08:03.835896+00:00",
+  "timestamp": "2026-11-27T13:54:38.172853+00:00",
   "base_url": "http://127.0.0.1:8000",
   "passed": true,
   "static_checks": {
@@ -68,6 +68,11 @@
     ],
     "scanned_js": [
       {
+        "file": "public/assets/js/campus-map.js",
+        "active": true,
+        "has_reduced_motion": true
+      },
+      {
         "file": "public/assets/js/main.js",
         "active": true,
         "has_reduced_motion": true
@@ -85,10 +90,10 @@
     "passed": true,
     "browser_channel": "chrome",
     "discovered_ids": {
-      "public_item_id": 7,
+      "public_item_id": 20,
       "student_editable_id": 8,
       "student_claimable_id": 7,
-      "admin_report_id": 8,
+      "admin_report_id": 20,
       "admin_claim_id": 3
     },
     "routes": [
@@ -213,13 +218,55 @@
         "reasons": []
       },
       {
-        "route_key": "item_detail",
-        "path": "/item.php?id=7",
+        "route_key": "campus_map",
+        "path": "/map.php",
         "viewport": "1440x900",
         "passed": true,
         "status": 200,
         "expected_status": 200,
-        "final_url": "http://127.0.0.1:8000/item.php?id=7",
+        "final_url": "http://127.0.0.1:8000/map.php",
+        "console_errors": [],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "campus_map_desktop.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "campus_map",
+        "path": "/map.php",
+        "viewport": "390x844",
+        "passed": true,
+        "status": 200,
+        "expected_status": 200,
+        "final_url": "http://127.0.0.1:8000/map.php",
+        "console_errors": [],
+        "page_errors": [],
+        "same_origin_failures": [],
+        "external_failures": [],
+        "broken_images": [],
+        "missing_alt_images": [],
+        "zero_svgs": 0,
+        "overflow_px": 0,
+        "screenshots": [
+          "campus_map_mobile.png"
+        ],
+        "reasons": []
+      },
+      {
+        "route_key": "item_detail",
+        "path": "/item.php?id=20",
+        "viewport": "1440x900",
+        "passed": true,
+        "status": 200,
+        "expected_status": 200,
+        "final_url": "http://127.0.0.1:8000/item.php?id=20",
         "console_errors": [],
         "page_errors": [],
         "same_origin_failures": [],
@@ -235,12 +282,12 @@
       },
       {
         "route_key": "item_detail",
-        "path": "/item.php?id=7",
+        "path": "/item.php?id=20",
         "viewport": "390x844",
         "passed": true,
         "status": 200,
         "expected_status": 200,
-        "final_url": "http://127.0.0.1:8000/item.php?id=7",
+        "final_url": "http://127.0.0.1:8000/item.php?id=20",
         "console_errors": [],
         "page_errors": [],
         "same_origin_failures": [],
@@ -780,12 +827,12 @@
       },
       {
         "route_key": "admin_report_detail",
-        "path": "/admin/report-detail.php?id=8",
+        "path": "/admin/report-detail.php?id=20",
         "viewport": "1440x900",
         "passed": true,
         "status": 200,
         "expected_status": 200,
-        "final_url": "http://127.0.0.1:8000/admin/report-detail.php?id=8",
+        "final_url": "http://127.0.0.1:8000/admin/report-detail.php?id=20",
         "console_errors": [],
         "page_errors": [],
         "same_origin_failures": [],
@@ -801,12 +848,12 @@
       },
       {
         "route_key": "admin_report_detail",
-        "path": "/admin/report-detail.php?id=8",
+        "path": "/admin/report-detail.php?id=20",
         "viewport": "390x844",
         "passed": true,
         "status": 200,
         "expected_status": 200,
-        "final_url": "http://127.0.0.1:8000/admin/report-detail.php?id=8",
+        "final_url": "http://127.0.0.1:8000/admin/report-detail.php?id=20",
         "console_errors": [],
         "page_errors": [],
         "same_origin_failures": [],
@@ -1093,8 +1140,16 @@
         "passed": true
       },
       {
+        "route_key": "campus_map",
+        "path": "/map.php",
+        "viewport": "320x720",
+        "status": 200,
+        "overflow_px": 0,
+        "passed": true
+      },
+      {
         "route_key": "item_detail",
-        "path": "/item.php?id=7",
+        "path": "/item.php?id=20",
         "viewport": "320x720",
         "status": 200,
         "overflow_px": 0,
@@ -1168,7 +1223,7 @@
       {
         "name": "item_gallery_switcher",
         "passed": true,
-        "detail": "Single-image item (id=7); switcher skipped cleanly"
+        "detail": "Single-image item (id=20); switcher skipped cleanly"
       },
       {
         "name": "navbar_user_dropdown",
@@ -1179,6 +1234,11 @@
         "name": "prefers_reduced_motion_emulation",
         "passed": true,
         "detail": "opacities={'.hero-title': '1', '.hero-lead': '1', '.stats-ribbon': '1'}"
+      },
+      {
+        "name": "campus_map_interactive_flow",
+        "passed": true,
+        "detail": "K2 floors=12, selected=2305, search_jump=K2-1201, lt7_placeholder=verified"
       }
     ]
   }
