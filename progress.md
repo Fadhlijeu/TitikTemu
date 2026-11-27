@@ -407,4 +407,29 @@
   - **HTTP E2E (`tests/e2e/run_e2e.py --reseed`)**: **17 / 17 PASS** (`AppLog delta bytes: 0`, `AppLog errors: 0`).
   - **Static & Playwright UI Audit (`scripts/capture_ui_review.py`)**: Static **PASS** (`0` violations); Chrome **44 / 44** rute **PASS**; **9 / 9** `320x720` (`overflow=0px`) **PASS**; **6 / 6** interactive checks **PASS**; diverifikasi visual pada `landing_desktop.png`, `landing_full_desktop.png`, dan `landing_mobile.png`.
 
+---
+
+### SESSION 013 — 2026-11-27
+
+**Agent**: Antigravity Principal Design Engineer & Full-Stack Architect  
+**Task**: Mengangkat siluet gunung Bromo lebih tinggi di panggung hero, menampakkan `smartwatch` & `tumbler` secara jelas di balik lereng, memperbesar skala + menambah objek hero (`wallet.png`, `sunglasses.png` = 10 objek desktop), menukar posisi `.handover-seam` ke atas `.stats-ribbon`, dan memastikan seluruh scroll reveal bawah tidak pernah aktif sebelum pengguna benar-benar menggulir halaman.
+
+#### Actions Taken
+- ✅ **Gunung Bromo Tinggi + Visibilitas Smartwatch & Tumbler ([main.css](file:///d:/PROJECT/TitikTemu/public/assets/css/main.css), [cutout_pipeline.py](file:///d:/PROJECT/TitikTemu/scripts/cutout_pipeline.py)):**
+  - Menaikkan `.collage-stage` (`min-height: clamp(720px, 88vh, 845px)`) dengan `.collage-bottom-scrim` midnight dusk (`#081538`) dan `.collage-horizon-backdrop` (`height: clamp(410px, 60vh, 555px)`, `bottom: 0`) hingga siluet Bromo menjangkau area belakang `titiktemu`.
+  - Menaikkan `.collage-obj-slot--behind-watch` (`bottom: 342px`) agar layar jam tangan tampil ~65–70% di atas lereng kanan dan `.collage-obj-slot--behind-tumbler` (`bottom: 332px`) di lereng kiri.
+- ✅ **10 Aset Hero Lebih Besar + Polish Halo & Rim ([home.php](file:///d:/PROJECT/TitikTemu/app/Views/public/home.php), [main.css](file:///d:/PROJECT/TitikTemu/public/assets/css/main.css), [cutout_pipeline.py](file:///d:/PROJECT/TitikTemu/scripts/cutout_pipeline.py)):**
+  - Memperbesar seluruh item utama hero (`headphones` ~`174px`, `laptop` ~`198px`, `notebook` ~`168px`, `ktm` ~`174px`) serta menambahkan `wallet.png` (dengan pembersihan halo putih & `light_side='right'`) di kiri bawah dan `sunglasses.png` (`light_side='left'`) di kanan bawah.
+- ✅ **Tukar Posisi `.handover-seam` di Atas `.stats-ribbon` ([home.php](file:///d:/PROJECT/TitikTemu/app/Views/public/home.php), [main.css](file:///d:/PROJECT/TitikTemu/public/assets/css/main.css)):**
+  - Menempatkan `.handover-seam` (`z-index: 12`, `margin-top: -15.5vw`, `margin-bottom: -16vw`) tepat di atas `<section class="stats-ribbon">` (`z-index: 8`, `padding-top: clamp(3.8rem, 15vw, 14rem)`, garis batas bawah `2px solid var(--tt-collage-sun)`), menghilangkan celah latar belakang putih di kedua sisi lengan sambil memastikan ke-4 metrik (`10 | 6 | 2 | Rektorat Lt. 1`) tetap terbuka penuh dan terbaca jelas di bawah tangan/tumbler.
+- ✅ **Fix Ketat Scroll Reveal Pra-Scroll ([main.js](file:///d:/PROJECT/TitikTemu/public/assets/js/main.js)):**
+  - Mengubah `initScrollReveals()` agar hanya header atas halaman internal (`rect.top <= 0.45 * innerHeight` dan bukan `handover`) yang tampil langsung; semua `[data-reveal="handover"]` dan elemen bawah menunggu `userHasScrolled` (`window.scrollY > 8`) sebelum bertransisi naik halus.
+- ✅ **Hasil Verifikasi Akhir (Pasca-Edit Terakhir):**
+  - **Multi-Viewport Overlap & Scroll Gate Audit**: `OVERLAPS = []` (10 item hero desktop/tablet, 4 item mobile) serta `preScrollHandover = False (opacity: 0)` dan `preScrollCat = False` di `1440x900`, `1920x1080`, `1280x800`, `1024x768`, `390x844`, dan `320x720`; sesudah scroll bertransisi penuh ke `is-revealed (opacity: 1)`.
+  - **PHP Lint**: `0` error sintaks (`app/Views/public/home.php`).
+  - **Integration Tests (`tests/run_tests.php`)**: **34 / 34 PASS (100%)**.
+  - **HTTP E2E (`tests/e2e/run_e2e.py --reseed`)**: **17 / 17 PASS** (`AppLog delta bytes: 0`, `AppLog errors: 0`).
+  - **Static & Playwright UI Audit (`scripts/capture_ui_review.py`)**: Static **PASS** (`0` violations); Chrome **44 / 44** rute **PASS**; **9 / 9** `320x720` (`overflow=0px`) **PASS**; **6 / 6** interactive checks **PASS**.
+
+
 

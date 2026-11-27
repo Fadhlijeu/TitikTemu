@@ -561,11 +561,12 @@
       return;
     }
 
-    const foldLine = window.innerHeight * 0.72;
+    // Only subpage top headers (<45% of fold) appear immediately; lower homepage sections wait strictly for real user scroll
+    const immediateLine = window.innerHeight * 0.45;
     const pending = [];
     targets.forEach((el) => {
       const rect = el.getBoundingClientRect();
-      if (el.getAttribute('data-reveal') !== 'handover' && rect.top <= foldLine) {
+      if (el.getAttribute('data-reveal') !== 'handover' && rect.top <= immediateLine) {
         el.classList.add('is-revealed');
       } else {
         pending.push(el);
@@ -577,31 +578,14 @@
     document.documentElement.classList.add('js-reveal-ready');
     void document.documentElement.offsetHeight;
 
-    const shouldReveal = (el, entry) => {
-      const top = entry ? entry.boundingClientRect.top : el.getBoundingClientRect().top;
-      const isHandover = el.getAttribute('data-reveal') === 'handover';
-      if (isHandover) {
-        return top <= window.innerHeight * 0.78;
-      }
-      return (entry && entry.isIntersecting) || top < window.innerHeight * 0.90;
-    };
+    let userHasScrolled = window.scrollY > 12;
 
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (shouldReveal(entry.target, entry)) {
-          entry.target.classList.add('is-revealed');
-          io.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.08, rootMargin: '0px 0px -65px 0px' });
-
-    pending.forEach((el) => io.observe(el));
-
-    const checkOnScroll = () => {
+    const revealPendingEligible = () => {
+      if (!userHasScrolled) return;
       for (let i = pending.length - 1; i >= 0; i--) {
         const el = pending[i];
         const isHandover = el.getAttribute('data-reveal') === 'handover';
-        const cutoff = isHandover ? window.innerHeight * 0.78 : window.innerHeight * 0.88;
+        const cutoff = isHandover ? window.innerHeight * 0.88 : window.innerHeight * 0.88;
         const r = el.getBoundingClientRect();
         if (r.top <= cutoff) {
           el.classList.add('is-revealed');
@@ -610,10 +594,34 @@
         }
       }
       if (!pending.length) {
-        window.removeEventListener('scroll', checkOnScroll);
+        window.removeEventListener('scroll', onScrollCheck);
       }
     };
-    window.addEventListener('scroll', checkOnScroll, { passive: true });
+
+    const io = new IntersectionObserver((entries) => {
+      if (!userHasScrolled) return;
+      entries.forEach((entry) => {
+        const top = entry.boundingClientRect.top;
+        if (entry.isIntersecting || top < window.innerHeight * 0.90) {
+          entry.target.classList.add('is-revealed');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -60px 0px' });
+
+    pending.forEach((el) => io.observe(el));
+
+    const onScrollCheck = () => {
+      if (window.scrollY > 8) {
+        userHasScrolled = true;
+      }
+      revealPendingEligible();
+    };
+
+    window.addEventListener('scroll', onScrollCheck, { passive: true });
+    if (userHasScrolled) {
+      revealPendingEligible();
+    }
   }
 
   document.addEventListener('DOMContentLoaded', () => {

@@ -36,6 +36,7 @@ $activityList = $recentActivities ?? [];
     class="collage-horizon-backdrop"
     aria-hidden="true"
   >
+  <div class="collage-bottom-scrim" aria-hidden="true"></div>
 
   <!-- Plane 4-7: Zero-Overlap Poker-Dealt Side Objects Facing Light from `titiktemu` -->
   <div class="collage-stage-fg-objs" aria-hidden="true">
@@ -66,6 +67,15 @@ $activityList = $recentActivities ?? [];
         data-base-rotate="8deg"
       >
     </figure>
+    <figure class="collage-obj-slot collage-obj-slot--wallet">
+      <img
+        src="<?= asset('images/cutouts/wallet.png') ?>"
+        alt=""
+        class="collage-obj"
+        data-parallax-depth="15"
+        data-base-rotate="-8deg"
+      >
+    </figure>
     <figure class="collage-obj-slot collage-obj-slot--laptop">
       <img
         src="<?= asset('images/cutouts/laptop.png') ?>"
@@ -90,7 +100,16 @@ $activityList = $recentActivities ?? [];
         alt=""
         class="collage-obj"
         data-parallax-depth="-20"
-        data-base-rotate="10deg"
+        data-base-rotate="-8deg"
+      >
+    </figure>
+    <figure class="collage-obj-slot collage-obj-slot--sunglasses">
+      <img
+        src="<?= asset('images/cutouts/sunglasses.png') ?>"
+        alt=""
+        class="collage-obj"
+        data-parallax-depth="18"
+        data-base-rotate="7deg"
       >
     </figure>
   </div>
@@ -133,65 +152,61 @@ $activityList = $recentActivities ?? [];
       </div>
     </div>
   </div>
-
-  <!-- Anchored Operational Stats Bar -->
-  <div class="stats-ribbon">
-    <div class="stats-ribbon-inner">
-      <div class="stat-tile-inline">
-        <div class="stat-tile-badge" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
-        </div>
-        <div>
-          <div class="stat-tile-val"><?= (int)($stats['total'] ?? 0) ?></div>
-          <div class="stat-tile-lbl">Laporan Terindeks</div>
-        </div>
-      </div>
-
-      <div class="stat-tile-inline">
-        <div class="stat-tile-badge" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-        </div>
-        <div>
-          <div class="stat-tile-val"><?= (int)($stats['found'] ?? 0) ?></div>
-          <div class="stat-tile-lbl">Barang di Posko</div>
-        </div>
-      </div>
-
-      <div class="stat-tile-inline">
-        <div class="stat-tile-badge" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-        </div>
-        <div>
-          <div class="stat-tile-val"><?= (int)($stats['returned'] ?? 0) ?></div>
-          <div class="stat-tile-lbl">Sudah Dikembalikan</div>
-        </div>
-      </div>
-
-      <div class="stat-tile-inline">
-        <div class="stat-tile-badge" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-        </div>
-        <div>
-          <div class="stat-tile-val">Rektorat Lt. 1</div>
-          <div class="stat-tile-lbl">Posko Satpam 24/7</div>
-        </div>
-      </div>
-    </div>
-  </div>
 </section>
 
-<!-- Handover Bridge Seam: Two Hands Exchanging Tumbler between Hero/Stats & Catalog Mosaic -->
+<!-- Handover Bridge Seam: Two Hands Exchanging Tumbler Overlapping Top Edge of Stats Strip -->
 <section class="handover-seam" aria-label="Serah Terima Lost and Claim Kampus">
-  <div class="handover-seam-backdrop" aria-hidden="true">
-    <div class="handover-seam-top"></div>
-    <div class="handover-seam-bottom"></div>
-  </div>
   <div class="handover-seam-stage" data-reveal="handover">
     <img
       src="<?= asset('images/cutouts/handover_tumbler.png') ?>"
       alt="Dua tangan menyerahkan dan menerima tumbler sebagai simbol rekonsiliasi Lost and Found TitikTemu"
       class="handover-seam-img"
     >
+  </div>
+</section>
+
+<!-- Anchored Operational Stats Bar (Below Handover Hands) -->
+<section class="stats-ribbon" aria-label="Statistik Portal TitikTemu">
+  <div class="stats-ribbon-inner">
+    <div class="stat-tile-inline">
+      <div class="stat-tile-badge" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+      </div>
+      <div>
+        <div class="stat-tile-val"><?= (int)($stats['total'] ?? 0) ?></div>
+        <div class="stat-tile-lbl">Laporan Terindeks</div>
+      </div>
+    </div>
+
+    <div class="stat-tile-inline">
+      <div class="stat-tile-badge" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      </div>
+      <div>
+        <div class="stat-tile-val"><?= (int)($stats['found'] ?? 0) ?></div>
+        <div class="stat-tile-lbl">Barang di Posko</div>
+      </div>
+    </div>
+
+    <div class="stat-tile-inline">
+      <div class="stat-tile-badge" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+      </div>
+      <div>
+        <div class="stat-tile-val"><?= (int)($stats['returned'] ?? 0) ?></div>
+        <div class="stat-tile-lbl">Sudah Dikembalikan</div>
+      </div>
+    </div>
+
+    <div class="stat-tile-inline">
+      <div class="stat-tile-badge" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+      </div>
+      <div>
+        <div class="stat-tile-val">Rektorat Lt. 1</div>
+        <div class="stat-tile-lbl">Posko Satpam 24/7</div>
+      </div>
+    </div>
   </div>
 </section>
 

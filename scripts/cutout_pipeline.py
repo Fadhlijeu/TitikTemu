@@ -616,19 +616,36 @@ def run_images_zip_refresh() -> None:
     if not laptop_bak.exists() and laptop_dst.exists():
         shutil.copy2(laptop_dst, laptop_bak)
 
+    wallet_dst = OUT_DIR / "wallet.png"
+    wallet_bak = scratch / "wallet_orig.png"
+    if not wallet_bak.exists() and wallet_dst.exists():
+        # Strip any subtle light studio fringe from original wallet cutout before backup
+        w_im = Image.open(wallet_dst).convert("RGBA")
+        w_arr = np.array(w_im, dtype=np.float32)
+        fg_bin = (w_arr[:, :, 3] > 20).astype(np.uint8)
+        eroded = cv2.erode(fg_bin, np.ones((5, 5), np.uint8), iterations=1) > 0
+        rim = (fg_bin > 0) & (~eroded)
+        lum_w = 0.299 * w_arr[:, :, 0] + 0.587 * w_arr[:, :, 1] + 0.114 * w_arr[:, :, 2]
+        white_halo = rim & (lum_w > 135.0)
+        w_arr[white_halo, 3] = 0.0
+        # Soften 1px outer alpha contour cleanly
+        w_arr[:, :, 3] = cv2.GaussianBlur(w_arr[:, :, 3], (3, 3), 0.75)
+        Image.fromarray(np.clip(w_arr, 0, 255).astype(np.uint8), mode="RGBA").save(wallet_bak)
+
     jobs: list[tuple[str, pathlib.Path, dict[str, Any]]] = [
         # Left side of `titiktemu` (light_side='right')
         ("headphones", zip_dir / "Gemini_Generated_Image_v1lkxav1lkxav1lk 1-2.png", {"mode": "rgba_existing", "light_side": "right", "warmth": 1.12, "vibrance": 1.16, "rim_strength": 0.34}),
         ("notebook", zip_dir / "Gemini_Generated_Image_gzx4zcgzx4zcgzx4 1-7.png", {"mode": "rgba_existing", "light_side": "right", "warmth": 1.08, "vibrance": 1.16, "rim_strength": 0.32}),
         ("tumbler", zip_dir / "Gemini_Generated_Image_1mts9k1mts9k1mts 1-8.png", {"mode": "rgba_existing", "flip_x": True, "light_side": "right", "warmth": 1.12, "exposure": 1.08, "vibrance": 1.18, "rim_strength": 0.36}),
         ("smartkeys", zip_dir / "Gemini_Generated_Image_pn1nfypn1nfypn1n 1-3.png", {"mode": "rgba_existing", "rotate_deg": 140.0, "light_side": "right", "warmth": 1.10, "exposure": 1.08, "vibrance": 1.16, "rim_strength": 0.36}),
+        ("wallet", wallet_bak, {"mode": "rgba_existing", "light_side": "right", "warmth": 1.12, "exposure": 1.10, "vibrance": 1.16, "rim_strength": 0.36}),
         # Right side of `titiktemu` (light_side='left')
         ("laptop", laptop_bak, {"mode": "rgba_existing", "light_side": "left", "warmth": 1.12, "exposure": 1.04, "vibrance": 1.14, "rim_strength": 0.34}),
         ("smartwatch", zip_dir / "Gemini_Generated_Image_6pha646pha646pha 1-4.png", {"mode": "rgba_existing", "light_side": "left", "warmth": 1.10, "exposure": 1.06, "vibrance": 1.16, "rim_strength": 0.34}),
         ("ktm_lanyard", zip_dir / "Gemini_Generated_Image_bociyhbociyhboci 1-5.png", {"mode": "rgba_existing", "light_side": "left", "warmth": 1.08, "exposure": 1.04, "vibrance": 1.14, "rim_strength": 0.30}),
         ("earbuds", zip_dir / "Gemini_Generated_Image_s05pa7s05pa7s05p 1-9.png", {"mode": "rgba_existing", "light_side": "left", "warmth": 1.10, "exposure": 1.05, "vibrance": 1.16, "rim_strength": 0.32}),
-        # Catalog & bridge extras
-        ("sunglasses", zip_dir / "Gemini_Generated_Image_la8r7gla8r7gla8r 1-6.png", {"mode": "rgba_existing", "light_side": "none", "exposure": 1.08, "vibrance": 1.12, "rim_strength": 0.28}),
+        ("sunglasses", zip_dir / "Gemini_Generated_Image_la8r7gla8r7gla8r 1-6.png", {"mode": "rgba_existing", "light_side": "left", "warmth": 1.12, "exposure": 1.10, "vibrance": 1.14, "rim_strength": 0.34}),
+        # Full-bleed handover bridge
         ("handover_tumbler", zip_dir / "Gemini_Generated_Image_mfkrw8mfkrw8mfkr 1-1.png", {"mode": "rgba_existing", "flush_left": True, "flush_right": True, "light_side": "none", "max_dim": 2700, "warmth": 1.08, "exposure": 1.06, "vibrance": 1.14, "rim_strength": 0.22}),
     ]
 
@@ -788,7 +805,7 @@ def run_images_zip_refresh() -> None:
         results.append((name, dst, sz))
         print(f"ZIP CUTOUT OK: {name}.png -> {sz}")
 
-    cols, rows, tw, th = 5, 2, 320, 260
+    cols, rows, tw, th = 4, 3, 320, 250
     sheet = Image.new("RGB", (cols * tw, rows * th), (240, 244, 248))
     for idx, (name, pth, sz) in enumerate(results):
         x0, y0 = (idx % cols) * tw, (idx // cols) * th
