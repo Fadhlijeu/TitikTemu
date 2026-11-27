@@ -1127,7 +1127,11 @@ class TestSuite
         $lt2ByCode = array_column($lt2['rooms'] ?? [], null, 'room_code');
         $lt2Void = $lt2ByCode['K2-2VOID'] ?? null;
         $lt12ByCode = array_column($lt12['rooms'] ?? [], null, 'room_code');
+        $lt12Aud = $lt12ByCode['K2-1201'] ?? null;
         $lt12Stage = $lt12ByCode['K2-1202'] ?? null;
+        $lt12T3 = $lt12ByCode['K2-12T3'] ?? null;
+        $lt12Doors = $lt12['geometry']['doors'] ?? [];
+        $lt12AudDoor = array_filter($lt12Doors, static fn($d) => (int) ($d['x'] ?? 0) === 405 && (int) ($d['y'] ?? 0) === 455);
 
         $lt1StairWin = null;
         $lt1CorrWin = null;
@@ -1181,7 +1185,9 @@ class TestSuite
                 && ($lt6['geometry']['skybridge']['side'] ?? '') === 'east'
                 && (int) ($lt6['geometry']['skybridge']['y'] ?? 0) === 460
                 && $lt2Void !== null && !empty($lt2Void['metadata']['is_void'])
-                && $lt12Stage !== null && $lt12Stage['category'] === 'stage' && str_contains($lt12Stage['room_name'], 'Panggung')
+                && $lt12Aud !== null && ($lt12Aud['geometry']['x'] ?? 0) === 405 && ($lt12Aud['geometry']['w'] ?? 0) === 535
+                && $lt12Stage !== null && $lt12Stage['category'] === 'stage' && ($lt12Stage['geometry']['x'] ?? 0) === 405 && ($lt12Stage['geometry']['w'] ?? 0) === 535
+                && $lt12T3 !== null && count($lt12AudDoor) === 1
                 && !in_array('K2-12FOY', array_keys($lt12ByCode), true),
             'Lt1 gap>=60+win+2doors; Lt2 x=405,w=160+railing; Lt4 L-wall ahead of stairs + windows>=6; Lt12 Panggung',
             'gap2105=' . (($r2105['geometry']['x'] ?? 0) - (($r1T2['geometry']['x'] ?? 0) + ($r1T2['geometry']['w'] ?? 0)))

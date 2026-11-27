@@ -1141,6 +1141,7 @@ def run_interactive_checks(
             f"Search jump failed: code={jumped_code}, floor={jumped_floor}"
         )
         assert p.locator("#campus-floor-svg [data-room-code='K2-12FOY']").count() == 0, "Foyer should not exist on Lt 12"
+        assert p.locator("#campus-floor-svg [data-room-code='K2-12T3']").count() == 1, "Under-stair Toilet T3 missing on Lt 12"
         p.screenshot(path=str(DEFAULT_OUT_DIR / "campus_map_lt12_desktop.png"), full_page=False)
 
         # Verify Lantai 1 (gap beside toilet + corridor window + 2 Lobby doors) & Lantai 2 (Void dashed railing + compact K2-202)

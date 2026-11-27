@@ -126,10 +126,15 @@ return (static function (): array {
 
         if ($mode === 'lt12') {
             return array_merge($base, [
-                ['x1' => 665, 'y1' => 60,  'x2' => 665, 'y2' => 240, 'kind' => 'interior'],
-                ['x1' => 395, 'y1' => 240, 'x2' => 585, 'y2' => 240, 'kind' => 'interior'],
-                ['x1' => 640, 'y1' => 240, 'x2' => 860, 'y2' => 240, 'kind' => 'interior'],
-                ['x1' => 915, 'y1' => 240, 'x2' => 940, 'y2' => 240, 'kind' => 'interior'],
+                // Partition wall x=405 dividing Lift Lobby from Toilets & Toilet Corridor (door y=262..312)
+                ['x1' => 395, 'y1' => 240, 'x2' => 405, 'y2' => 240, 'kind' => 'interior'],
+                ['x1' => 405, 'y1' => 60,  'x2' => 405, 'y2' => 262, 'kind' => 'interior'],
+                ['x1' => 405, 'y1' => 312, 'x2' => 405, 'y2' => 340, 'kind' => 'interior'],
+                ['x1' => 670, 'y1' => 60,  'x2' => 670, 'y2' => 240, 'kind' => 'interior'],
+                // Toilet 1 door bottom-left [420..468] & Toilet 2 door bottom-right [877..925]
+                ['x1' => 405, 'y1' => 240, 'x2' => 420, 'y2' => 240, 'kind' => 'interior'],
+                ['x1' => 468, 'y1' => 240, 'x2' => 877, 'y2' => 240, 'kind' => 'interior'],
+                ['x1' => 925, 'y1' => 240, 'x2' => 940, 'y2' => 240, 'kind' => 'interior'],
             ]);
         }
 
@@ -163,8 +168,9 @@ return (static function (): array {
         }
         if ($mode === 'lt12') {
             return [
-                ['x' => 585, 'y' => 240, 'r' => 52, 'dir' => 'ne'],
-                ['x' => 860, 'y' => 240, 'r' => 52, 'dir' => 'ne'],
+                ['x' => 405, 'y' => 262, 'r' => 48, 'dir' => 'se'], // Divider door Lift Lobby -> Toilet Corridor
+                ['x' => 420, 'y' => 240, 'r' => 48, 'dir' => 'ne'], // Toilet Pria door at bottom-left
+                ['x' => 925, 'y' => 240, 'r' => 48, 'dir' => 'nw'], // Toilet Wanita door at bottom-right
             ];
         }
         return [
@@ -242,8 +248,8 @@ return (static function (): array {
                 'name' => 'Toilet Pria Lantai 12',
                 'category' => 'toilet',
                 'status' => 'available',
-                'desc' => 'Toilet Pria sisi utara melayani lantai Auditorium.',
-                'geom' => ['type' => 'rect', 'x' => 395, 'y' => 60, 'w' => 270, 'h' => 180],
+                'desc' => 'Toilet Pria sisi utara melayani lantai Auditorium (pintu di kiri bawah).',
+                'geom' => ['type' => 'rect', 'x' => 405, 'y' => 60, 'w' => 265, 'h' => 180],
                 'meta' => ['gender' => 'male'],
             ];
             $rooms[] = [
@@ -251,8 +257,8 @@ return (static function (): array {
                 'name' => 'Toilet Wanita Lantai 12',
                 'category' => 'toilet',
                 'status' => 'available',
-                'desc' => 'Toilet Wanita sisi utara melayani lantai Auditorium.',
-                'geom' => ['type' => 'rect', 'x' => 665, 'y' => 60, 'w' => 275, 'h' => 180],
+                'desc' => 'Toilet Wanita sisi utara melayani lantai Auditorium (pintu di kanan bawah).',
+                'geom' => ['type' => 'rect', 'x' => 670, 'y' => 60, 'w' => 270, 'h' => 180],
                 'meta' => ['gender' => 'female'],
             ];
         } else {
@@ -769,16 +775,25 @@ return (static function (): array {
     }
 
     // -------------------------------------------------------------------------
-    // LANTAI 12 — Auditorium Utama & Panggung di atas grid L-terbalik konsisten x=405
+    // LANTAI 12 — Auditorium & Panggung lebar penuh [405..940], pintu samping kiri di [x=405], Toilet Lt. 12 berpintu pojok, serta Toilet Tangga
     // -------------------------------------------------------------------------
+    $lt12StairGeom = [
+        'x' => 60, 'y' => 385, 'w' => 240, 'h' => 90,
+        'steps' => 9, 'upperDir' => 'right', 'lowerDir' => 'left',
+        'orient' => 'h', 'label' => 'Tangga Barat',
+    ];
+    $lt12WindowsBase = [
+        ['x1' => 66,  'y1' => 535, 'x2' => 134, 'y2' => 535, 'orient' => 'h', 'side' => 'south', 'label' => 'Kaca Tangga'],
+        ['x1' => 194, 'y1' => 60,  'x2' => 261, 'y2' => 60,  'orient' => 'h', 'side' => 'north', 'label' => 'Kaca Utara'],
+    ];
     $lt12Rooms = array_merge($makeCoreRooms(12, 'lt12'), [
         [
             'code' => 'K2-1201',
             'name' => 'Auditorium Utama Gedung 2',
             'category' => 'auditorium',
             'status' => 'available',
-            'desc' => 'Ruang Auditorium utama berkapasitas besar di Lantai 12.',
-            'geom' => ['type' => 'rect', 'x' => 495, 'y' => 340, 'w' => 445, 'h' => 580],
+            'desc' => 'Ruang Auditorium utama berkapasitas besar mengisi lebar penuh sayap [405..940] dengan pintu akses di dinding barat depan tangga.',
+            'geom' => ['type' => 'rect', 'x' => 405, 'y' => 340, 'w' => 535, 'h' => 580],
             'meta' => [],
         ],
         [
@@ -786,8 +801,8 @@ return (static function (): array {
             'name' => 'Panggung Auditorium',
             'category' => 'stage',
             'status' => 'available',
-            'desc' => 'Area Panggung utama Auditorium di sisi selatan Lantai 12.',
-            'geom' => ['type' => 'rect', 'x' => 495, 'y' => 920, 'w' => 445, 'h' => 260],
+            'desc' => 'Area Panggung utama Auditorium di sisi selatan Lantai 12 selebar Auditorium.',
+            'geom' => ['type' => 'rect', 'x' => 405, 'y' => 920, 'w' => 535, 'h' => 260],
             'meta' => [],
         ],
         [
@@ -795,9 +810,18 @@ return (static function (): array {
             'name' => 'Tangga Barat',
             'category' => 'staircase',
             'status' => 'available',
-            'desc' => 'Tangga akses sisi barat Lantai 12 dengan kaca dinding selatan.',
-            'geom' => ['type' => 'rect', 'x' => 60, 'y' => 385, 'w' => 240, 'h' => 150],
+            'desc' => 'Tangga akses sisi barat Lantai 12 dengan area putar berkaca selatan.',
+            'geom' => ['type' => 'rect', 'x' => 60, 'y' => 385, 'w' => 240, 'h' => 90],
             'meta' => [],
+        ],
+        [
+            'code' => 'K2-12T3',
+            'name' => 'Toilet Bawah Tangga',
+            'category' => 'toilet',
+            'status' => 'available',
+            'desc' => 'Toilet tambahan kompak di ceruk selatan di samping/bawah jalur Tangga Barat Lantai 12.',
+            'geom' => ['type' => 'rect', 'x' => 140, 'y' => 475, 'w' => 160, 'h' => 60],
+            'meta' => ['gender' => 'unisex', 'compact' => true],
         ],
     ]);
     $floors[] = [
@@ -811,26 +835,28 @@ return (static function (): array {
             'footprint' => ['x' => 60, 'y' => 60, 'w' => 880, 'h' => 1120],
             'footprintPolygon' => $invertedLPoints,
             'outdoorLot' => $outdoorEmptyLot,
-            'windows' => array_merge($baseWindows, $buildRoomExteriorWindows($lt12Rooms)),
+            'windows' => array_merge($lt12WindowsBase, $buildRoomExteriorWindows($lt12Rooms)),
             'liftFacingDoors' => true,
             'corridors' => [
-                ['x' => 60,  'y' => 240, 'w' => 880, 'h' => 100],
-                ['x' => 300, 'y' => 340, 'w' => 105, 'h' => 195],
-                ['x' => 405, 'y' => 340, 'w' => 90,  'h' => 840],
+                ['x' => 60,  'y' => 240, 'w' => 345, 'h' => 145], // Lobby Lift [60..405]
+                ['x' => 405, 'y' => 240, 'w' => 535, 'h' => 100], // Horizontal Toilet Corridor [405..940]
+                ['x' => 300, 'y' => 340, 'w' => 105, 'h' => 195], // Landing tangga depan pintu Auditorium
+                ['x' => 60,  'y' => 475, 'w' => 80,  'h' => 60],  // Ceruk masuk ke Toilet Bawah Tangga
             ],
             'walls' => array_merge($perimeterWalls, $makeCoreWalls('lt12'), [
-                ['x1' => 60,  'y1' => 385, 'x2' => 300, 'y2' => 385, 'kind' => 'interior'],
-                ['x1' => 495, 'y1' => 340, 'x2' => 540, 'y2' => 340, 'kind' => 'interior'],
-                ['x1' => 600, 'y1' => 340, 'x2' => 940, 'y2' => 340, 'kind' => 'interior'],
-                ['x1' => 495, 'y1' => 340, 'x2' => 495, 'y2' => 420, 'kind' => 'interior'],
-                ['x1' => 495, 'y1' => 480, 'x2' => 495, 'y2' => 1180, 'kind' => 'interior'],
-                ['x1' => 495, 'y1' => 920, 'x2' => 940, 'y2' => 920, 'kind' => 'interior'],
+                ['x1' => 60,  'y1' => 385, 'x2' => 300, 'y2' => 385, 'kind' => 'interior'], // Pembatas atas tangga Barat
+                ['x1' => 300, 'y1' => 385, 'x2' => 300, 'y2' => 475, 'kind' => 'interior'], // Sekat kanan atas tangga (bawah y=475..535 terbuka ke landing!)
+                ['x1' => 140, 'y1' => 475, 'x2' => 300, 'y2' => 475, 'kind' => 'interior'], // Sekat tengah di atas Toilet Bawah Tangga
+                // Auditorium full-width [405..940, 340..920] dengan pintu utama di sisi barat [x=405, y=455..507]
+                ['x1' => 405, 'y1' => 340, 'x2' => 940, 'y2' => 340, 'kind' => 'interior'],
+                ['x1' => 405, 'y1' => 340, 'x2' => 405, 'y2' => 455, 'kind' => 'structural'],
+                ['x1' => 405, 'y1' => 507, 'x2' => 405, 'y2' => 535, 'kind' => 'structural'],
+                ['x1' => 405, 'y1' => 920, 'x2' => 940, 'y2' => 920, 'kind' => 'interior'],
             ]),
             'doors' => array_merge($makeCoreDoors('lt12'), [
-                ['x' => 540, 'y' => 340, 'r' => 54, 'dir' => 'nw'],
-                ['x' => 495, 'y' => 420, 'r' => 54, 'dir' => 'se'],
+                ['x' => 405, 'y' => 455, 'r' => 52, 'dir' => 'se'], // Pintu utama Auditorium di sisi barat
             ]),
-            'stairs' => [$westStairGeom],
+            'stairs' => [$lt12StairGeom],
             'entrances' => [],
         ],
         'rooms' => $lt12Rooms,

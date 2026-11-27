@@ -420,6 +420,9 @@
         }));
       }
     } else if (room.category === 'toilet') {
+      if (geom.h < 120) {
+        return g;
+      }
       var rawGender = (room.metadata && room.metadata.gender) ? String(room.metadata.gender).toLowerCase() : '';
       var isFemale = rawGender === 'female' || room.room_name.toLowerCase().indexOf('wanita') !== -1;
       var genderKey = isFemale ? 'female' : 'male';
