@@ -1,15 +1,17 @@
 """
-Real-object alpha-matting & risograph halftone pipeline for TitikTemu.
-Converts raw verified Wikimedia / Openverse photos into clean transparent RGBA
-PNG cutouts in public/assets/images/cutouts/ and halftone collage layers in
-public/assets/images/collage/.
+Real-object neural alpha-matting, editorial color grading & risograph halftone pipeline for TitikTemu.
+Converts genuine studio photographs into smooth anti-aliased transparent RGBA PNG cutouts
+with warm dusk rim lighting & unified film contrast, plus the Mount Bromo halftone horizon.
 """
 from __future__ import annotations
 
 import pathlib
+from typing import Any
+
 import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageOps
+from rembg import new_session, remove
 
 RAW_DIR = pathlib.Path("public/assets/images/raw")
 OUT_DIR = pathlib.Path("public/assets/images/cutouts")
@@ -17,239 +19,393 @@ COLLAGE_DIR = pathlib.Path("public/assets/images/collage")
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 COLLAGE_DIR.mkdir(parents=True, exist_ok=True)
 
+_REMBG_SESSION: Any = None
 
-def auto_cutout(
+
+def get_session() -> Any:
+    global _REMBG_SESSION
+    if _REMBG_SESSION is None:
+        _REMBG_SESSION = new_session("u2net")
+    return _REMBG_SESSION
+
+
+def apply_s_curve(rgb_f: np.ndarray, strength: float = 0.24) -> np.ndarray:
+    """Smooth photographic contrast S-curve preserving shadow detail & highlight roll-off."""
+    x = np.clip(rgb_f / 255.0, 0.0, 1.0)
+    s = x * x * (3.0 - 2.0 * x)
+    out = x * (1.0 - strength) + s * strength
+    return np.clip(out * 255.0, 0.0, 255.0)
+
+
+def decontaminate_edges(rgba: np.ndarray) -> np.ndarray:
+    """
+    Replace fringe background bleed on semi-transparent boundary pixels with
+    nearby opaque interior pixels, eliminating white/grey halos smoothly.
+    """
+    rgb = rgba[:, :, :3].astype(np.float32)
+    alpha = rgba[:, :, 3].astype(np.float32) / 255.0
+
+    # Smooth alpha slightly with anti-aliased edge tighten
+    alpha_soft = cv2.GaussianBlur(alpha, (3, 3), 0.75)
+    alpha = np.where((alpha > 0.04) & (alpha < 0.98), np.clip((alpha_soft - 0.08) / 0.88, 0.0, 1.0), alpha)
+
+    core = alpha > 0.88
+    dilated_core = cv2.dilate(core.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))) > 0
+
+    # Nearest interior RGB fallback via blur propagation
+    interior_rgb = np.where(core[:, :, None], rgb, 0.0)
+    interior_w = core.astype(np.float32)
+    num = cv2.GaussianBlur(interior_rgb, (15, 15), 4.5)
+    den = np.maximum(cv2.GaussianBlur(interior_w, (15, 15), 4.5)[:, :, None], 1e-4)
+    propagated = np.clip(num / den, 0.0, 255.0)
+
+    boundary = (alpha > 0.02) & (alpha < 0.88) & dilated_core
+    rgb_clean = np.where(boundary[:, :, None], rgb * 0.25 + propagated * 0.75, rgb)
+
+    out = rgba.copy()
+    out[:, :, :3] = np.clip(rgb_clean, 0, 255).astype(np.uint8)
+    out[:, :, 3] = np.clip(alpha * 255.0, 0, 255).astype(np.uint8)
+    return out
+
+
+def grade_and_highlight_object(
+    rgba: np.ndarray,
+    *,
+    warmth: float = 1.0,
+    exposure: float = 1.0,
+    vibrance: float = 1.15,
+    rim_strength: float = 0.28,
+) -> np.ndarray:
+    """
+    Editorial color grading matching TitikTemu's twilight horizon:
+    - Shadow depth retention + gentle S-curve film roll-off
+    - Cool midnight-cobalt shadow tint paired with golden sunset highlight kiss
+    - Directional top-right backlit rim glow around object boundary
+    - Crisp detail unsharp mask
+    """
+    rgb_f = rgba[:, :, :3].astype(np.float32) * exposure
+    alpha = rgba[:, :, 3].astype(np.float32) / 255.0
+
+    # Mild auto-levels stretch within 1st..99.5th opaque percentile
+    fg_px = alpha > 0.6
+    if np.any(fg_px):
+        lum_fg = 0.299 * rgb_f[:, :, 0] + 0.587 * rgb_f[:, :, 1] + 0.114 * rgb_f[:, :, 2]
+        lo = float(np.percentile(lum_fg[fg_px], 1.5))
+        hi = float(np.percentile(lum_fg[fg_px], 99.0))
+        if hi - lo > 40.0 and lo > 8.0:
+            scale = 242.0 / max(hi - lo * 0.65, 1.0)
+            rgb_f = (rgb_f - lo * 0.65) * min(scale, 1.25)
+
+    rgb_f = apply_s_curve(rgb_f, strength=0.22)
+
+    # Rich vibrance boost in Lab color space
+    bgr_u8 = np.clip(rgb_f[:, :, ::-1], 0, 255).astype(np.uint8)
+    lab = cv2.cvtColor(bgr_u8, cv2.COLOR_BGR2LAB).astype(np.float32)
+    lab[:, :, 1] = 128.0 + (lab[:, :, 1] - 128.0) * vibrance
+    lab[:, :, 2] = 128.0 + (lab[:, :, 2] - 128.0) * vibrance
+    rgb_f = cv2.cvtColor(np.clip(lab, 0, 255).astype(np.uint8), cv2.COLOR_LAB2RGB).astype(np.float32)
+
+    # Split toning: cool cobalt deep shadows + warm sunset highlights
+    lum = (0.299 * rgb_f[:, :, 0] + 0.587 * rgb_f[:, :, 1] + 0.114 * rgb_f[:, :, 2]) / 255.0
+    shad_w = np.clip((0.42 - lum) / 0.42, 0.0, 1.0)[:, :, None]
+    high_w = np.clip((lum - 0.48) / 0.52, 0.0, 1.0)[:, :, None]
+
+    # Cool shadow lift (+cobalt) and sunset amber highlight tint
+    rgb_f += shad_w * np.array([-3.0, -1.0, 7.5], dtype=np.float32)
+    rgb_f += high_w * np.array([10.0 * warmth, 4.5 * warmth, -6.5 * warmth], dtype=np.float32)
+
+    # Directional golden specular rim light along upper-right silhouette contour
+    if rim_strength > 0:
+        inner = cv2.erode((alpha > 0.5).astype(np.uint8), np.ones((7, 7), np.uint8), iterations=1).astype(np.float32)
+        rim_band = np.clip(alpha - cv2.GaussianBlur(inner, (9, 9), 2.8), 0.0, 1.0)
+        gy, gx = np.gradient(alpha)
+        # Normal pointing out of silhouette toward light at top-right (+x, -y) -> gradient points INWARD,
+        # so light hits where (-gx * 0.7 + gy * 0.7) > 0
+        light_facing = np.clip((-gx * 0.72 + gy * 0.70) * 1.8 + 0.15, 0.0, 1.0)
+        rim_mask = cv2.GaussianBlur(rim_band * light_facing, (5, 5), 1.4)[:, :, None]
+        rim_col = np.array([255.0, 224.0, 152.0], dtype=np.float32)
+        rgb_f = rgb_f * (1.0 - rim_mask * rim_strength) + (255.0 - (255.0 - rgb_f) * (1.0 - rim_col / 255.0)) * (rim_mask * rim_strength)
+
+    # Subtle micro-sharpening (unsharp mask)
+    blur = cv2.GaussianBlur(rgb_f, (0, 0), 1.15)
+    rgb_sharp = rgb_f + 0.28 * (rgb_f - blur)
+
+    out = np.zeros_like(rgba)
+    out[:, :, :3] = np.clip(rgb_sharp, 0, 255).astype(np.uint8)
+    out[:, :, 3] = rgba[:, :, 3]
+    return out
+
+
+def process_cutout(
     src_path: pathlib.Path,
     dst_path: pathlib.Path,
     *,
     crop_box: tuple[float, float, float, float] | None = None,
-    rect_margin: float = 0.05,
-    bg_dist_thresh: float = 15.0,
-    fg_dist_thresh: float = 30.0,
+    rotate_deg: float = 0.0,
     max_dim: int = 760,
-    keep_components: int = 1,
-    clean_white_holes: bool = False,
-    white_thresh: int = 236,
-    bg_hue_filter: bool = False,
-    fg_box: tuple[float, float, float, float] | None = None,
-    erode_px: int = 0,
-    protect_navy: bool = False,
+    warmth: float = 1.0,
+    exposure: float = 1.0,
+    vibrance: float = 1.16,
+    rim_strength: float = 0.28,
+    alpha_erode: int = 5,
+    mode: str = "rembg",
+    clear_enclosed_white: bool = False,
+    clear_headband_cavity: bool = False,
 ) -> tuple[int, int]:
-    bgr = cv2.imread(str(src_path), cv2.IMREAD_COLOR)
-    if bgr is None:
-        raise FileNotFoundError(f"Cannot load image: {src_path}")
-
-    h, w = bgr.shape[:2]
+    im = ImageOps.exif_transpose(Image.open(src_path)).convert("RGBA")
     if crop_box is not None:
-        x0 = max(0, int(w * crop_box[0]))
-        y0 = max(0, int(h * crop_box[1]))
-        x1 = min(w, int(w * crop_box[2]))
-        y1 = min(h, int(h * crop_box[3]))
-        bgr = bgr[y0:y1, x0:x1]
+        w0, h0 = im.size
+        im = im.crop((int(w0 * crop_box[0]), int(h0 * crop_box[1]), int(w0 * crop_box[2]), int(h0 * crop_box[3])))
+    if rotate_deg:
+        im = im.rotate(rotate_deg, resample=Image.Resampling.BICUBIC, expand=True)
+
+    if max(im.size) > 1200:
+        im.thumbnail((1200, 1200), Image.Resampling.LANCZOS)
+
+    if mode == "macbook_clean":
+        # Clean isolated studio laptop silhouette (fills glossy display contrast cleanly via GrabCut + floodfill)
+        bgr = cv2.cvtColor(np.array(im.convert("RGB")), cv2.COLOR_RGB2BGR)
         h, w = bgr.shape[:2]
-
-    scale = min(1.0, 960.0 / max(h, w))
-    if scale < 1.0:
-        bgr = cv2.resize(bgr, (int(w * scale), int(h * scale)), interpolation=cv2.INTER_AREA)
+        gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY).astype(np.float32)
+        sat = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV)[:, :, 1].astype(np.float32)
+        # Try darkroom floodfill for macbook_2015 / neutral studio for other laptops
+        if np.median(gray[:10, :]) < 55:
+            # Dark backdrop laptop (macbook_2015/gold): keep laptop + fill straight display lid gap
+            bg = ((gray < 42) & (sat < 88)).astype(np.uint8) * 255
+            ff = np.zeros((h + 2, w + 2), np.uint8)
+            for sx, sy in [(x, 0) for x in range(0, w, 8)] + [(x, h - 1) for x in range(0, w, 8)] + [(0, y) for y in range(0, h, 8)] + [(w - 1, y) for y in range(0, h, 8)]:
+                if bg[sy, sx] == 255:
+                    cv2.floodFill(bg, ff, (sx, sy), 128)
+            fg = (bg != 128).astype(np.uint8) * 255
+            fg = cv2.morphologyEx(fg, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
+            fg = cv2.erode(fg, np.ones((2, 2), np.uint8), iterations=1)
+            alpha = cv2.GaussianBlur(fg.astype(np.float32), (3, 3), 0.7)
+            arr = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGBA)
+            arr[:, :, 3] = np.clip(alpha, 0, 255).astype(np.uint8)
+        else:
+            cut = remove(im, session=get_session(), alpha_matting=True, alpha_matting_foreground_threshold=235, alpha_matting_background_threshold=18, alpha_matting_erode_size=5, post_process_mask=True)
+            arr = np.array(cut, dtype=np.uint8)
+    elif mode == "iphone_bezel_rect":
+        bgr = cv2.cvtColor(np.array(im.convert("RGB")), cv2.COLOR_RGB2BGR)
         h, w = bgr.shape[:2]
-
-    ring = max(4, int(min(h, w) * 0.02))
-    lab = cv2.cvtColor(bgr, cv2.COLOR_BGR2LAB).astype(np.float32)
-    hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV).astype(np.float32)
-
-    border_lab = np.concatenate(
-        [
-            lab[:ring, :, :].reshape(-1, 3),
-            lab[-ring:, :, :].reshape(-1, 3),
-            lab[:, :ring, :].reshape(-1, 3),
-            lab[:, -ring:, :].reshape(-1, 3),
-        ],
-        axis=0,
-    )
-    sample_idx = np.linspace(0, len(border_lab) - 1, num=min(36, len(border_lab)), dtype=int)
-    border_samples = border_lab[sample_idx]
-    flat_lab = lab.reshape(-1, 3)
-    dist = np.linalg.norm(flat_lab[:, None, :] - border_samples[None, :, :], axis=2).min(axis=1).reshape(h, w)
-
-    mask = np.full((h, w), cv2.GC_PR_FGD, dtype=np.uint8)
-    mx = max(4, int(w * rect_margin))
-    my = max(4, int(h * rect_margin))
-
-    mask[:ring, :] = cv2.GC_BGD
-    mask[-ring:, :] = cv2.GC_BGD
-    mask[:, :ring] = cv2.GC_BGD
-    mask[:, -ring:] = cv2.GC_BGD
-    mask[dist < bg_dist_thresh] = cv2.GC_PR_BGD
-
-    flood_cand = (dist < bg_dist_thresh + 5.0).astype(np.uint8) * 255
-    ff_pad = np.zeros((h + 2, w + 2), np.uint8)
-    edge_seeds = (
-        [(x, 0) for x in range(0, w, 14)]
-        + [(x, h - 1) for x in range(0, w, 14)]
-        + [(0, y) for y in range(0, h, 14)]
-        + [(w - 1, y) for y in range(0, h, 14)]
-    )
-    for sx, sy in edge_seeds:
-        if flood_cand[sy, sx] == 255:
-            cv2.floodFill(flood_cand, ff_pad, (sx, sy), 128)
-    mask[flood_cand == 128] = cv2.GC_BGD
-
-    if bg_hue_filter:
-        warm_wood = (
-            (hsv[:, :, 0] >= 5)
-            & (hsv[:, :, 0] <= 34)
-            & (hsv[:, :, 2] >= 120)
-            & (hsv[:, :, 1] >= 15)
-            & (hsv[:, :, 1] <= 125)
-        )
-        mask[warm_wood] = cv2.GC_BGD
-
-    sure_fg = np.zeros((h, w), dtype=bool)
-    sure_fg[my:-my, mx:-mx] = dist[my:-my, mx:-mx] > fg_dist_thresh
-    if bg_hue_filter:
-        sure_fg &= ~warm_wood
-
-    if fg_box is not None:
-        fx0, fy0 = int(w * fg_box[0]), int(h * fg_box[1])
-        fx1, fy1 = int(w * fg_box[2]), int(h * fg_box[3])
-        sure_fg[fy0:fy1, fx0:fx1] = True
-
-    if protect_navy:
-        b_ch, g_ch, r_ch = bgr[:, :, 0].astype(int), bgr[:, :, 1].astype(int), bgr[:, :, 2].astype(int)
-        navy = (b_ch > r_ch + 8) | ((b_ch < 45) & (g_ch < 45) & (r_ch < 45))
-        sure_fg[my:-my, mx:-mx] |= navy[my:-my, mx:-mx]
-        mask[my:-my, mx:-mx] = np.where(navy[my:-my, mx:-mx], cv2.GC_FGD, mask[my:-my, mx:-mx])
-
-    sure_fg_u8 = cv2.erode(sure_fg.astype(np.uint8), np.ones((3, 3), np.uint8), iterations=1)
-    mask[sure_fg_u8 == 1] = cv2.GC_FGD
-
-    if clean_white_holes:
-        pure_white = (bgr[:, :, 0] > white_thresh) & (bgr[:, :, 1] > white_thresh) & (bgr[:, :, 2] > white_thresh)
-        mask[pure_white] = cv2.GC_BGD
-
-    bgd_model = np.zeros((1, 65), np.float64)
-    fgd_model = np.zeros((1, 65), np.float64)
-    cv2.grabCut(bgr, mask, None, bgd_model, fgd_model, 7, cv2.GC_INIT_WITH_MASK)
-
-    fg_bin = np.where((mask == cv2.GC_FGD) | (mask == cv2.GC_PR_FGD), 255, 0).astype(np.uint8)
-    if clean_white_holes:
-        pure_white_strict = (
-            (bgr[:, :, 0] > white_thresh + 6)
-            & (bgr[:, :, 1] > white_thresh + 6)
-            & (bgr[:, :, 2] > white_thresh + 6)
-        )
-        fg_bin[pure_white_strict] = 0
-        # Also remove pale-grey inner plastic stand wings on studio headphones cavity
-        if dst_path.stem == "headphones":
-            gy = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)
-            cavity = np.zeros_like(fg_bin, dtype=bool)
-            cavity[int(h * 0.16) : int(h * 0.68), int(w * 0.24) : int(w * 0.76)] = True
-            fg_bin[cavity & (gy > 115)] = 0
-
-    num_labels, labels, stats, _ = cv2.connectedComponentsWithStats(fg_bin, connectivity=8)
-    if num_labels > 1:
-        areas = [(i, stats[i, cv2.CC_STAT_AREA]) for i in range(1, num_labels)]
-        areas.sort(key=lambda x: x[1], reverse=True)
-        min_keep = max(250, int(areas[0][1] * 0.04))
-        keep_ids = [idx for idx, area in areas[:keep_components] if area >= min_keep] or [areas[0][0]]
-        clean = np.isin(labels, keep_ids).astype(np.uint8) * 255
-    else:
-        clean = fg_bin
-
-    clean = cv2.morphologyEx(clean, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
-    if erode_px > 0:
-        clean = cv2.erode(clean, np.ones((erode_px, erode_px), np.uint8), iterations=1)
-
-    alpha = cv2.GaussianBlur(clean.astype(np.float32), (3, 3), 0.65)
-    alpha = np.clip((alpha - 24.0) / (232.0 - 24.0), 0.0, 1.0)
-    alpha_u8 = (alpha * 255.0).astype(np.uint8)
-
-    rgba = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGBA)
-    fringe = (alpha > 0.03) & (alpha < 0.92)
-    if np.any(fringe):
-        bg_bgr = np.median(
-            np.concatenate([bgr[:ring, :, :].reshape(-1, 3), bgr[:, :ring, :].reshape(-1, 3)], axis=0),
+        gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)
+        edges = cv2.Canny(cv2.GaussianBlur(gray, (5, 5), 1.0), 22, 75)
+        col_energy = edges[int(h * 0.10) : int(h * 0.90), :].sum(axis=0)
+        row_energy = edges[:, int(w * 0.22) : int(w * 0.78)].sum(axis=1)
+        # Scan symmetrically from outer left/right edges inward to lock onto thin aluminum outer rails
+        c_thresh = max(1.0, col_energy.max() * 0.14)
+        r_thresh = max(1.0, row_energy.max() * 0.14)
+        xs = np.where(col_energy > c_thresh)[0]
+        ys = np.where(row_energy > r_thresh)[0]
+        x0 = max(2, int(xs[0])) if len(xs) else int(w * 0.20)
+        x1 = min(w - 2, int(xs[-1])) if len(xs) else int(w * 0.80)
+        y0 = max(2, int(ys[0])) if len(ys) else int(h * 0.04)
+        y1 = min(h - 2, int(ys[-1])) if len(ys) else int(h * 0.96)
+        # Enforce exact iPhone 13 Pro body aspect (~0.49 w/h) centered on found chassis if slightly skewed
+        expected_w = int((y1 - y0) * 0.49)
+        if (x1 - x0) < expected_w * 0.88:
+            cx = (x0 + x1) // 2
+            x0 = max(2, cx - expected_w // 2)
+            x1 = min(w - 2, cx + expected_w // 2)
+        rad = max(22, int((x1 - x0) * 0.145))
+        mask_pil = Image.new("L", (w, h), 0)
+        draw = ImageDraw.Draw(mask_pil)
+        draw.rounded_rectangle([x0, y0, x1, y1], radius=rad, fill=255)
+        alpha = cv2.GaussianBlur(np.array(mask_pil, dtype=np.float32), (3, 3), 0.65)
+        arr = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGBA)
+        arr[:, :, 3] = np.clip(alpha, 0, 255).astype(np.uint8)
+    elif mode == "grabcut_rect":
+        bgr = cv2.cvtColor(np.array(im.convert("RGB")), cv2.COLOR_RGB2BGR)
+        h, w = bgr.shape[:2]
+        ring = max(6, int(min(h, w) * 0.03))
+        lab = cv2.cvtColor(bgr, cv2.COLOR_BGR2LAB).astype(np.float32)
+        border = np.concatenate(
+            [lab[:ring].reshape(-1, 3), lab[-ring:].reshape(-1, 3), lab[:, :ring].reshape(-1, 3), lab[:, -ring:].reshape(-1, 3)],
             axis=0,
         )
-        bg_rgb = bg_bgr[::-1]
-        a_exp = alpha[fringe][:, None]
-        fg_rgb = (rgba[fringe, :3].astype(np.float32) - (1.0 - a_exp) * bg_rgb[None, :]) / np.maximum(a_exp, 0.30)
-        rgba[fringe, :3] = np.clip(fg_rgb, 0, 255).astype(np.uint8)
+        samples = border[np.linspace(0, len(border) - 1, 32, dtype=int)]
+        dist = np.linalg.norm(lab.reshape(-1, 3)[:, None, :] - samples[None, :, :], axis=2).min(axis=1).reshape(h, w)
+        mask = np.full((h, w), cv2.GC_PR_FGD, dtype=np.uint8)
+        mask[:ring, :] = cv2.GC_BGD
+        mask[-ring:, :] = cv2.GC_BGD
+        mask[:, :ring] = cv2.GC_BGD
+        mask[:, -ring:] = cv2.GC_BGD
+        mask[dist < 10.0] = cv2.GC_BGD
+        mask[(dist >= 10.0) & (dist < 18.0)] = cv2.GC_PR_BGD
+        mask[ring:-ring, ring:-ring] = np.where(dist[ring:-ring, ring:-ring] > 20.0, cv2.GC_FGD, mask[ring:-ring, ring:-ring])
+        bgd, fgd = np.zeros((1, 65), np.float64), np.zeros((1, 65), np.float64)
+        cv2.grabCut(bgr, mask, None, bgd, fgd, 7, cv2.GC_INIT_WITH_MASK)
+        fg = np.where((mask == cv2.GC_FGD) | (mask == cv2.GC_PR_FGD), 255, 0).astype(np.uint8)
+        fg = cv2.morphologyEx(fg, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8))
+        fg = cv2.erode(fg, np.ones((2, 2), np.uint8), iterations=1)
+        alpha = cv2.GaussianBlur(fg.astype(np.float32), (3, 3), 0.7)
+        arr = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGBA)
+        arr[:, :, 3] = np.clip(alpha, 0, 255).astype(np.uint8)
+    else:
+        cut = remove(
+            im,
+            session=get_session(),
+            alpha_matting=True,
+            alpha_matting_foreground_threshold=245,
+            alpha_matting_background_threshold=22,
+            alpha_matting_erode_size=alpha_erode,
+            post_process_mask=True,
+        )
+        arr = np.array(cut, dtype=np.uint8)
 
-    rgba[:, :, 3] = alpha_u8
-    pil = Image.fromarray(rgba, mode="RGBA")
+    if clear_enclosed_white:
+        pure_white = (arr[:, :, 0] > 236) & (arr[:, :, 1] > 236) & (arr[:, :, 2] > 236)
+        arr[pure_white, 3] = 0
 
+    if clear_headband_cavity:
+        # Remove inner wooden table center trapped inside Sennheiser headband arch
+        bgr_c = arr[:, :, :3][:, :, ::-1]
+        h, w = bgr_c.shape[:2]
+        seed_patch = cv2.cvtColor(bgr_c[int(h * 0.24) : int(h * 0.36), int(w * 0.42) : int(w * 0.58)], cv2.COLOR_BGR2LAB).astype(np.float32)
+        mean_wood = seed_patch.reshape(-1, 3).mean(axis=0)
+        lab_full = cv2.cvtColor(bgr_c, cv2.COLOR_BGR2LAB).astype(np.float32)
+        hsv_full = cv2.cvtColor(bgr_c, cv2.COLOR_BGR2HSV).astype(np.float32)
+        d_wood = np.linalg.norm(lab_full - mean_wood[None, None, :], axis=2)
+        # Protect black dark cushions & aluminum arcs while cleaning inner warm wooden table
+        is_dark_body = hsv_full[:, :, 2] < 72
+        hole = ((d_wood < 44.0) & (~is_dark_body) & (arr[:, :, 3] > 10)).astype(np.uint8) * 255
+        ff = np.zeros((h + 2, w + 2), np.uint8)
+        for sx, sy in [(int(w * 0.48), int(h * 0.32)), (int(w * 0.50), int(h * 0.44)), (int(w * 0.50), int(h * 0.56))]:
+            if hole[sy, sx] == 255:
+                cv2.floodFill(hole, ff, (sx, sy), 128)
+        clean_cavity = cv2.dilate((hole == 128).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+        arr[clean_cavity & (~is_dark_body), 3] = 0
+
+    # Keep only meaningful contiguous components (drop stray speckles < 2.5% area)
+    bin_mask = (arr[:, :, 3] > 32).astype(np.uint8)
+    num_l, labels, stats, _ = cv2.connectedComponentsWithStats(bin_mask, connectivity=8)
+    if num_l > 1:
+        areas = [(i, stats[i, cv2.CC_STAT_AREA]) for i in range(1, num_l)]
+        areas.sort(key=lambda x: x[1], reverse=True)
+        min_area = max(350, int(areas[0][1] * 0.03))
+        keep_ids = [idx for idx, area in areas if area >= min_area] or [areas[0][0]]
+        keep_mask = np.isin(labels, keep_ids)
+        arr[~keep_mask, 3] = 0
+
+    arr = decontaminate_edges(arr)
+    arr = grade_and_highlight_object(
+        arr,
+        warmth=warmth,
+        exposure=exposure,
+        vibrance=vibrance,
+        rim_strength=rim_strength,
+    )
+
+    pil = Image.fromarray(arr, mode="RGBA")
     bbox = pil.getbbox()
     if bbox:
-        pad = 8
+        pad = 10
         x0, y0, x1, y1 = bbox
-        cropped = pil.crop((max(0, x0 - pad), max(0, y0 - pad), min(pil.width, x1 + pad), min(pil.height, y1 + pad)))
-    else:
-        cropped = pil
+        pil = pil.crop((max(0, x0 - pad), max(0, y0 - pad), min(pil.width, x1 + pad), min(pil.height, y1 + pad)))
 
-    if max(cropped.size) > max_dim:
-        cropped.thumbnail((max_dim, max_dim), Image.Resampling.LANCZOS)
+    if max(pil.size) > max_dim:
+        pil.thumbnail((max_dim, max_dim), Image.Resampling.LANCZOS)
 
-    cropped.save(dst_path, "PNG", optimize=True)
-    return cropped.size
-
-
-def build_halftone_horizon(src_path: pathlib.Path, dst_path: pathlib.Path) -> tuple[int, int]:
-    bgr = cv2.imread(str(src_path), cv2.IMREAD_COLOR)
-    if bgr is None:
-        raise FileNotFoundError(src_path)
-
-    target_w = 1600
-    h0, w0 = bgr.shape[:2]
-    target_h = int(h0 * (target_w / w0))
-    bgr = cv2.resize(bgr, (target_w, target_h), interpolation=cv2.INTER_AREA)
-
-    gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY).astype(np.float32)
-    sky_seed = ((gray > 168) & (np.arange(target_h)[:, None] < target_h * 0.50)).astype(np.uint8) * 255
-    ff_pad = np.zeros((target_h + 2, target_w + 2), np.uint8)
-    for x in range(0, target_w, 20):
-        if sky_seed[2, x] == 255:
-            cv2.floodFill(sky_seed, ff_pad, (x, 2), 128)
-    sky_connected = sky_seed == 128
-
-    ridge_mask = (~sky_connected).astype(np.uint8) * 255
-    num_l, lab_l, st_l, _ = cv2.connectedComponentsWithStats(ridge_mask, connectivity=8)
-    if num_l > 1:
-        biggest = 1 + int(np.argmax([st_l[i, cv2.CC_STAT_AREA] for i in range(1, num_l)]))
-        ridge_mask = (lab_l == biggest).astype(np.uint8) * 255
-
-    ridge_alpha = cv2.GaussianBlur(ridge_mask.astype(np.float32), (7, 7), 1.8)
-    ridge_alpha = np.clip((ridge_alpha - 25.0) / 210.0, 0.0, 1.0)
-
-    yy, xx = np.mgrid[0:target_h, 0:target_w]
-    screen = 0.5 + 0.5 * np.sin((xx + yy) * 0.62) * np.sin((xx - yy) * 0.62)
-    lum = gray / 255.0
-    dark_col = np.array([92, 62, 12], dtype=np.float32)
-    light_col = np.array([224, 236, 228], dtype=np.float32)
-    dot_mix = np.clip(lum * 1.15 - screen * 0.25, 0.0, 1.0)[..., None]
-    risograph_bgr = dark_col * (1.0 - dot_mix) + light_col * dot_mix
-    blended_bgr = np.clip(bgr.astype(np.float32) * 0.50 + risograph_bgr * 0.50, 0, 255).astype(np.uint8)
-
-    rgba = cv2.cvtColor(blended_bgr, cv2.COLOR_BGR2RGBA)
-    rgba[:, :, 3] = (ridge_alpha * 255.0).astype(np.uint8)
-
-    pil = Image.fromarray(rgba, mode="RGBA")
     pil.save(dst_path, "PNG", optimize=True)
     return pil.size
 
 
+def build_bromo_halftone_horizon(src_path: pathlib.Path, dst_path: pathlib.Path) -> tuple[int, int]:
+    """
+    Segment the true jagged skyline of Mount Bromo from its panorama photo, keep sky
+    100% transparent above the smoothed ridgeline, and grade slopes from teal-cyan
+    shadow (left) to golden amber sunset glow (right) with diagonal risograph halftones.
+    """
+    # Build ultra-smooth skyline via Lab saturation + vertical gradient contour
+    bgr = cv2.imread(str(src_path), cv2.IMREAD_COLOR)
+    if bgr is None:
+        raise FileNotFoundError(src_path)
+
+    # Crop lush volcanic Mount Batok & Tengger crater cones cleanly (away from edge sky hazes)
+    h0, w0 = bgr.shape[:2]
+    bgr = bgr[int(h0 * 0.14) : int(h0 * 0.94), int(w0 * 0.44) : int(w0 * 0.95)]
+
+    target_w = 1800
+    h1, w1 = bgr.shape[:2]
+    target_h = int(h1 * (target_w / w1))
+    bgr = cv2.resize(bgr, (target_w, target_h), interpolation=cv2.INTER_AREA)
+
+    pil_in = Image.fromarray(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB))
+    fg_pil = remove(pil_in, session=get_session(), alpha_matting=True, alpha_matting_foreground_threshold=220, alpha_matting_background_threshold=24, post_process_mask=True)
+    fg_alpha = np.array(fg_pil, dtype=np.uint8)[:, :, 3]
+
+    gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY).astype(np.float32) / 255.0
+    xs_valid, ys_valid = [], []
+    for x in range(target_w):
+        hits = np.where((fg_alpha[:, x] > 110) & (np.arange(target_h) > int(target_h * 0.04)))[0]
+        if len(hits):
+            xs_valid.append(x)
+            ys_valid.append(float(hits[0]))
+    if len(xs_valid) >= 4:
+        top_ys = np.interp(np.arange(target_w), xs_valid, ys_valid).astype(np.float32)
+    else:
+        top_ys = np.full(target_w, int(target_h * 0.35), dtype=np.float32)
+
+    pad_y = np.pad(top_ys, 16, mode="edge")
+    top_ys = np.array([np.median(pad_y[i : i + 33]) for i in range(target_w)], dtype=np.float32)
+    top_ys = cv2.GaussianBlur(top_ys.reshape(1, -1), (25, 1), 5.0).ravel()
+
+    ridge_mask = (np.arange(target_h, dtype=np.float32)[:, None] >= top_ys[None, :]).astype(np.uint8) * 255
+    alpha = cv2.GaussianBlur(ridge_mask.astype(np.float32), (5, 5), 1.0)
+    alpha = np.clip((alpha - 24.0) / 210.0, 0.0, 1.0)
+
+    gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY).astype(np.float32) / 255.0
+    gray_c = np.clip((gray - 0.08) / 0.80, 0.0, 1.0)
+
+    xx = np.linspace(0.0, 1.0, target_w, dtype=np.float32)[None, :]
+    yy, xi = np.mgrid[0:target_h, 0:target_w]
+    screen = 0.5 + 0.5 * np.sin((xi + yy) * 0.52) * np.sin((xi - yy) * 0.52)
+
+    left_dark = np.array([44.0, 58.0, 14.0], dtype=np.float32)
+    left_mid = np.array([144.0, 158.0, 44.0], dtype=np.float32)
+    left_hi = np.array([232.0, 236.0, 212.0], dtype=np.float32)
+
+    right_dark = np.array([34.0, 62.0, 78.0], dtype=np.float32)
+    right_mid = np.array([58.0, 138.0, 178.0], dtype=np.float32)
+    right_hi = np.array([156.0, 216.0, 246.0], dtype=np.float32)
+
+    t = np.clip(gray_c * 1.18 - screen * 0.22, 0.0, 1.0)[..., None]
+    w_right = np.clip((xx - 0.30) / 0.60, 0.0, 1.0)[..., None]
+
+    dark_mix = left_dark * (1.0 - w_right) + right_dark * w_right
+    mid_mix = left_mid * (1.0 - w_right) + right_mid * w_right
+    hi_mix = left_hi * (1.0 - w_right) + right_hi * w_right
+
+    duo_bgr = np.where(
+        t < 0.5,
+        dark_mix + (mid_mix - dark_mix) * (t * 2.0),
+        mid_mix + (hi_mix - mid_mix) * ((t - 0.5) * 2.0),
+    )
+
+    blended_bgr = np.clip(bgr.astype(np.float32) * 0.36 + duo_bgr * 0.64, 0, 255).astype(np.uint8)
+    rgba = cv2.cvtColor(blended_bgr, cv2.COLOR_BGR2RGBA)
+    rgba[:, :, 3] = (alpha * 255.0).astype(np.uint8)
+
+    pil_out = Image.fromarray(rgba, mode="RGBA")
+    bbox = pil_out.getbbox()
+    if bbox:
+        pil_out = pil_out.crop((0, max(0, bbox[1] - 4), pil_out.width, pil_out.height))
+    pil_out.save(dst_path, "PNG", optimize=True)
+    return pil_out.size
+
+
 def main() -> None:
-    jobs = [
-        ("headphones", "headphones_a_1.jpg", {"bg_dist_thresh": 12.0, "fg_dist_thresh": 28.0, "clean_white_holes": True, "white_thresh": 152, "erode_px": 2}),
-        ("tumbler", "hydro_purple.jpg", {"crop_box": (0.20, 0.08, 0.78, 0.96), "bg_dist_thresh": 12.0, "fg_dist_thresh": 26.0, "fg_box": (0.28, 0.14, 0.68, 0.88)}),
-        ("wallet", "wallet.jpg", {"crop_box": (0.04, 0.06, 0.94, 0.94), "bg_dist_thresh": 18.0, "fg_dist_thresh": 30.0, "fg_box": (0.20, 0.22, 0.80, 0.78), "bg_hue_filter": True}),
-        ("smartkeys", "smartkeys.jpg", {"bg_dist_thresh": 12.0, "fg_dist_thresh": 24.0}),
-        ("ktm_lanyard", "ktm_lanyard.png", {"crop_box": (0.04, 0.06, 0.96, 0.96), "bg_dist_thresh": 16.0, "fg_dist_thresh": 26.0, "bg_hue_filter": True, "keep_components": 2}),
-        ("laptop", "laptop_a_1.jpg", {"crop_box": (0.14, 0.05, 0.87, 0.95), "bg_dist_thresh": 14.0, "fg_dist_thresh": 26.0, "clean_white_holes": True, "white_thresh": 226}),
-        ("backpack", "backpack.jpg", {"crop_box": (0.15, 0.05, 0.84, 0.92), "bg_dist_thresh": 16.0, "fg_dist_thresh": 28.0, "bg_hue_filter": True, "protect_navy": True}),
-        ("iphone", "iphone.jpg", {"crop_box": (0.12, 0.03, 0.88, 0.97), "bg_dist_thresh": 7.0, "fg_dist_thresh": 15.0, "fg_box": (0.28, 0.14, 0.72, 0.84)}),
-        ("smartwatch", "smartwatch.jpg", {"crop_box": (0.64, 0.04, 0.92, 0.96), "bg_dist_thresh": 11.0, "fg_dist_thresh": 22.0, "fg_box": (0.38, 0.08, 0.62, 0.92), "keep_components": 1, "erode_px": 0}),
-        ("hoodie", "jumper.jpg", {"bg_dist_thresh": 16.0, "fg_dist_thresh": 24.0, "bg_hue_filter": True, "fg_box": (0.24, 0.14, 0.72, 0.88)}),
+    jobs: list[tuple[str, str, dict[str, Any]]] = [
+        ("headphones", "sennheiser_hd555.jpg", {"crop_box": (0.12, 0.04, 0.86, 0.96), "warmth": 1.15, "vibrance": 1.22, "rim_strength": 0.32, "clear_headband_cavity": True}),
+        ("tumbler", "klean_kanteen.jpg", {"crop_box": (0.12, 0.22, 0.55, 0.90), "warmth": 1.25, "vibrance": 1.12, "rim_strength": 0.38}),
+        ("wallet", "wallet_mens.jpg", {"warmth": 1.15, "vibrance": 1.24, "exposure": 1.06, "rim_strength": 0.30}),
+        ("smartkeys", "key_bmw.jpg", {"crop_box": (0.28, 0.15, 0.72, 0.85), "warmth": 1.10, "exposure": 1.08, "rim_strength": 0.34, "alpha_erode": 9}),
+        ("ktm_lanyard", "lanyard_usb.jpg", {"warmth": 1.15, "vibrance": 1.25, "rim_strength": 0.30, "clear_enclosed_white": True}),
+        ("laptop", "macbook_black.jpg", {"mode": "rembg", "warmth": 1.08, "vibrance": 1.18, "exposure": 1.06, "rim_strength": 0.34}),
+        ("backpack", "jansport_1.jpg", {"warmth": 1.08, "vibrance": 1.20, "exposure": 1.06, "rim_strength": 0.28}),
+        ("iphone", "iphone_blue.jpg", {"crop_box": (0.12, 0.02, 0.88, 0.98), "mode": "iphone_bezel_rect", "warmth": 1.12, "vibrance": 1.18, "rim_strength": 0.34}),
+        ("smartwatch", "apple_watch_yellow.jpg", {"warmth": 1.10, "vibrance": 1.20, "rim_strength": 0.32}),
+        ("hoodie", "bomber_jacket.jpg", {"warmth": 1.12, "vibrance": 1.22, "exposure": 1.04, "rim_strength": 0.26}),
     ]
 
     cutout_paths = []
@@ -259,18 +415,21 @@ def main() -> None:
             print("SKIP MISSING:", src)
             continue
         dst = OUT_DIR / f"{name}.png"
-        sz = auto_cutout(src, dst, **kw)
+        sz = process_cutout(src, dst, **kw)
         cutout_paths.append((name, dst, sz))
-        print(f"CUTOUT OK: {name}.png -> {sz}")
+        print(f"CUTOUT V3 OK: {name}.png -> {sz}")
 
-    msrc = RAW_DIR / "mountain.jpg"
+    msrc = RAW_DIR / "bromo_caldera.jpg"
+    if not msrc.exists():
+        msrc = RAW_DIR / "bromo_wide.jpg"
     if msrc.exists():
-        msz = build_halftone_horizon(msrc, COLLAGE_DIR / "campus-horizon.png")
-        print(f"HORIZON OK: campus-horizon.png -> {msz}")
+        msz = build_bromo_halftone_horizon(msrc, COLLAGE_DIR / "campus-horizon.png")
+        print(f"HORIZON V3 OK: campus-horizon.png -> {msz}")
 
-    cols, rows, tw, th = 4, 3, 300, 250
-    sheet = Image.new("RGB", (cols * tw, rows * th), (240, 242, 246))
-    for idx, (name, pth, sz) in enumerate(cutout_paths[:12]):
+    # Visual verification sheet across checkerboard + twilight sky strips
+    cols, rows, tw, th = 5, 2, 300, 260
+    sheet = Image.new("RGB", (cols * tw, rows * th + 240), (242, 245, 249))
+    for idx, (name, pth, sz) in enumerate(cutout_paths[:10]):
         x0, y0 = (idx % cols) * tw, (idx // cols) * th
         cell = Image.new("RGB", (tw, th), (255, 255, 255))
         cd = ImageDraw.Draw(cell)
@@ -279,7 +438,7 @@ def main() -> None:
                 if ((cx // 16) + (cy // 16)) % 2 == 0:
                     cd.rectangle([cx, cy, cx + 15, cy + 15], fill=(224, 229, 236))
         im = Image.open(pth).convert("RGBA")
-        im_fit = ImageOps.contain(im, (tw - 24, th - 46))
+        im_fit = ImageOps.contain(im, (tw - 24, th - 48))
         px = (tw - im_fit.width) // 2
         py = 26 + (th - 32 - im_fit.height) // 2
         cell.paste(im_fit, (px, py), im_fit)
@@ -287,9 +446,25 @@ def main() -> None:
         cd.text((8, 6), f"{name} ({sz[0]}x{sz[1]})", fill=(255, 255, 255))
         sheet.paste(cell, (x0, y0))
 
+    h_path = COLLAGE_DIR / "campus-horizon.png"
+    if h_path.exists():
+        him = Image.open(h_path).convert("RGBA")
+        # Composite onto a sample sunset blue->amber sky strip to check skyline cutout
+        sky_w, sky_h = cols * tw, 240
+        yy_s = np.linspace(0, 1, sky_h)[:, None]
+        xx_s = np.linspace(0, 1, sky_w)[None, :]
+        sky_arr = np.zeros((sky_h, sky_w, 3), dtype=np.uint8)
+        sky_arr[:, :, 0] = np.clip(10 + xx_s * 235, 0, 255)
+        sky_arr[:, :, 1] = np.clip(45 + xx_s * 145 + yy_s * 30, 0, 255)
+        sky_arr[:, :, 2] = np.clip(125 - xx_s * 30 + yy_s * 55, 0, 255)
+        sky_pil = Image.fromarray(sky_arr, mode="RGB")
+        h_fit = ImageOps.contain(him, (sky_w, sky_h - 30))
+        sky_pil.paste(h_fit, ((sky_w - h_fit.width) // 2, sky_h - h_fit.height), h_fit)
+        sheet.paste(sky_pil, (0, rows * th))
+
     sheet_out = pathlib.Path(r"C:\Users\fadhl\.gemini\antigravity\brain\9504d467-fe68-4918-92f2-9a27857dbed3\cutout_audit_sheet.png")
     sheet.save(sheet_out)
-    print("AUDIT SHEET:", sheet_out)
+    print("AUDIT SHEET SAVED:", sheet_out)
 
 
 if __name__ == "__main__":

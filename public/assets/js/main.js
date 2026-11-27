@@ -435,6 +435,157 @@
     }
   }
 
+  /* ------------------------------------------------------------------------
+   * 9. Smooth Inertial Wheel Scrolling (Desktop Fine Pointer, Progressive)
+   * --------------------------------------------------------------------- */
+  function initSmoothScroll() {
+    if (
+      prefersReducedMotion()
+      || !window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    ) {
+      return;
+    }
+
+    let targetY = window.scrollY;
+    let currentY = window.scrollY;
+    let rafId = null;
+    let drivingScroll = false;
+
+    const maxScrollY = () =>
+      Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+
+    const hasInnerScrollable = (startEl, deltaY) => {
+      let el = startEl;
+      while (el && el !== document.body && el !== document.documentElement) {
+        if (el instanceof Element) {
+          const style = window.getComputedStyle(el);
+          const overflowY = style.overflowY;
+          if ((overflowY === 'auto' || overflowY === 'scroll') && el.scrollHeight > el.clientHeight + 2) {
+            const atTop = el.scrollTop <= 0 && deltaY < 0;
+            const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 1 && deltaY > 0;
+            if (!atTop && !atBottom) return true;
+          }
+        }
+        el = el.parentElement;
+      }
+      return false;
+    };
+
+    const stopMomentum = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      currentY = window.scrollY;
+      targetY = window.scrollY;
+      drivingScroll = false;
+    };
+
+    const tick = () => {
+      currentY += (targetY - currentY) * 0.14;
+      if (Math.abs(targetY - currentY) < 0.45) {
+        drivingScroll = true;
+        window.scrollTo({ top: Math.round(targetY), behavior: 'auto' });
+        drivingScroll = false;
+        rafId = null;
+        return;
+      }
+      drivingScroll = true;
+      window.scrollTo({ top: currentY, behavior: 'auto' });
+      drivingScroll = false;
+      rafId = requestAnimationFrame(tick);
+    };
+
+    window.addEventListener('wheel', (e) => {
+      if (prefersReducedMotion()) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      if (hasInnerScrollable(e.target, e.deltaY)) return;
+
+      let step = e.deltaY;
+      if (e.deltaMode === 1) step *= 32;
+      else if (e.deltaMode === 2) step *= window.innerHeight;
+
+      if (!rafId) {
+        currentY = window.scrollY;
+        targetY = window.scrollY;
+      }
+
+      targetY = Math.min(maxScrollY(), Math.max(0, targetY + step));
+      e.preventDefault();
+      if (!rafId) {
+        rafId = requestAnimationFrame(tick);
+      }
+    }, { passive: false });
+
+    window.addEventListener('scroll', () => {
+      if (!drivingScroll && !rafId) {
+        currentY = window.scrollY;
+        targetY = window.scrollY;
+      }
+    }, { passive: true });
+
+    ['mousedown', 'keydown', 'touchstart', 'hashchange'].forEach((ev) => {
+      window.addEventListener(ev, () => {
+        if (rafId) stopMomentum();
+      }, { passive: true });
+    });
+
+    window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (ev) => {
+      if (ev.matches) stopMomentum();
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+   * 10. Scroll-Triggered Component Reveals (Zero Layout-Shift & Motion Safe)
+   * --------------------------------------------------------------------- */
+  function initScrollReveals() {
+    const targets = Array.from(document.querySelectorAll('[data-reveal]'));
+    if (!targets.length) return;
+
+    const revealAllNow = () => {
+      document.documentElement.classList.remove('js-reveal-ready');
+      targets.forEach((el) => el.classList.add('is-revealed'));
+    };
+
+    if (prefersReducedMotion() || typeof IntersectionObserver !== 'function') {
+      revealAllNow();
+      return;
+    }
+
+    const foldLine = window.innerHeight * 0.96;
+    const pending = [];
+    targets.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top <= foldLine) {
+        el.classList.add('is-revealed');
+      } else {
+        pending.push(el);
+      }
+    });
+
+    if (!pending.length) return;
+
+    document.documentElement.classList.add('js-reveal-ready');
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-revealed');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+
+    pending.forEach((el) => io.observe(el));
+
+    window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (ev) => {
+      if (ev.matches) {
+        io.disconnect();
+        revealAllNow();
+      }
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     initDrawers();
     initDropdowns();
@@ -446,5 +597,7 @@
     initAlerts();
     initSubmitStates();
     initNavbarAndParallax();
+    initSmoothScroll();
+    initScrollReveals();
   });
 })();

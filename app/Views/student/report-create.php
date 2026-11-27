@@ -1,76 +1,97 @@
-<div class="row justify-content-center">
-  <div class="col-12 col-lg-9">
-    <div class="page-header-actions">
-      <div>
-        <h1 class="h3 fw-bold font-display mb-1">
-          <?= $type === 'lost' ? 'Formulir Lapor Barang Hilang' : 'Formulir Lapor Barang Temuan' ?>
-        </h1>
-        <p class="tt-muted small mb-0">Lengkapi rincian barang secara akurat untuk mempermudah pencocokan otomatis sistem.</p>
-      </div>
-      <a href="<?= url('/dashboard.php') ?>" class="btn-tt btn-tt-secondary btn-tt-sm">&larr; Kembali</a>
-    </div>
+<div class="page-header-actions">
+  <div>
+    <h1 class="h3 fw-bold font-display mb-1">
+      <?= $type === 'lost' ? 'Formulir Lapor Barang Hilang' : 'Formulir Lapor Barang Temuan' ?>
+    </h1>
+    <p class="tt-muted small mb-0">Lengkapi rincian barang secara akurat untuk mempermudah pencocokan otomatis sistem.</p>
+  </div>
+  <a href="<?= url('/dashboard.php') ?>" class="btn-tt btn-tt-secondary btn-tt-sm">&larr; Kembali</a>
+</div>
 
-    <div class="surface-card mb-4">
-      <div class="surface-card-body">
-        <div class="mb-4">
-          <span class="form-label-modern">Jenis Laporan *</span>
-          <div class="discovery-filter-tabs" role="navigation" aria-label="Pilih jenis laporan">
-            <a href="<?= url('/report-create.php?type=lost') ?>" class="filter-tab text-decoration-none <?= $type === 'lost' ? 'active' : '' ?>">
-              Barang Hilang (Mencari Barang)
-            </a>
-            <a href="<?= url('/report-create.php?type=found') ?>" class="filter-tab text-decoration-none <?= $type === 'found' ? 'active' : '' ?>">
-              Barang Temuan (Menemukan Barang)
-            </a>
-          </div>
+<div class="row g-4 align-items-start">
+  <div class="col-12 col-lg-8">
+    <div class="evidence-desk-card mb-4">
+      <div class="evidence-desk-topbar">
+        <div class="d-flex align-items-center gap-2">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+          <span class="fw-bold font-display">Meja Registrasi Barang Posko Kampus</span>
         </div>
+        <span class="evidence-desk-stamp"><?= $type === 'lost' ? 'HILANG / LOST' : 'TEMUAN / FOUND' ?></span>
+      </div>
 
+      <div class="surface-card-body">
         <form action="<?= url('/report-create.php') ?>" method="POST" enctype="multipart/form-data">
           <?= csrf_field() ?>
           <input type="hidden" name="report_type" value="<?= e($type) ?>">
 
-          <div class="mb-3">
-            <label class="form-label-modern" for="rep-title">Nama Barang / Judul Laporan *</label>
-            <input
-              type="text"
-              id="rep-title"
-              name="title"
-              value="<?= e(old('title')) ?>"
-              placeholder="Misal: iPhone 13 Pro Biru Sierra 128GB"
-              class="form-control-modern"
-              minlength="5"
-              maxlength="200"
-              required
-              autofocus
-            >
-            <div class="form-helper-text">Sebutkan nama barang, model, atau warna utama secara jelas (min 5 karakter).</div>
-          </div>
-
-          <div class="form-grid-2 mb-3">
-            <div>
-              <label class="form-label-modern" for="rep-cat">Kategori Barang *</label>
-              <select id="rep-cat" name="category_id" class="form-select-modern" required>
-                <option value="">Pilih Kategori...</option>
-                <?php foreach ($categories as $cat): ?>
-                  <option value="<?= (int)$cat['id'] ?>" <?= (string)old('category_id') === (string)$cat['id'] ? 'selected' : '' ?>>
-                    <?= e($cat['name']) ?>
-                  </option>
-                <?php endforeach; ?>
-              </select>
+          <div class="form-section-block">
+            <div class="form-section-head">
+              <span class="form-section-step" aria-hidden="true">01</span>
+              <h2 class="form-section-title">Mode Laporan &amp; Identitas Barang</h2>
             </div>
 
-            <div>
-              <label class="form-label-modern" for="rep-loc">
-                <?= $type === 'lost' ? 'Lokasi Terakhir Terlihat *' : 'Lokasi Ditemukan *' ?>
-              </label>
-              <select id="rep-loc" name="location_id" class="form-select-modern" required>
-                <option value="">Pilih Lokasi Kampus...</option>
-                <?php foreach ($locations as $loc): ?>
-                  <option value="<?= (int)$loc['id'] ?>" <?= (string)old('location_id') === (string)$loc['id'] ? 'selected' : '' ?>>
-                    <?= e($loc['name']) ?> (<?= e($loc['building']) ?>)
-                  </option>
-                <?php endforeach; ?>
-              </select>
+            <div class="mb-3">
+              <span class="form-label-modern">Jenis Laporan *</span>
+              <div class="discovery-filter-tabs" role="navigation" aria-label="Pilih jenis laporan">
+                <a href="<?= url('/report-create.php?type=lost') ?>" class="filter-tab text-decoration-none <?= $type === 'lost' ? 'active' : '' ?>">
+                  Barang Hilang (Mencari Barang)
+                </a>
+                <a href="<?= url('/report-create.php?type=found') ?>" class="filter-tab text-decoration-none <?= $type === 'found' ? 'active' : '' ?>">
+                  Barang Temuan (Menemukan Barang)
+                </a>
+              </div>
             </div>
+
+            <div class="mb-3">
+              <label class="form-label-modern" for="rep-title">Nama Barang / Judul Laporan *</label>
+              <input
+                type="text"
+                id="rep-title"
+                name="title"
+                value="<?= e(old('title')) ?>"
+                placeholder="Misal: iPhone 13 Pro Biru Sierra 128GB"
+                class="form-control-modern"
+                minlength="5"
+                maxlength="200"
+                required
+                autofocus
+              >
+              <div class="form-helper-text">Sebutkan nama barang, model, atau warna utama secara jelas (min 5 karakter).</div>
+            </div>
+
+            <div class="form-grid-2">
+              <div>
+                <label class="form-label-modern" for="rep-cat">Kategori Barang *</label>
+                <select id="rep-cat" name="category_id" class="form-select-modern" required>
+                  <option value="">Pilih Kategori...</option>
+                  <?php foreach ($categories as $cat): ?>
+                    <option value="<?= (int)$cat['id'] ?>" <?= (string)old('category_id') === (string)$cat['id'] ? 'selected' : '' ?>>
+                      <?= e($cat['name']) ?>
+                    </option>
+                  <?php endforeach; ?>
+                </select>
+              </div>
+
+              <div>
+                <label class="form-label-modern" for="rep-loc">
+                  <?= $type === 'lost' ? 'Lokasi Terakhir Terlihat *' : 'Lokasi Ditemukan *' ?>
+                </label>
+                <select id="rep-loc" name="location_id" class="form-select-modern" required>
+                  <option value="">Pilih Lokasi Kampus...</option>
+                  <?php foreach ($locations as $loc): ?>
+                    <option value="<?= (int)$loc['id'] ?>" <?= (string)old('location_id') === (string)$loc['id'] ? 'selected' : '' ?>>
+                      <?= e($loc['name']) ?> (<?= e($loc['building']) ?>)
+                    </option>
+                  <?php endforeach; ?>
+                </select>
+              </div>
+            </div>
+        </div>
+
+        <div class="form-section-block">
+          <div class="form-section-head">
+            <span class="form-section-step" aria-hidden="true">02</span>
+            <h2 class="form-section-title">Waktu, Ciri Fisik &amp; Kronologi</h2>
           </div>
 
           <div class="form-grid-3 mb-3">
@@ -124,7 +145,7 @@
             >
           </div>
 
-          <div class="mb-3">
+          <div>
             <label class="form-label-modern" for="rep-desc">Deskripsi Lengkap *</label>
             <textarea
               id="rep-desc"
@@ -139,6 +160,13 @@
               <span class="form-helper-text">Minimal 15 karakter agar mudah dicocokkan sistem.</span>
               <span class="form-char-counter" data-char-target="rep-desc" data-char-min="15">0 karakter (min 15)</span>
             </div>
+          </div>
+        </div>
+
+        <div class="form-section-block">
+          <div class="form-section-head">
+            <span class="form-section-step" aria-hidden="true">03</span>
+            <h2 class="form-section-title">Brankas Verifikasi Rahasia</h2>
           </div>
 
           <!-- Private Verification Details Box -->
@@ -158,9 +186,16 @@
               Catatan ini <strong>TIDAK ditampilkan ke publik</strong> dan hanya dilihat oleh pembuat laporan &amp; Administrator untuk validasi klaim.
             </div>
           </div>
+        </div>
+
+        <div class="form-section-block">
+          <div class="form-section-head">
+            <span class="form-section-step" aria-hidden="true">04</span>
+            <h2 class="form-section-title">Unggah Foto Bukti Visual</h2>
+          </div>
 
           <!-- Upload Dropzone -->
-          <div class="mb-4">
+          <div>
             <label class="form-label-modern" for="image-input">Unggah Foto Bukti Barang (Maks 4 Gambar, JPG/PNG/WebP)</label>
             <div class="upload-zone">
               <div class="upload-zone-prompt">Pilih atau seret foto barang ke area ini</div>
@@ -180,13 +215,37 @@
             </div>
             <div id="image-preview" class="upload-preview-grid" data-upload-preview></div>
           </div>
+        </div>
 
-          <div class="d-flex justify-content-end gap-2 border-top pt-3">
-            <a href="<?= url('/dashboard.php') ?>" class="btn-tt btn-tt-secondary">Batal</a>
-            <button type="submit" class="btn-tt btn-tt-primary">Publikasikan Laporan</button>
-          </div>
+        <div class="d-flex justify-content-end gap-2 border-top pt-3">
+          <a href="<?= url('/dashboard.php') ?>" class="btn-tt btn-tt-secondary">Batal</a>
+          <button type="submit" class="btn-tt btn-tt-primary">Publikasikan Laporan</button>
+        </div>
         </form>
       </div>
     </div>
   </div>
+
+  <aside class="col-12 col-lg-4" aria-label="Panduan pengisian meja bukti">
+    <div class="evidence-aside-card">
+      <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+        <h2 class="h6 fw-bold font-display mb-0">Standar Posko Terpadu</h2>
+        <span class="badge-tag badge-neutral">Verifikasi</span>
+      </div>
+      <ul class="evidence-aside-list">
+        <li class="evidence-aside-item">
+          <div class="fw-bold small mb-1 font-display">1. Pisahkan Detail Rahasia</div>
+          <div class="small tt-muted">Jangan menuliskan kode kunci, PIN, atau isi dompet pada deskripsi publik — simpan di Brankas Langkah 03.</div>
+        </li>
+        <li class="evidence-aside-item">
+          <div class="fw-bold small mb-1 font-display">2. Foto Jelas &amp; Terang</div>
+          <div class="small tt-muted">Hindari memotret langsung nomor NIK KTP atau informasi rekening sensitif; buramkan jika perlu.</div>
+        </li>
+        <li class="evidence-aside-item">
+          <div class="fw-bold small mb-1 font-display">3. Penitipan Fisik</div>
+          <div class="small tt-muted">Barang temuan dapat dititipkan ke Posko Satpam Gedung Rektorat Lt. 1 agar aman dan tercatat pada audit kampus.</div>
+        </li>
+      </ul>
+    </div>
+  </aside>
 </div>

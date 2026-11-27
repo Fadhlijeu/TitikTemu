@@ -99,6 +99,9 @@ if ($isLoggedIn && !empty($user['id']) && class_exists(\App\Models\Notification:
             <?php if ($unreadNotifications > 0): ?>
               <span class="nav-notif-badge" aria-label="<?= $unreadNotifications ?> notifikasi baru"><?= $unreadNotifications ?></span>
             <?php endif; ?>
+            <svg class="nav-user-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
           </button>
           <ul class="dropdown-menu nav-dropdown-menu">
             <li class="nav-dropdown-header">
@@ -107,25 +110,61 @@ if ($isLoggedIn && !empty($user['id']) && class_exists(\App\Models\Notification:
               <span class="nav-role-badge"><?= strtoupper((string)($user['role'] ?? 'student')) ?></span>
             </li>
             <?php if ($isAdmin): ?>
-              <li><a class="dropdown-item" href="<?= url('/admin/index.php') ?>">Pusat Kontrol Admin</a></li>
-              <li><a class="dropdown-item" href="<?= url('/admin/reports.php') ?>">Moderasi Laporan</a></li>
+              <li>
+                <a class="dropdown-item" href="<?= url('/admin/index.php') ?>">
+                  <span class="nav-dropdown-icon" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                  </span>
+                  <span>Pusat Kontrol Admin</span>
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item" href="<?= url('/admin/reports.php') ?>">
+                  <span class="nav-dropdown-icon" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line></svg>
+                  </span>
+                  <span>Moderasi Laporan</span>
+                </a>
+              </li>
             <?php else: ?>
               <li>
                 <a class="dropdown-item" href="<?= url('/dashboard.php') ?>">
+                  <span class="nav-dropdown-icon" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                  </span>
                   <span>Dashboard Mahasiswa</span>
                   <?php if ($unreadNotifications > 0): ?>
-                    <span class="nav-notif-badge"><?= $unreadNotifications ?></span>
+                    <span class="nav-notif-badge nav-dropdown-badge-end"><?= $unreadNotifications ?></span>
                   <?php endif; ?>
                 </a>
               </li>
-              <li><a class="dropdown-item" href="<?= url('/claims.php') ?>">Riwayat Klaim Saya</a></li>
-              <li><a class="dropdown-item" href="<?= url('/profile.php') ?>">Pengaturan Profil</a></li>
+              <li>
+                <a class="dropdown-item" href="<?= url('/claims.php') ?>">
+                  <span class="nav-dropdown-icon" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                  </span>
+                  <span>Riwayat Klaim Saya</span>
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item" href="<?= url('/profile.php') ?>">
+                  <span class="nav-dropdown-icon" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                  </span>
+                  <span>Pengaturan Profil</span>
+                </a>
+              </li>
             <?php endif; ?>
             <li><hr class="dropdown-divider my-1"></li>
             <li>
               <form action="<?= url('/logout.php') ?>" method="POST" class="tt-logout-form">
                 <?= csrf_field() ?>
-                <button type="submit" class="dropdown-item tt-dropdown-danger">Keluar (Logout)</button>
+                <button type="submit" class="dropdown-item tt-dropdown-danger">
+                  <span class="nav-dropdown-icon" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                  </span>
+                  <span>Keluar (Logout)</span>
+                </button>
               </form>
             </li>
           </ul>

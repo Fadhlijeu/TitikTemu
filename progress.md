@@ -308,5 +308,32 @@
   - **Static & Playwright Audit (`scripts/capture_ui_review.py`)**: Static **PASS** (`0` violations, `0` advisories); Playwright Chrome **44/44** rute **PASS** (`1440x900` & `390x844`, `0px` overflow); **9/9** narrow mobile (`320x720`, `overflow=0px`) **PASS**; **6/6** interactive checks (`home_discovery_filter_tabs` all=8/lost=3/found=5, `public_mobile_drawer`, `admin_mobile_drawer`, `item_gallery_switcher`, `navbar_user_dropdown`, `prefers_reduced_motion_emulation`) **PASS**.
   - **Visual Inspection**: Memeriksa langsung hasil render terbaru di `docs/ui-review/` melalui inspeksi gambar desktop & mobile hingga bersih tanpa cacat tata letak.
 
+---
+
+### SESSION 009 — 2026-11-27
+
+**Agent**: Antigravity Principal Design Engineer & Full-Stack Architect  
+**Task**: Penyempurnaan visual, kedalaman berlapis hero (`wearebreakfast.com` reference), peningkatan kualitas cutout neural (`rembg`), smooth wheel scrolling, scroll-triggered reveals (`IntersectionObserver`), mozaik Beranda ringkas, serta peningkatan gaya taktil neo-skeuomorphic pada dropdown navbar, kartu pameran, katalog (`/browse.php`), dan meja bukti form laporan/klaim (`/report-create.php`, `/report-edit.php`, `/claim-create.php`), diikuti verifikasi menyeluruh & push ke GitHub.
+
+#### Actions Taken
+- ✅ **Neural Cutout Pipeline (`rembg` `u2net` + Alpha Matting + Sunset Color Grading):**
+  - Meningkatkan [cutout_pipeline.py](file:///d:/PROJECT/TitikTemu/scripts/cutout_pipeline.py) menggunakan segmentasi neural `rembg` (`u2net` + `pymatting`), *color decontamination*, Lab vibrance, pencahayaan hangat senja & rim highlight terarah pada seluruh 10 foto produk nyata di `public/assets/images/cutouts/`, serta menghapus `compass.png` yang tidak terpakai dan direktori mentah `public/assets/images/raw/`.
+  - Memahat ulang [campus-horizon.png](file:///d:/PROJECT/TitikTemu/public/assets/images/collage/campus-horizon.png) menjadi siluet panorama Gunung Batok & Bromo ultrawide (`1800x475`) bebas tepi mist datar.
+- ✅ **Multi-Plane Hero Depth, Directional Cutout Entrances & Compact Landing Mosaic:**
+  - Merestrukturisasi [home.php](file:///d:/PROJECT/TitikTemu/app/Views/public/home.php) dan [main.css](file:///d:/PROJECT/TitikTemu/public/assets/css/main.css) menjadi 3 bidang kedalaman sejati: `z=2` (`tumbler.png` & `smartwatch.png` mengintip dari balik punggung Gunung Bromo), `z=3` (siluet Gunung Bromo), `z=4..7` (`headphones.png`, `laptop.png`, `titiktemu`, `smartkeys.png`, `ktm_lanyard.png`, `wallet.png`) dengan animasi masuk multi-arah (`tt-enter-from-{tl,tr,left,bl,br,behind}`) terpisah pada `<figure class="collage-obj-slot">` agar parallax pointer tetap halus tanpa konflik transform.
+  - Memadatkan mozaik Beranda menjadi baris 1 (`6+6` kartu horizontal `.mosaic-slot--featured`) diikuti 2 baris `4+4+4` (total 8 item proporsional tanpa area kosong berlebih).
+- ✅ **Smooth Inertial Wheel Scroll & Scroll-Triggered Reveals (`main.js` & `main.css`):**
+  - Menambahkan `initSmoothScroll()` (animasi gulir inersial `requestAnimationFrame` terkalibrasi hanya untuk pointer presisi & `!prefersReducedMotion()`, tetap menghormati kontainer scroll dalam) dan `initScrollReveals()` (`IntersectionObserver` sekali pemicu pada `[data-reveal]`, mematuhi `@media (prefers-reduced-motion: reduce)` serta `@media print`).
+- ✅ **Neo-Skeuomorphic Controls, Catalog Mini-Horizon & Campus Evidence Desk Forms:**
+  - Meningkatkan kedalaman taktil tombol (`.btn-tt`), track saklar (`.type-toggle-group`, `.discovery-filter-tabs`), input cekung (`.form-control-modern`), `<select>` kustom dual-chevron, nampan kartu pameran (`.item-card-media`), serta dropdown profil berikon ([navbar.php](file:///d:/PROJECT/TitikTemu/app/Views/components/navbar.php)) tanpa panah ganda Bootstrap.
+  - Menambahkan tajuk horizon mini Gunung Bromo & bilah kategori cepat di [browse.php](file:///d:/PROJECT/TitikTemu/app/Views/public/browse.php), serta merombak [report-create.php](file:///d:/PROJECT/TitikTemu/app/Views/student/report-create.php), [report-edit.php](file:///d:/PROJECT/TitikTemu/app/Views/student/report-edit.php), dan [claim-create.php](file:///d:/PROJECT/TitikTemu/app/Views/student/claim-create.php) menjadi **Meja Registrasi Bukti 2-Kolom** (`01..04` + sidebar panduan sticky) dengan kontras label putih bersih pada topbar gelap dan pill navigasi aktif berkontras tinggi.
+- ✅ **Hasil Verifikasi Akhir & Pemolesan Pasca-Inspeksi Gambar:**
+  - **PHP Lint**: Seluruh file `.php` di `app/` & `public/` bersih (`0` syntax error).
+  - **Integration Tests (`tests/run_tests.php`)**: `34 Passed, 0 Failed` (`100%`).
+  - **HTTP E2E (`tests/e2e/run_e2e.py --reseed`)**: `17 Passed, 0 Failed`, `AppLog delta bytes: 0`, `AppLog errors: 0`.
+  - **UI & Motion Audit (`scripts/capture_ui_review.py`)**: Static **PASS** (`0` violations, `0` UI emojis, `0` inline style/handlers); Playwright Chrome **44/44** rute **PASS**; **9/9** narrow mobile `320x720` (`overflow=0px`) **PASS**; **6/6** interactive checks **PASS**.
+  - **Visual Inspection**: Meninjau langsung hasil render `landing_desktop.png`, `landing_full_desktop.png`, `browse_desktop.png`, `student_report_create_lost_desktop.png`, dan dropdown terbuka di Chromium.
+
+
 
 

@@ -42,21 +42,40 @@ if (!empty($filters['date_to'])) {
 }
 ?>
 
-<div class="page-header-actions">
-  <div>
-    <h1 class="h3 fw-bold mb-1 font-display">Katalog Barang Kampus</h1>
-    <p class="tt-muted mb-0 small">Telusuri seluruh laporan kehilangan dan penemuan barang resmi di lingkungan kampus.</p>
+<section class="catalog-hero-banner" aria-label="Tajuk Katalog Barang Kampus" data-reveal="up">
+  <img src="<?= asset('images/collage/campus-horizon.png') ?>" alt="" class="catalog-hero-horizon" aria-hidden="true">
+  <img src="<?= asset('images/cutouts/headphones.png') ?>" alt="" class="catalog-hero-cutout catalog-hero-cutout--a" aria-hidden="true">
+  <img src="<?= asset('images/cutouts/tumbler.png') ?>" alt="" class="catalog-hero-cutout catalog-hero-cutout--b" aria-hidden="true">
+
+  <div class="catalog-hero-content">
+    <span class="evidence-desk-stamp mb-2 d-inline-block">Arsip Katalog Posko Kampus</span>
+    <h1 class="catalog-hero-title font-display">Katalog Barang Kampus</h1>
+    <p class="catalog-hero-sub">Telusuri seluruh laporan kehilangan dan penemuan barang resmi di lingkungan kampus.</p>
   </div>
-  <div class="d-flex align-items-center gap-2 flex-wrap">
+
+  <div class="catalog-hero-actions">
     <span class="status-chip chip-published font-mono">
       <?= $totalCount ?> Laporan Terdaftar
     </span>
     <a href="<?= url('/report-create.php?type=lost') ?>" class="btn-tt btn-tt-lost btn-tt-sm">+ Lapor Hilang</a>
-    <a href="<?= url('/report-create.php?type=found') ?>" class="btn-tt btn-tt-primary btn-tt-sm">+ Lapor Temuan</a>
+    <a href="<?= url('/report-create.php?type=found') ?>" class="btn-tt btn-tt-sun btn-tt-sm">+ Lapor Temuan</a>
   </div>
-</div>
+</section>
 
-<section class="filter-panel" aria-label="Filter pencarian katalog">
+<section class="filter-panel" aria-label="Filter pencarian katalog" data-reveal="up" data-reveal-delay="1">
+  <div class="filter-console-head">
+    <div class="quick-cat-strip" role="navigation" aria-label="Pintasan kategori cepat">
+      <a href="<?= url('/browse.php') ?>" class="quick-cat-pill <?= empty($filters['category_id']) ? 'active' : '' ?>">Semua Kategori</a>
+      <?php foreach ($categories as $cat): ?>
+        <?php $isCatActive = (string)($filters['category_id'] ?? '') === (string)$cat['id']; ?>
+        <a
+          href="<?= url('/browse.php?category=' . (int)$cat['id']) ?>"
+          class="quick-cat-pill <?= $isCatActive ? 'active' : '' ?>"
+        ><?= e($cat['name']) ?></a>
+      <?php endforeach; ?>
+    </div>
+    <span class="tt-subtle small font-mono">Filter Terstruktur</span>
+  </div>
   <form action="<?= url('/browse.php') ?>" method="GET">
     <div class="row g-3 mb-3">
       <div class="col-12 col-md-4">
@@ -161,8 +180,10 @@ if (!empty($filters['date_to'])) {
 
 <?php if (!empty($reportList)): ?>
   <div class="catalog-grid">
-    <?php foreach ($reportList as $item): ?>
-      <?php $report = $item; require dirname(__DIR__) . '/components/item-card.php'; ?>
+    <?php foreach ($reportList as $idx => $item): ?>
+      <div class="h-100" data-reveal="up" data-reveal-delay="<?= ($idx % 3) + 1 ?>">
+        <?php $report = $item; require dirname(__DIR__) . '/components/item-card.php'; ?>
+      </div>
     <?php endforeach; ?>
   </div>
 

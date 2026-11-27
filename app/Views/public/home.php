@@ -7,6 +7,29 @@ $activityList = $recentActivities ?? [];
 
 <!-- 1. Atmospheric Mixed-Media Collage Hero -->
 <section class="collage-stage" aria-label="Panggung Pencarian Barang Kampus">
+  <!-- Plane 2: Objects Partially Occluded Behind Volcanic Ridges -->
+  <div class="collage-stage-bg-objs" aria-hidden="true">
+    <figure class="collage-obj-slot collage-obj-slot--behind-tumbler">
+      <img
+        src="<?= asset('images/cutouts/tumbler.png') ?>"
+        alt=""
+        class="collage-obj"
+        data-parallax-depth="12"
+        data-base-rotate="13deg"
+      >
+    </figure>
+    <figure class="collage-obj-slot collage-obj-slot--behind-watch">
+      <img
+        src="<?= asset('images/cutouts/smartwatch.png') ?>"
+        alt=""
+        class="collage-obj"
+        data-parallax-depth="14"
+        data-base-rotate="-10deg"
+      >
+    </figure>
+  </div>
+
+  <!-- Plane 3: Cutout Mount Bromo Caldera Skyline -->
   <img
     src="<?= asset('images/collage/campus-horizon.png') ?>"
     alt=""
@@ -16,52 +39,56 @@ $activityList = $recentActivities ?? [];
 
   <div class="collage-stage-inner">
     <div class="collage-wordmark-wrap">
-      <!-- Real Physical Product Cutouts Interlocked Behind & In Front of Wordmark -->
-      <img
-        src="<?= asset('images/cutouts/tumbler.png') ?>"
-        alt="Tumbler Hydro Flask"
-        class="collage-obj collage-obj--back collage-obj--tumbler"
-        data-parallax-depth="14"
-        data-base-rotate="15deg"
-      >
-      <img
-        src="<?= asset('images/cutouts/smartwatch.png') ?>"
-        alt="Smartwatch Kampus"
-        class="collage-obj collage-obj--back collage-obj--watch"
-        data-parallax-depth="10"
-        data-base-rotate="16deg"
-      >
+      <!-- Midground Real Products Overlapping Mountains Behind Wordmark -->
+      <figure class="collage-obj-slot collage-obj-slot--headphones" aria-hidden="true">
+        <img
+          src="<?= asset('images/cutouts/headphones.png') ?>"
+          alt=""
+          class="collage-obj"
+          data-parallax-depth="-18"
+          data-base-rotate="-12deg"
+        >
+      </figure>
+      <figure class="collage-obj-slot collage-obj-slot--laptop" aria-hidden="true">
+        <img
+          src="<?= asset('images/cutouts/laptop.png') ?>"
+          alt=""
+          class="collage-obj"
+          data-parallax-depth="16"
+          data-base-rotate="11deg"
+        >
+      </figure>
 
       <h1 class="collage-wordmark hero-title">titik<span class="collage-dot">temu</span></h1>
 
-      <img
-        src="<?= asset('images/cutouts/headphones.png') ?>"
-        alt="Headphone Sony Wireless"
-        class="collage-obj collage-obj--front collage-obj--headphones"
-        data-parallax-depth="-18"
-        data-base-rotate="-12deg"
-      >
-      <img
-        src="<?= asset('images/cutouts/ktm_lanyard.png') ?>"
-        alt="Kartu Mahasiswa dan Holder"
-        class="collage-obj collage-obj--front collage-obj--ktm"
-        data-parallax-depth="-15"
-        data-base-rotate="-8deg"
-      >
-      <img
-        src="<?= asset('images/cutouts/wallet.png') ?>"
-        alt="Dompet Kulit Kampus"
-        class="collage-obj collage-obj--front collage-obj--wallet"
-        data-parallax-depth="-20"
-        data-base-rotate="9deg"
-      >
-      <img
-        src="<?= asset('images/cutouts/smartkeys.png') ?>"
-        alt="Kunci Smartkey Kendaraan"
-        class="collage-obj collage-obj--front collage-obj--keys"
-        data-parallax-depth="16"
-        data-base-rotate="-20deg"
-      >
+      <!-- Foreground Real Products Entering from Edges Over Mountains -->
+      <figure class="collage-obj-slot collage-obj-slot--keys" aria-hidden="true">
+        <img
+          src="<?= asset('images/cutouts/smartkeys.png') ?>"
+          alt=""
+          class="collage-obj"
+          data-parallax-depth="-14"
+          data-base-rotate="-16deg"
+        >
+      </figure>
+      <figure class="collage-obj-slot collage-obj-slot--ktm" aria-hidden="true">
+        <img
+          src="<?= asset('images/cutouts/ktm_lanyard.png') ?>"
+          alt=""
+          class="collage-obj"
+          data-parallax-depth="-16"
+          data-base-rotate="-9deg"
+        >
+      </figure>
+      <figure class="collage-obj-slot collage-obj-slot--wallet" aria-hidden="true">
+        <img
+          src="<?= asset('images/cutouts/wallet.png') ?>"
+          alt=""
+          class="collage-obj"
+          data-parallax-depth="-20"
+          data-base-rotate="10deg"
+        >
+      </figure>
     </div>
 
     <p class="collage-lead hero-lead">
@@ -149,7 +176,7 @@ $activityList = $recentActivities ?? [];
   <?php require dirname(__DIR__) . '/components/alert.php'; ?>
 
   <section aria-label="Mozaik Laporan Barang Terbaru">
-    <div class="section-header-row">
+    <div class="section-header-row" data-reveal="up">
       <div>
         <h2 class="section-heading">Mozaik Barang Hilang &amp; Temuan</h2>
         <p class="section-subheading">
@@ -176,17 +203,14 @@ $activityList = $recentActivities ?? [];
     <?php if (!empty($recentList)): ?>
       <div class="mosaic-grid">
         <?php foreach ($recentList as $idx => $item): ?>
-          <?php
-          $slotClass = '';
-          if ($idx === 0) {
-              $slotClass = 'mosaic-slot--hero';
-          } elseif ($idx === 1 || $idx === 2) {
-              $slotClass = 'mosaic-slot--wide';
-          } elseif ($idx >= 6) {
-              $slotClass = 'mosaic-slot--duo';
-          }
-          ?>
-          <div class="mosaic-slot <?= $slotClass ?> discovery-card-item" data-filter-item data-filter-type="<?= e((string)$item['report_type']) ?>">
+          <?php $slotClass = $idx < 2 ? 'mosaic-slot--featured' : ''; ?>
+          <div
+            class="mosaic-slot <?= $slotClass ?> discovery-card-item"
+            data-filter-item
+            data-filter-type="<?= e((string)$item['report_type']) ?>"
+            data-reveal="up"
+            data-reveal-delay="<?= ($idx % 3) + 1 ?>"
+          >
             <?php $report = $item; require dirname(__DIR__) . '/components/item-card.php'; ?>
           </div>
         <?php endforeach; ?>
@@ -202,7 +226,7 @@ $activityList = $recentActivities ?? [];
 
   <!-- 3. Mixed-Media Protocol Ledger & Live Activity -->
   <section class="mosaic-story-spread" aria-label="Protokol Keamanan dan Aktivitas Terkini">
-    <div class="collage-manifest-card">
+    <div class="collage-manifest-card" data-reveal="left">
       <div>
         <h2 class="h3 fw-bold mb-2">Protokol Verifikasi Bukti Rahasia</h2>
         <p class="small mb-4">Dirancang untuk melindungi pemilik sah dan mencegah klaim sepihak di lingkungan kampus.</p>
@@ -229,7 +253,7 @@ $activityList = $recentActivities ?? [];
       </div>
     </div>
 
-    <div class="surface-card mb-0">
+    <div class="surface-card mb-0" data-reveal="right" data-reveal-delay="1">
       <div class="surface-card-header">
         <h2 class="surface-card-title">Aktivitas Posko Terkini</h2>
         <span class="badge-tag badge-neutral">Live Audit</span>

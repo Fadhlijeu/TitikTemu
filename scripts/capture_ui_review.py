@@ -823,6 +823,21 @@ def verify_single_route(
         for fname in screenshot_names:
             page.screenshot(path=str(out_dir / fname), full_page=False)
         if capture_full_page:
+            # Scroll progressively down the page to exercise real scroll-triggered reveals before full_page capture
+            page.evaluate(
+                """async () => {
+                    const maxY = document.documentElement.scrollHeight;
+                    const step = Math.max(360, Math.floor(window.innerHeight * 0.65));
+                    for (let y = 0; y <= maxY; y += step) {
+                        window.scrollTo(0, y);
+                        await new Promise(r => setTimeout(r, 90));
+                    }
+                    window.scrollTo(0, maxY);
+                    await new Promise(r => setTimeout(r, 220));
+                    window.scrollTo(0, 0);
+                    await new Promise(r => setTimeout(r, 220));
+                }"""
+            )
             page.screenshot(path=str(out_dir / "landing_full_desktop.png"), full_page=True)
 
         effective_console_errors = [
