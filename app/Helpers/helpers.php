@@ -51,6 +51,63 @@ if (!function_exists('asset')) {
     }
 }
 
+if (!function_exists('picture_asset')) {
+    /**
+     * Render a <picture> with an optimized WebP <source> (when present on disk)
+     * and PNG/original fallback <img> with explicit intrinsic dimensions.
+     *
+     * @param array<string, string|int|bool|null> $attrs
+     */
+    function picture_asset(string $path, string $alt = '', string $class = '', array $attrs = []): string
+    {
+        $cleanPath = ltrim($path, '/');
+        $diskRelative = (str_starts_with($cleanPath, 'assets/') || str_starts_with($cleanPath, 'uploads/'))
+            ? $cleanPath
+            : 'assets/' . $cleanPath;
+
+        $publicRoot = dirname(__DIR__, 2) . '/public/';
+        $fullFallbackPath = $publicRoot . $diskRelative;
+        $webpRelative = null;
+
+        if (str_ends_with(strtolower($diskRelative), '.png')) {
+            $candidate = substr($diskRelative, 0, -4) . '.webp';
+            if (is_file($publicRoot . $candidate)) {
+                $webpRelative = $candidate;
+            }
+        }
+
+        if (is_file($fullFallbackPath) && !isset($attrs['width']) && !isset($attrs['height'])) {
+            $imgInfo = @getimagesize($fullFallbackPath);
+            if (is_array($imgInfo) && !empty($imgInfo[0]) && !empty($imgInfo[1])) {
+                $attrs['width'] = (string)$imgInfo[0];
+                $attrs['height'] = (string)$imgInfo[1];
+            }
+        }
+
+        $imgAttrs = ['src' => asset($cleanPath), 'alt' => $alt];
+        if ($class !== '') {
+            $imgAttrs['class'] = $class;
+        }
+        foreach ($attrs as $k => $v) {
+            if ($v === null || $v === false) {
+                continue;
+            }
+            $imgAttrs[$k] = $v === true ? 'true' : (string)$v;
+        }
+
+        $attrHtml = '';
+        foreach ($imgAttrs as $k => $v) {
+            $attrHtml .= ' ' . e($k) . '="' . e($v) . '"';
+        }
+
+        $imgTag = '<img' . $attrHtml . '>';
+        if ($webpRelative !== null) {
+            return '<picture><source srcset="' . e(asset($webpRelative)) . '" type="image/webp">' . $imgTag . '</picture>';
+        }
+        return $imgTag;
+    }
+}
+
 if (!function_exists('csrf_token')) {
     function csrf_token(): string
     {

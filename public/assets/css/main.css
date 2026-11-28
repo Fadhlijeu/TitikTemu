@@ -167,6 +167,10 @@
   box-sizing: border-box;
 }
 
+picture {
+  display: contents;
+}
+
 html {
   scroll-behavior: smooth;
 }
@@ -1235,6 +1239,53 @@ textarea.form-control-modern {
 /* ============================================================================
    HERO COLLAGE CANVAS — Mixed-Media Atmospheric Sunset + Halftone Bromo + Cutouts
    ============================================================================ */
+
+/* Preloader Blank Screen Curtain — Matches Exact Landing Sky Tone */
+.tt-stage-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 2050;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse 68% 72% at 96% 18%, rgba(255, 241, 212, 0.95) 0%, rgba(243, 178, 104, 0.72) 34%, transparent 70%),
+    radial-gradient(ellipse 62% 65% at 72% 48%, rgba(143, 125, 184, 0.78) 0%, transparent 72%),
+    linear-gradient(180deg, rgba(8, 21, 56, 0) 74%, #091a46 100%),
+    linear-gradient(128deg, var(--tt-sky-midnight) 0%, var(--tt-sky-cobalt) 46%, var(--tt-sky-peach) 82%, var(--tt-sky-cream) 100%);
+  /* Fade out gently — slightly longer than JS fallback timer (500ms) so transition finishes */
+  transition: opacity 480ms var(--ease-out);
+  /* Prevent subpixel flicker on GPU layers */
+  will-change: opacity;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.tt-stage-curtain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(6, 27, 78, 0.24) 1px, transparent 1px);
+  background-size: 5px 5px;
+  opacity: 0.35;
+}
+
+.tt-stage-curtain[hidden] {
+  display: none;
+}
+
+html.tt-hero-pending .tt-stage-curtain {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+html.tt-hero-pending .collage-wordmark.hero-title,
+html.tt-hero-pending .collage-lead.hero-lead,
+html.tt-hero-pending .collage-action-deck,
+html.tt-hero-pending .collage-obj-slot {
+  animation: none !important;
+  opacity: 0;
+}
 
 .collage-stage {
   position: relative;
@@ -2386,6 +2437,7 @@ textarea.form-control-modern {
 .catalog-hero-cutout {
   position: absolute;
   bottom: -12px;
+  height: auto;
   pointer-events: none;
   filter: drop-shadow(0 12px 18px rgba(6, 20, 56, 0.34));
   z-index: 2;
@@ -3033,6 +3085,7 @@ textarea.form-control-modern {
 .auth-collage-cutout-a {
   position: absolute;
   width: 175px;
+  height: auto;
   right: 8%;
   top: 20%;
   transform: rotate(12deg);
@@ -3044,6 +3097,7 @@ textarea.form-control-modern {
 .auth-collage-cutout-b {
   position: absolute;
   width: 155px;
+  height: auto;
   left: 8%;
   bottom: 24%;
   transform: rotate(-10deg);
@@ -3078,15 +3132,6 @@ textarea.form-control-modern {
   border-radius: var(--tt-radius-xl);
   padding: 2rem;
   box-shadow: var(--tt-shadow-card);
-}
-
-.auth-demo-box {
-  margin-top: 1.25rem;
-  padding: 0.9rem 1rem;
-  border-radius: var(--tt-radius-md);
-  background: var(--tt-mosaic-cobalt);
-  border: 1px solid #c7d7fe;
-  font-size: 0.8rem;
 }
 
 /* ============================================================================
@@ -3822,15 +3867,15 @@ textarea.form-control-modern {
   }
 
   .collage-stage {
-    min-height: 610px;
+    min-height: 715px;
   }
 
   .collage-stage-inner {
-    padding: 2.2rem 1.25rem 3.2rem;
+    padding: 2.1rem 1.15rem 6.4rem;
   }
 
   .collage-wordmark-wrap {
-    padding: 5.2rem 0 2.1rem;
+    padding: 5.4rem 0 1.75rem;
   }
 
   .collage-wordmark.hero-title {
@@ -3845,39 +3890,88 @@ textarea.form-control-modern {
     height: 360px;
   }
 
+  /* Mobile: show 8 crisp items (6 upper sky arc below navbar + 2 lower corners above mist) */
+  .collage-stage-mid-objs {
+    z-index: 8;
+  }
+
   .collage-mist-upper-back,
   .collage-mist-upper-front,
   .collage-obj-slot--notebook,
-  .collage-obj-slot--behind-tumbler,
-  .collage-obj-slot--behind-watch,
-  .collage-obj-slot--wallet,
-  .collage-obj-slot--sunglasses,
   .collage-obj-slot--ktm {
     display: none;
   }
 
   .collage-obj-slot--headphones {
-    width: 56px;
-    top: 72px;
-    left: 10px;
-  }
-
-  .collage-obj-slot--laptop {
-    width: 68px;
-    top: 74px;
-    right: 10px;
+    display: block;
+    width: clamp(54px, 14.5vw, 68px);
+    top: 76px;
+    left: 8px;
+    right: auto;
+    bottom: auto;
   }
 
   .collage-obj-slot--keys {
-    width: 58px;
+    display: block;
+    width: clamp(46px, 12.5vw, 58px);
+    top: 80px;
+    left: 26%;
+    right: auto;
+    bottom: auto;
+  }
+
+  .collage-obj-slot--behind-watch {
+    display: block;
+    width: clamp(50px, 13.5vw, 62px);
+    top: 78px;
+    right: 27%;
+    left: auto;
+    bottom: auto;
+  }
+
+  .collage-obj-slot--laptop {
+    display: block;
+    width: clamp(64px, 17vw, 80px);
+    top: 76px;
+    right: 8px;
+    left: auto;
+    bottom: auto;
+  }
+
+  .collage-obj-slot--behind-tumbler {
+    display: block;
+    width: clamp(42px, 11.5vw, 54px);
     top: 148px;
-    left: 8px;
+    left: 10px;
+    right: auto;
+    bottom: auto;
   }
 
   .collage-obj-slot--earbuds {
-    width: 50px;
-    top: 140px;
+    display: block;
+    width: clamp(46px, 12.5vw, 60px);
+    top: 136px;
     right: 10px;
+    left: auto;
+    bottom: auto;
+  }
+
+  .collage-obj-slot--wallet {
+    display: block;
+    width: clamp(58px, 15vw, 72px);
+    top: auto;
+    left: 12px;
+    right: auto;
+    bottom: 40px;
+  }
+
+  .collage-obj-slot--sunglasses {
+    display: block;
+    width: clamp(66px, 17vw, 82px);
+    top: auto;
+    right: 12px;
+    left: auto;
+    bottom: 44px;
   }
 
   .collage-mist-front {

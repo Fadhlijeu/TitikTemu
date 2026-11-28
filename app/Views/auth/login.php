@@ -11,7 +11,7 @@
       id="login-email"
       name="email"
       value="<?= e(old('email')) ?>"
-      placeholder="nama@titiktemu.test"
+      placeholder="nama@kampus.ac.id"
       class="form-control-modern"
       autocomplete="email"
       required
@@ -39,11 +39,5 @@
   <div class="mt-4 pt-3 border-top text-center small tt-muted">
     Belum memiliki akun mahasiswa?
     <a href="<?= url('/register.php') ?>" class="tt-link-primary font-display">Daftar Sekarang</a>
-  </div>
-
-  <div class="auth-demo-box">
-    <div class="fw-bold font-mono mb-1">AKUN DEMO PENGUJIAN</div>
-    <div>&bull; Admin: <code class="tt-code">admin@titiktemu.test</code> / <code class="tt-code">admin123</code></div>
-    <div>&bull; Mahasiswa: <code class="tt-code">student@titiktemu.test</code> / <code class="tt-code">student123</code></div>
   </div>
 </form>

@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-27T18:46:00.218940+00:00",
+  "timestamp": "2026-11-28T14:05:03.791792+00:00",
   "base_url": "http://127.0.0.1:8000",
   "passed": true,
   "static_checks": {
@@ -12,49 +12,49 @@
         "rule": "S2-advisory",
         "file": "public/assets/css/main.css",
         "active": true,
-        "line": 319,
+        "line": 323,
         "message": "Box-shadow transition detected (`transition: background-color var(--duration-fast) var(--ease-out),\n             `)"
       },
       {
         "rule": "S2-advisory",
         "file": "public/assets/css/main.css",
         "active": true,
-        "line": 540,
+        "line": 544,
         "message": "Box-shadow transition detected (`transition: transform var(--duration-press) var(--ease-out),\n              backg`)"
       },
       {
         "rule": "S2-advisory",
         "file": "public/assets/css/main.css",
         "active": true,
-        "line": 878,
+        "line": 882,
         "message": "Box-shadow transition detected (`transition: transform var(--duration-press) var(--ease-out),\n              backg`)"
       },
       {
         "rule": "S2-advisory",
         "file": "public/assets/css/main.css",
         "active": true,
-        "line": 1014,
+        "line": 1018,
         "message": "Box-shadow transition detected (`transition: background-color var(--duration-fast) var(--ease-out),\n             `)"
       },
       {
         "rule": "S2-advisory",
         "file": "public/assets/css/main.css",
         "active": true,
-        "line": 1158,
+        "line": 1162,
         "message": "Box-shadow transition detected (`transition: background-color var(--duration-fast) var(--ease-out),\n             `)"
       },
       {
         "rule": "S2-advisory",
         "file": "public/assets/css/main.css",
         "active": true,
-        "line": 1788,
+        "line": 1839,
         "message": "Box-shadow transition detected (`transition: transform var(--duration-press) var(--ease-out),\n              backg`)"
       },
       {
         "rule": "S2-advisory",
         "file": "public/assets/css/main.css",
         "active": true,
-        "line": 1847,
+        "line": 1898,
         "message": "Box-shadow transition detected (`transition: transform var(--duration-fast) var(--ease-out),\n              box-sh`)"
       }
     ],
@@ -90,10 +90,10 @@
     "passed": true,
     "browser_channel": "chrome",
     "discovered_ids": {
-      "public_item_id": 20,
+      "public_item_id": 7,
       "student_editable_id": 8,
       "student_claimable_id": 7,
-      "admin_report_id": 20,
+      "admin_report_id": 8,
       "admin_claim_id": 3
     },
     "routes": [
@@ -151,8 +151,12 @@
         "external_failures": [],
         "broken_images": [],
         "missing_alt_images": [
+          "/assets/images/cutouts/tumbler.png",
+          "/assets/images/cutouts/smartwatch.png",
           "/assets/images/collage/campus-horizon.png",
           "/assets/images/collage/mist-back.png",
+          "/assets/images/cutouts/wallet.png",
+          "/assets/images/cutouts/sunglasses.png",
           "/assets/images/collage/mist-front.png",
           "/assets/images/cutouts/headphones.png",
           "/assets/images/cutouts/smartkeys.png",
@@ -261,12 +265,12 @@
       },
       {
         "route_key": "item_detail",
-        "path": "/item.php?id=20",
+        "path": "/item.php?id=7",
         "viewport": "1440x900",
         "passed": true,
         "status": 200,
         "expected_status": 200,
-        "final_url": "http://127.0.0.1:8000/item.php?id=20",
+        "final_url": "http://127.0.0.1:8000/item.php?id=7",
         "console_errors": [],
         "page_errors": [],
         "same_origin_failures": [],
@@ -282,12 +286,12 @@
       },
       {
         "route_key": "item_detail",
-        "path": "/item.php?id=20",
+        "path": "/item.php?id=7",
         "viewport": "390x844",
         "passed": true,
         "status": 200,
         "expected_status": 200,
-        "final_url": "http://127.0.0.1:8000/item.php?id=20",
+        "final_url": "http://127.0.0.1:8000/item.php?id=7",
         "console_errors": [],
         "page_errors": [],
         "same_origin_failures": [],
@@ -827,12 +831,12 @@
       },
       {
         "route_key": "admin_report_detail",
-        "path": "/admin/report-detail.php?id=20",
+        "path": "/admin/report-detail.php?id=8",
         "viewport": "1440x900",
         "passed": true,
         "status": 200,
         "expected_status": 200,
-        "final_url": "http://127.0.0.1:8000/admin/report-detail.php?id=20",
+        "final_url": "http://127.0.0.1:8000/admin/report-detail.php?id=8",
         "console_errors": [],
         "page_errors": [],
         "same_origin_failures": [],
@@ -848,12 +852,12 @@
       },
       {
         "route_key": "admin_report_detail",
-        "path": "/admin/report-detail.php?id=20",
+        "path": "/admin/report-detail.php?id=8",
         "viewport": "390x844",
         "passed": true,
         "status": 200,
         "expected_status": 200,
-        "final_url": "http://127.0.0.1:8000/admin/report-detail.php?id=20",
+        "final_url": "http://127.0.0.1:8000/admin/report-detail.php?id=8",
         "console_errors": [],
         "page_errors": [],
         "same_origin_failures": [],
@@ -1149,7 +1153,7 @@
       },
       {
         "route_key": "item_detail",
-        "path": "/item.php?id=20",
+        "path": "/item.php?id=7",
         "viewport": "320x720",
         "status": 200,
         "overflow_px": 0,
@@ -1223,7 +1227,7 @@
       {
         "name": "item_gallery_switcher",
         "passed": true,
-        "detail": "Single-image item (id=20); switcher skipped cleanly"
+        "detail": "Single-image item (id=7); switcher skipped cleanly"
       },
       {
         "name": "navbar_user_dropdown",

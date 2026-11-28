@@ -1,6 +1,6 @@
 # TitikTemu UI & Motion Verification Summary
 
-- **Timestamp (UTC)**: `2026-11-27T18:46:00.218940+00:00`
+- **Timestamp (UTC)**: `2026-11-28T14:05:03.791792+00:00`
 - **Base URL**: `http://127.0.0.1:8000`
 - **Mode**: `static + playwright (chrome)`
 - **Overall Passed**: `PASS`
@@ -27,8 +27,8 @@
 | `/browse.php` | 390x844 | 200 | 0 | 0 | 0 | 0px | PASS |
 | `/map.php` | 1440x900 | 200 | 0 | 0 | 0 | 0px | PASS |
 | `/map.php` | 390x844 | 200 | 0 | 0 | 0 | 0px | PASS |
-| `/item.php?id=20` | 1440x900 | 200 | 0 | 0 | 0 | 0px | PASS |
-| `/item.php?id=20` | 390x844 | 200 | 0 | 0 | 0 | 0px | PASS |
+| `/item.php?id=7` | 1440x900 | 200 | 0 | 0 | 0 | 0px | PASS |
+| `/item.php?id=7` | 390x844 | 200 | 0 | 0 | 0 | 0px | PASS |
 | `/item.php?id=999999` | 1440x900 | 404 | 1 | 0 | 0 | 0px | PASS |
 | `/item.php?id=999999` | 390x844 | 404 | 1 | 0 | 0 | 0px | PASS |
 | `/login.php` | 1440x900 | 200 | 0 | 0 | 0 | 0px | PASS |
@@ -53,8 +53,8 @@
 | `/admin/index.php` | 390x844 | 200 | 0 | 0 | 0 | 0px | PASS |
 | `/admin/reports.php` | 1440x900 | 200 | 0 | 0 | 0 | 0px | PASS |
 | `/admin/reports.php` | 390x844 | 200 | 0 | 0 | 0 | 0px | PASS |
-| `/admin/report-detail.php?id=20` | 1440x900 | 200 | 0 | 0 | 0 | 0px | PASS |
-| `/admin/report-detail.php?id=20` | 390x844 | 200 | 0 | 0 | 0 | 0px | PASS |
+| `/admin/report-detail.php?id=8` | 1440x900 | 200 | 0 | 0 | 0 | 0px | PASS |
+| `/admin/report-detail.php?id=8` | 390x844 | 200 | 0 | 0 | 0 | 0px | PASS |
 | `/admin/claims.php` | 1440x900 | 200 | 0 | 0 | 0 | 0px | PASS |
 | `/admin/claims.php` | 390x844 | 200 | 0 | 0 | 0 | 0px | PASS |
 | `/admin/claim-review.php?id=3` | 1440x900 | 200 | 0 | 0 | 0 | 0px | PASS |
@@ -85,7 +85,7 @@
 | `home_discovery_filter_tabs` | PASS | all=8, lost=3, found=5 |
 | `public_mobile_drawer` | PASS | Opened & closed cleanly on 390x844 |
 | `admin_mobile_drawer` | PASS | Opened & closed cleanly on 390x844 |
-| `item_gallery_switcher` | PASS | Single-image item (id=20); switcher skipped cleanly |
+| `item_gallery_switcher` | PASS | Single-image item (id=7); switcher skipped cleanly |
 | `navbar_user_dropdown` | PASS | Dropdown opened cleanly |
 | `prefers_reduced_motion_emulation` | PASS | opacities={'.hero-title': '1', '.hero-lead': '1', '.stats-ribbon': '1'} |
 | `campus_map_interactive_flow` | PASS | K2 floors=12, compass+lt3_prk+wc_mf+win=ok, search_jump=K2-1202, lt2_void=ok, lt4_classes=9, 3d_h=720px_locked |

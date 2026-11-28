@@ -9,12 +9,12 @@ $detailUrl = url('/item.php?id=' . $reportId);
 ?>
 <article class="item-card">
   <div class="item-card-media">
-    <img
-      src="<?= asset($primaryImage) ?>"
-      alt="<?= e((string)($cardReport['title'] ?? 'Barang')) ?>"
-      class="item-card-img <?= $isUploadedPhoto ? 'item-card-img--photo' : '' ?>"
-      loading="lazy"
-    >
+    <?= picture_asset(
+      $primaryImage,
+      (string)($cardReport['title'] ?? 'Barang'),
+      'item-card-img ' . ($isUploadedPhoto ? 'item-card-img--photo' : ''),
+      ['loading' => 'lazy', 'decoding' => 'async']
+    ) ?>
     <div class="item-card-badges">
       <span class="badge-tag <?= $reportType === 'lost' ? 'badge-lost' : 'badge-found' ?>">
         <?= $reportType === 'lost' ? 'HILANG' : 'DITEMUKAN' ?>

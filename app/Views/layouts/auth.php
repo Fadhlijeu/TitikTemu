@@ -29,9 +29,9 @@
         <p class="small text-white mb-0">Setiap ciri rahasia disimpan privat untuk mencegah klaim palsu hingga serah terima di Posko Satpam.</p>
       </div>
 
-      <img src="<?= asset('images/cutouts/headphones.png') ?>" alt="" class="auth-collage-cutout-a">
-      <img src="<?= asset('images/cutouts/wallet.png') ?>" alt="" class="auth-collage-cutout-b">
-      <img src="<?= asset('images/collage/campus-horizon.png') ?>" alt="" class="auth-collage-horizon">
+      <?= picture_asset('images/cutouts/headphones.png', '', 'auth-collage-cutout-a', ['decoding' => 'async']) ?>
+      <?= picture_asset('images/cutouts/wallet.png', '', 'auth-collage-cutout-b', ['decoding' => 'async']) ?>
+      <?= picture_asset('images/collage/campus-horizon.png', '', 'auth-collage-horizon', ['decoding' => 'async']) ?>
     </aside>
 
     <main class="auth-form-pane" id="main-content" tabindex="-1">

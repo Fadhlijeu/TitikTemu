@@ -743,3 +743,29 @@
 
 
 
+
+---
+
+### SESSION 025 — 2026-11-28
+
+**Agent**: Antigravity Principal Full-Stack Architect  
+**Task**: Optimasi render aset untuk deployment Railway, preloader layar kosong (*blank screen curtain*) sewarna sky-gradient landing, penambahan cutout barang pada landing mobile, serta penghapusan demo credential box dari halaman login ke file lokal ter-gitignore.
+
+#### Actions Taken
+- ✅ **Optimasi Gambar WebP + Helper `<picture>` ([helpers.php](file:///d:/PROJECT/TitikTemu/app/Helpers/helpers.php)):**
+  - Mengompresi & mengubah ukuran 21 aset gambar PNG di `public/assets/images/cutouts/` (lebar maks `640px`) dan `public/assets/images/collage/` (lebar maks `1600px`) beserta pasangan `.webp` (~9.2 MB PNG mentah → ~989 KB total WebP).
+  - Menambahkan helper `picture_asset()` di [helpers.php](file:///d:/PROJECT/TitikTemu/app/Helpers/helpers.php) dan menerapkannya ke [home.php](file:///d:/PROJECT/TitikTemu/app/Views/public/home.php) (termasuk seksi handover dengan `loading="lazy"`), [browse.php](file:///d:/PROJECT/TitikTemu/app/Views/public/browse.php), [item-card.php](file:///d:/PROJECT/TitikTemu/app/Views/components/item-card.php), dan [auth.php](file:///d:/PROJECT/TitikTemu/app/Views/layouts/auth.php).
+  - Menambahkan `picture { display: contents; }` & `<link rel="preload" as="image" type="image/webp" fetchpriority="high">` untuk gambar hero above-the-fold di [main.php](file:///d:/PROJECT/TitikTemu/app/Views/layouts/main.php).
+- ✅ **Preloader Blank Screen Curtain Landing ([main.php](file:///d:/PROJECT/TitikTemu/app/Views/layouts/main.php), [main.css](file:///d:/PROJECT/TitikTemu/public/assets/css/main.css), [main.js](file:///d:/PROJECT/TitikTemu/public/assets/js/main.js)):**
+  - Menyuntikkan class `html.tt-hero-pending` di `<head>` (kecuali saat `prefers-reduced-motion: reduce`), menampilkan `#tt-hero-curtain` `.tt-stage-curtain` sewarna gradien sky landing, serta menahan animasi masuk pada `opacity: 0`.
+  - Mengimplementasikan `initHeroStagePreloader()` yang menunggu seluruh gambar hero visible (non-lazy) selesai `decode()` + `document.fonts.ready` (safety cap `7000ms`), barulah memudarkan tirai (`480ms`) dan menjalankan animasi hero secara utuh. Teruji lewat simulasi network delay 1.5s di Chromium (`pending=True, curtainOp=1, titleOp=0` selama fetch → terungkap penuh pasca decode).
+- ✅ **Penambahan Barang pada Landing Mobile ([main.css](file:///d:/PROJECT/TitikTemu/public/assets/css/main.css)):**
+  - Memperluas komposisi cutout landing mobile (`<= 767.98px`) menjadi **8 barang** seimbang bebas-tabrakan: 6 barang di busur langit atas di bawah navbar (`headphones`, `keys`, `smartwatch`, `laptop`, `tumbler`, `earbuds`) dan 2 barang di pojok kabut bawah (`wallet`, `sunglasses`) di atas veil mist.
+- ✅ **Login Bersih + File Kredensial Lokal ([login.php](file:///d:/PROJECT/TitikTemu/app/Views/auth/login.php), [register.php](file:///d:/PROJECT/TitikTemu/app/Views/auth/register.php), [.gitignore](file:///d:/PROJECT/TitikTemu/.gitignore), `AKUN_DEMO_LOKAL.md`):**
+  - Menghapus kotak info akun demo dari halaman login dan memperbarui placeholder menjadi `nama@kampus.ac.id`; menyimpan kredensial seed lokal di `AKUN_DEMO_LOKAL.md` (ter-gitignore).
+- ✅ **Deteksi Versi PHP di [start.bat](file:///d:/PROJECT/TitikTemu/start.bat):**
+  - Memperbaiki deteksi `!PHP_EXE! -v` di `start.bat` sehingga `start.log` melaporkan `[OK] PHP 8.6.0 tersedia`.
+- ✅ **Verifikasi Lengkap:**
+  - **PHP Unit (`tests/run_tests.php`)**: **38 / 38 PASS (100%)**.
+  - **HTTP E2E (`tests/e2e/run_e2e.py --reseed`)**: **17 / 17 PASS** (`AppLog delta bytes: 0`, `AppLog errors: 0`).
+  - **Static & Playwright Audit (`scripts/capture_ui_review.py`)**: Static **PASS** (`0` violations); Chrome **46 / 46** rute **PASS**; **10 / 10** `320x720` **PASS**; simulasi lambat preloader **PASS**.

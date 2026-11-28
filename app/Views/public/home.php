@@ -10,140 +10,123 @@ $activityList = $recentActivities ?? [];
   <!-- Plane 2: Objects Partially Occluded Behind Volcanic Ridges (Center-Facing Light) -->
   <div class="collage-stage-bg-objs" aria-hidden="true">
     <figure class="collage-obj-slot collage-obj-slot--behind-tumbler">
-      <img
-        src="<?= asset('images/cutouts/tumbler.png') ?>"
-        alt=""
-        class="collage-obj"
-        data-parallax-depth="12"
-        data-base-rotate="10deg"
-      >
+      <?= picture_asset('images/cutouts/tumbler.png', '', 'collage-obj', [
+        'data-parallax-depth' => '12',
+        'data-base-rotate' => '10deg',
+        'decoding' => 'sync',
+        'fetchpriority' => 'high',
+      ]) ?>
     </figure>
     <figure class="collage-obj-slot collage-obj-slot--behind-watch">
-      <img
-        src="<?= asset('images/cutouts/smartwatch.png') ?>"
-        alt=""
-        class="collage-obj"
-        data-parallax-depth="14"
-        data-base-rotate="-10deg"
-      >
+      <?= picture_asset('images/cutouts/smartwatch.png', '', 'collage-obj', [
+        'data-parallax-depth' => '14',
+        'data-base-rotate' => '-10deg',
+        'decoding' => 'sync',
+        'fetchpriority' => 'high',
+      ]) ?>
     </figure>
   </div>
 
   <!-- Plane 3: Cutout Mount Bromo Caldera Skyline -->
   <div class="collage-horizon-wrap" aria-hidden="true">
-    <img
-      src="<?= asset('images/collage/campus-horizon.png') ?>"
-      alt=""
-      class="collage-horizon-backdrop"
-    >
+    <?= picture_asset('images/collage/campus-horizon.png', '', 'collage-horizon-backdrop', [
+      'decoding' => 'sync',
+      'fetchpriority' => 'high',
+    ]) ?>
     <div class="collage-horizon-fade"></div>
   </div>
 
   <!-- Plane 4: Back Alpine Mist Cloud Layers (Upper Wings + Lower Valley Behind KTM, Wallet & Sunglasses) -->
-  <img
-    src="<?= asset('images/collage/mist-upper-back.png') ?>"
-    alt=""
-    class="collage-mist-upper-back"
-    aria-hidden="true"
-  >
-  <img
-    src="<?= asset('images/collage/mist-back.png') ?>"
-    alt=""
-    class="collage-mist-back"
-    aria-hidden="true"
-  >
+  <?= picture_asset('images/collage/mist-upper-back.png', '', 'collage-mist-upper-back', [
+    'aria-hidden' => 'true',
+    'decoding' => 'sync',
+  ]) ?>
+  <?= picture_asset('images/collage/mist-back.png', '', 'collage-mist-back', [
+    'aria-hidden' => 'true',
+    'decoding' => 'sync',
+    'fetchpriority' => 'high',
+  ]) ?>
 
   <!-- Plane 5: Midground Cutouts Partially Veiled by Mist (KTM, Wallet & Sunglasses) -->
   <div class="collage-stage-mid-objs" aria-hidden="true">
     <figure class="collage-obj-slot collage-obj-slot--ktm">
-      <img
-        src="<?= asset('images/cutouts/ktm_lanyard.png') ?>"
-        alt=""
-        class="collage-obj"
-        data-parallax-depth="-15"
-        data-base-rotate="-9deg"
-      >
+      <?= picture_asset('images/cutouts/ktm_lanyard.png', '', 'collage-obj', [
+        'data-parallax-depth' => '-15',
+        'data-base-rotate' => '-9deg',
+        'decoding' => 'sync',
+        'fetchpriority' => 'high',
+      ]) ?>
     </figure>
     <figure class="collage-obj-slot collage-obj-slot--wallet">
-      <img
-        src="<?= asset('images/cutouts/wallet.png') ?>"
-        alt=""
-        class="collage-obj"
-        data-parallax-depth="12"
-        data-base-rotate="-8deg"
-      >
+      <?= picture_asset('images/cutouts/wallet.png', '', 'collage-obj', [
+        'data-parallax-depth' => '12',
+        'data-base-rotate' => '-8deg',
+        'decoding' => 'sync',
+        'fetchpriority' => 'high',
+      ]) ?>
     </figure>
     <figure class="collage-obj-slot collage-obj-slot--sunglasses">
-      <img
-        src="<?= asset('images/cutouts/sunglasses.png') ?>"
-        alt=""
-        class="collage-obj"
-        data-parallax-depth="14"
-        data-base-rotate="7deg"
-      >
+      <?= picture_asset('images/cutouts/sunglasses.png', '', 'collage-obj', [
+        'data-parallax-depth' => '14',
+        'data-base-rotate' => '7deg',
+        'decoding' => 'sync',
+        'fetchpriority' => 'high',
+      ]) ?>
     </figure>
   </div>
 
   <!-- Plane 6: Seamless Front Cloud Veils (Upper Wings on Tumbler/KTM & Two-Way Bridge Seam) -->
-  <img
-    src="<?= asset('images/collage/mist-upper-front.png') ?>"
-    alt=""
-    class="collage-mist-upper-front"
-    aria-hidden="true"
-  >
-  <img
-    src="<?= asset('images/collage/mist-front.png') ?>"
-    alt=""
-    class="collage-mist-front"
-    aria-hidden="true"
-  >
+  <?= picture_asset('images/collage/mist-upper-front.png', '', 'collage-mist-upper-front', [
+    'aria-hidden' => 'true',
+    'decoding' => 'sync',
+  ]) ?>
+  <?= picture_asset('images/collage/mist-front.png', '', 'collage-mist-front', [
+    'aria-hidden' => 'true',
+    'decoding' => 'sync',
+    'fetchpriority' => 'high',
+  ]) ?>
 
   <!-- Plane 7: Zero-Overlap Poker-Dealt Side Objects Facing Light from `titiktemu` -->
   <div class="collage-stage-fg-objs" aria-hidden="true">
     <figure class="collage-obj-slot collage-obj-slot--headphones">
-      <img
-        src="<?= asset('images/cutouts/headphones.png') ?>"
-        alt=""
-        class="collage-obj"
-        data-parallax-depth="-18"
-        data-base-rotate="-8deg"
-      >
+      <?= picture_asset('images/cutouts/headphones.png', '', 'collage-obj', [
+        'data-parallax-depth' => '-18',
+        'data-base-rotate' => '-8deg',
+        'decoding' => 'sync',
+        'fetchpriority' => 'high',
+      ]) ?>
     </figure>
     <figure class="collage-obj-slot collage-obj-slot--notebook">
-      <img
-        src="<?= asset('images/cutouts/notebook.png') ?>"
-        alt=""
-        class="collage-obj"
-        data-parallax-depth="-14"
-        data-base-rotate="-12deg"
-      >
+      <?= picture_asset('images/cutouts/notebook.png', '', 'collage-obj', [
+        'data-parallax-depth' => '-14',
+        'data-base-rotate' => '-12deg',
+        'decoding' => 'sync',
+        'fetchpriority' => 'high',
+      ]) ?>
     </figure>
     <figure class="collage-obj-slot collage-obj-slot--keys">
-      <img
-        src="<?= asset('images/cutouts/smartkeys.png') ?>"
-        alt=""
-        class="collage-obj"
-        data-parallax-depth="-16"
-        data-base-rotate="8deg"
-      >
+      <?= picture_asset('images/cutouts/smartkeys.png', '', 'collage-obj', [
+        'data-parallax-depth' => '-16',
+        'data-base-rotate' => '8deg',
+        'decoding' => 'sync',
+        'fetchpriority' => 'high',
+      ]) ?>
     </figure>
     <figure class="collage-obj-slot collage-obj-slot--laptop">
-      <img
-        src="<?= asset('images/cutouts/laptop.png') ?>"
-        alt=""
-        class="collage-obj"
-        data-parallax-depth="16"
-        data-base-rotate="-6deg"
-      >
+      <?= picture_asset('images/cutouts/laptop.png', '', 'collage-obj', [
+        'data-parallax-depth' => '16',
+        'data-base-rotate' => '-6deg',
+        'decoding' => 'sync',
+        'fetchpriority' => 'high',
+      ]) ?>
     </figure>
     <figure class="collage-obj-slot collage-obj-slot--earbuds">
-      <img
-        src="<?= asset('images/cutouts/earbuds.png') ?>"
-        alt=""
-        class="collage-obj"
-        data-parallax-depth="-20"
-        data-base-rotate="-8deg"
-      >
+      <?= picture_asset('images/cutouts/earbuds.png', '', 'collage-obj', [
+        'data-parallax-depth' => '-20',
+        'data-base-rotate' => '-8deg',
+        'decoding' => 'sync',
+        'fetchpriority' => 'high',
+      ]) ?>
     </figure>
   </div>
 
@@ -189,25 +172,22 @@ $activityList = $recentActivities ?? [];
 
 <!-- Handover Bridge Seam: Rich Dusk Horizon, Halftone Sky, Clouds & Exchanging Hands -->
 <section class="handover-seam" aria-label="Serah Terima Lost and Claim Kampus">
-  <img
-    src="<?= asset('images/collage/handover-clouds-bg.png') ?>"
-    alt=""
-    class="handover-clouds-bg"
-    aria-hidden="true"
-  >
+  <?= picture_asset('images/collage/handover-clouds-bg.png', '', 'handover-clouds-bg', [
+    'aria-hidden' => 'true',
+    'loading'     => 'lazy',
+    'decoding'    => 'async',
+  ]) ?>
   <div class="handover-seam-stage" data-reveal="handover">
-    <img
-      src="<?= asset('images/cutouts/handover_tumbler.png') ?>"
-      alt="Dua tangan menyerahkan dan menerima tumbler sebagai simbol rekonsiliasi Lost and Found TitikTemu"
-      class="handover-seam-img"
-    >
+    <?= picture_asset('images/cutouts/handover_tumbler.png', 'Dua tangan menyerahkan dan menerima tumbler sebagai simbol rekonsiliasi Lost and Found TitikTemu', 'handover-seam-img', [
+      'loading'  => 'lazy',
+      'decoding' => 'async',
+    ]) ?>
   </div>
-  <img
-    src="<?= asset('images/collage/handover-mist-veil.png') ?>"
-    alt=""
-    class="handover-mist-veil"
-    aria-hidden="true"
-  >
+  <?= picture_asset('images/collage/handover-mist-veil.png', '', 'handover-mist-veil', [
+    'aria-hidden' => 'true',
+    'loading'     => 'lazy',
+    'decoding'    => 'async',
+  ]) ?>
 </section>
 
 <!-- Anchored Operational Stats Bar (Below Handover Hands) -->

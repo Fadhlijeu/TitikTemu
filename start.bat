@@ -39,7 +39,9 @@ if not defined PHP_EXE goto php_missing
 
 :php_found
 set "PHP_VER="
-for /f "delims=" %%v in ('"%PHP_EXE%" -r "echo PHP_VERSION;" 2^>nul') do set "PHP_VER=%%v"
+for /f "tokens=1,2" %%a in ('"!PHP_EXE!" -v 2^>nul') do (
+    if /i "%%a"=="PHP" if not defined PHP_VER set "PHP_VER=%%b"
+)
 if not defined PHP_VER set "PHP_VER=unknown"
 echo [OK] PHP !PHP_VER! tersedia ^(!PHP_EXE!^)
 >> "%LOG_FILE%" 2>&1 echo [OK] PHP !PHP_VER! tersedia (!PHP_EXE!)

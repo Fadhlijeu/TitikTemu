@@ -7,3 +7,5 @@ build/
 .DS_Store
 coverage/
 .vscode/
+AKUN_DEMO_LOKAL.md
+*.local.md

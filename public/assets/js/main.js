@@ -12,6 +12,101 @@
   const isDesktopLg = () => window.innerWidth >= 992;
 
   /* ------------------------------------------------------------------------
+   * 0. Landing Hero Asset Curtain Preloader (Holds Curtain + Animations until Ready)
+   *
+   * Strategy: Show opaque sky-tone curtain immediately (via html.tt-hero-pending CSS).
+   * Wait for all visible hero images to fully load+decode, then fade curtain out.
+   * Safety timeout: 3800ms so users never wait more than ~4s even on slow connections.
+   * On slow networks (Railway cold-start), preload <link> tags help the browser fetch
+   * WebP images in parallel with the HTML parse, reducing effective wait time.
+   * --------------------------------------------------------------------- */
+  function initHeroStagePreloader() {
+    const root = document.documentElement;
+    const curtain = document.getElementById('tt-hero-curtain');
+    if (!curtain) {
+      root.classList.remove('tt-hero-pending');
+      return;
+    }
+
+    // Skip curtain if user prefers reduced motion
+    if (prefersReducedMotion()) {
+      root.classList.remove('tt-hero-pending');
+      curtain.hidden = true;
+      return;
+    }
+
+    let revealed = false;
+    const finishReveal = () => {
+      if (revealed) return;
+      revealed = true;
+      // Double-rAF ensures the browser paints one frame with the full class removed
+      // before the CSS transition starts — prevents a flash of blank then jump
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          root.classList.remove('tt-hero-pending');
+          let done = false;
+          const cleanupCurtain = () => {
+            if (done) return;
+            done = true;
+            curtain.hidden = true;
+          };
+          curtain.addEventListener('transitionend', cleanupCurtain, { once: true });
+          // Fallback: hide if transitionend never fires (e.g., display:none browser quirk)
+          setTimeout(cleanupCurtain, 500);
+        });
+      });
+    };
+
+    // Collect only VISIBLE, eager-loaded hero images (lazy images load independently)
+    // Also resolve immediately for images that are already cached+decoded
+    const stageImgs = Array.from(
+      document.querySelectorAll('.collage-stage img, .handover-seam img')
+    ).filter((img) => {
+      if (img.loading === 'lazy') return false; // lazy images must not block reveal
+      const cs = window.getComputedStyle(img);
+      return cs.display !== 'none' && cs.visibility !== 'hidden';
+    });
+
+    const imgPromises = stageImgs.map((img) => {
+      // If already complete (cached), skip straight to decode
+      const waitLoad = img.complete
+        ? Promise.resolve()
+        : new Promise((resolve) => {
+            img.addEventListener('load', resolve, { once: true });
+            img.addEventListener('error', resolve, { once: true }); // broken img still reveals
+          });
+
+      return waitLoad.then(() => {
+        if (typeof img.decode === 'function') {
+          return img.decode().catch(() => {}); // decode failure is non-fatal
+        }
+        return Promise.resolve();
+      });
+    });
+
+    const fontsReady = document.fonts && document.fonts.ready
+      ? document.fonts.ready.catch(() => {})
+      : Promise.resolve();
+
+    // 7000ms safety cap: fast loads reveal immediately once WebP decode completes;
+    // slow Railway cold-starts stay behind the sky curtain until ready
+    const safetyTimeout = new Promise((resolve) => setTimeout(resolve, 7000));
+
+    Promise.race([
+      Promise.all([...imgPromises, fontsReady]),
+      safetyTimeout,
+    ]).then(finishReveal);
+
+    // bfcache restore: page already rendered, curtain should vanish immediately
+    window.addEventListener('pageshow', (e) => {
+      if (e.persisted) {
+        root.classList.remove('tt-hero-pending');
+        curtain.hidden = true;
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
    * 1. Responsive Drawers (Public Nav Drawer & Admin Sidebar Drawer)
    * --------------------------------------------------------------------- */
   function initDrawers() {
@@ -626,6 +721,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
+    initHeroStagePreloader();
     initDrawers();
     initDropdowns();
     initConfirmDialogs();

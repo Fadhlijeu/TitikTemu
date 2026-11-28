@@ -28,7 +28,7 @@
       id="reg-email"
       name="email"
       value="<?= e(old('email')) ?>"
-      placeholder="nama@titiktemu.test"
+      placeholder="nama@kampus.ac.id"
       class="form-control-modern"
       autocomplete="email"
       required

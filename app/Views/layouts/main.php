@@ -5,10 +5,41 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><?= e($pageTitle ?? 'TitikTemu — Sistem Informasi Lost & Found Kampus') ?></title>
+  <?php if ($isHome): ?>
+    <script>
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('tt-hero-pending');
+      }
+    </script>
+    <?php
+      // Preload only above-the-fold hero images (WebP format, highest priority)
+      // Handover section images are lazy-loaded, excluded from preload
+      $preloadShared = [
+        'images/collage/campus-horizon.webp',
+        'images/collage/mist-back.webp',
+        'images/collage/mist-front.webp',
+        'images/cutouts/headphones.webp',
+        'images/cutouts/laptop.webp',
+        'images/cutouts/smartkeys.webp',
+        'images/cutouts/earbuds.webp',
+        'images/cutouts/tumbler.webp',
+        'images/cutouts/smartwatch.webp',
+        'images/cutouts/wallet.webp',
+      ];
+      foreach ($preloadShared as $preloadImg):
+    ?>
+      <link rel="preload" as="image" href="<?= asset($preloadImg) ?>" type="image/webp" fetchpriority="high">
+    <?php endforeach; ?>
+    <link rel="preload" as="image" href="<?= asset('images/collage/mist-upper-back.webp') ?>" type="image/webp" media="(min-width: 768px)">
+    <link rel="preload" as="image" href="<?= asset('images/collage/mist-upper-front.webp') ?>" type="image/webp" media="(min-width: 768px)">
+  <?php endif; ?>
   <link rel="stylesheet" href="<?= asset('vendor/coreui/css/coreui.min.css') ?>">
   <link rel="stylesheet" href="<?= asset('css/main.css') . '?v=' . (@filemtime(dirname(__DIR__, 3) . '/public/assets/css/main.css') ?: '1') ?>">
 </head>
 <body>
+  <?php if ($isHome): ?>
+    <div id="tt-hero-curtain" class="tt-stage-curtain" aria-hidden="true"></div>
+  <?php endif; ?>
   <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
 
   <?php require dirname(__DIR__) . '/components/navbar.php'; ?>
