@@ -43,15 +43,24 @@ class TestSuite
     public function __construct()
     {
         // Setup SQLite in-memory test database
-        $this->pdo = new PDO('sqlite::memory:', null, null, [
+        $options = [
             PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        ]);
+        ];
 
         // Register MySQL NOW() compatibility function in SQLite
-        $this->pdo->sqliteCreateFunction('NOW', function () {
-            return date('Y-m-d H:i:s');
-        });
+        if (PHP_VERSION_ID >= 80400 && class_exists(\Pdo\Sqlite::class)) {
+            $sqlitePdo = PDO::connect('sqlite::memory:', null, null, $options);
+            $sqlitePdo->createFunction('NOW', function () {
+                return date('Y-m-d H:i:s');
+            });
+            $this->pdo = $sqlitePdo;
+        } else {
+            $this->pdo = new PDO('sqlite::memory:', null, null, $options);
+            $this->pdo->sqliteCreateFunction('NOW', function () {
+                return date('Y-m-d H:i:s');
+            });
+        }
 
         Database::setConnection($this->pdo);
         $this->migrateTestSchema();

@@ -301,7 +301,7 @@ class UploadStorage
 
         $finfo = finfo_open(FILEINFO_MIME_TYPE);
         $mime = $finfo !== false ? finfo_file($finfo, $tmpName) : false;
-        if ($finfo !== false) {
+        if ($finfo !== false && PHP_VERSION_ID < 80500) {
             finfo_close($finfo);
         }
 

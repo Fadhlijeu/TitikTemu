@@ -713,6 +713,27 @@
   - **HTTP E2E (`tests/e2e/run_e2e.py --reseed`)**: **17 / 17 PASS** (`AppLog delta bytes: 0`, `AppLog errors: 0`).
   - **Static & Playwright Audit (`scripts/capture_ui_review.py`)**: Static **PASS** (`0` violations); Chrome **46 / 46** rute **PASS**; **10 / 10** `320x720` **PASS**; alur interaktif **PASS** beserta verifikasi visual tangkapan layar Lantai 12 (`campus_map_lt12_desktop.png`).
 
+---
+
+### SESSION 024 — 2026-11-28
+
+**Agent**: Antigravity  
+**Task**: Perbaikan `start.bat` langsung tertutup saat double-click, verifikasi/konfigurasi PHP versi terbaru (`PHP 8.6.0`), pembaruan broadcast `PATH` Windows, dan kompatibilitas PHP 8.6.0.
+
+#### Root Causes & Actions Taken
+- ✅ **Diagnosis Crash `start.bat` (`. was unexpected at this time.`):**
+  - [start.bat](file:///d:/PROJECT/TitikTemu/start.bat) sebelumnya ber-line-ending `LF`, menggunakan komentar `::` di dalam blok `if (...)`, serta mengekspansi `%PATH%` mentah (yang berisi `Program Files (x86)`) dan `:wait_mysql`/`goto` di dalam blok `if (...)`, sehingga `cmd.exe` langsung crash sebelum mencapai `pause`.
+  - Merefaktor [start.bat](file:///d:/PROJECT/TitikTemu/start.bat) ke struktur label/subrutin aman tanpa komentar `::` atau `%PATH%` di dalam tanda kurung, mengonversi line ending ke `CRLF`, menambahkan fallback deteksi `%LOCALAPPDATA%\Programs\PHP\current\php.exe` serta `C:\php` / `D:\php` / Laragon / XAMPP, menampilkan versi PHP (`[OK] PHP 8.6.0 tersedia`), dan menambahkan guard awal ekstensi `pdo_mysql`.
+- ✅ **Konfigurasi PHP 8.6.0 & Refresh Windows `PATH`:**
+  - Memverifikasi instalasi **PHP 8.6.0 (ZTS Visual C++ 2026 x64)** terbaru di `C:\Users\fadhl\AppData\Local\Programs\PHP\8.6.0\ts\x64` (junction `C:\Users\fadhl\AppData\Local\Programs\PHP\current`) telah berada di urutan pertama User `PATH` (`HKCU\Environment\Path`) serta mengirim broadcast `WM_SETTINGCHANGE` (`Environment`) agar Windows Explorer dan sesi terminal baru langsung mengenalinya.
+  - Mengaktifkan ekstensi penting di `C:\Users\fadhl\AppData\Local\Programs\PHP\8.6.0\ts\x64\php.ini` (`curl`, `fileinfo`, `gd`, `gettext`, `intl`, `mbstring`, `exif` setelah `mbstring`, `mysqli`, `openssl`, `pdo_mysql`, `pdo_sqlite`, `sockets`, `sodium`, `sqlite3`, `zip`) serta menaikkan batas upload/memori (`upload_max_filesize = 16M`, `post_max_size = 32M`, `memory_limit = 256M`).
+- ✅ **Kompatibilitas PHP 8.5/8.6 Tanpa Deprecation Log ([UploadStorage.php](file:///d:/PROJECT/TitikTemu/app/Core/UploadStorage.php), [run_tests.php](file:///d:/PROJECT/TitikTemu/tests/run_tests.php)):**
+  - Menambahkan guard `PHP_VERSION_ID < 80500` sebelum pemanggilan `finfo_close($finfo)` di [UploadStorage.php](file:///d:/PROJECT/TitikTemu/app/Core/UploadStorage.php) dan menggunakan `PDO::connect()` + `createFunction()` pada PHP >= 8.4 di [run_tests.php](file:///d:/PROJECT/TitikTemu/tests/run_tests.php) agar nol pesan `PHP Deprecated` di `storage/logs/app.log`.
+- ✅ **Hasil Verifikasi:**
+  - **PHP CLI & Tests**: `where.exe php` -> `C:\Users\fadhl\AppData\Local\Programs\PHP\current\php.exe` (`PHP 8.6.0`); `tests/run_tests.php` lulus **38 / 38 PASS (100%)** pada PHP 8.6.0 maupun PHP 8.3.30 dengan `app.log bytes delta = 0`.
+  - **End-to-End `start.bat`**: Menjalankan `start.bat` sampai `http://localhost:8000` (`GET /` dan `GET /map.php` HTTP `200`, `app.log bytes delta = 0`).
+
+
 
 
 
