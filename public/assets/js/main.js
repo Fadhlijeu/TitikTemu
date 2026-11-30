@@ -57,15 +57,13 @@
       });
     };
 
-    // Collect only VISIBLE, eager-loaded hero images (lazy images load independently)
-    // Also resolve immediately for images that are already cached+decoded
+    // Collect ALL eager-loaded hero images regardless of visibility
+    // (responsive CSS may hide some images on mobile or desktop, but browser still fetches them;
+    //  filtering by visibility caused curtain to skip on desktop when all collage imgs were hidden
+    //  at that breakpoint — resulting in immediate resolve with zero images tracked)
     const stageImgs = Array.from(
       document.querySelectorAll('.collage-stage img, .handover-seam img')
-    ).filter((img) => {
-      if (img.loading === 'lazy') return false; // lazy images must not block reveal
-      const cs = window.getComputedStyle(img);
-      return cs.display !== 'none' && cs.visibility !== 'hidden';
-    });
+    ).filter((img) => img.loading !== 'lazy');
 
     const imgPromises = stageImgs.map((img) => {
       // If already complete (cached), skip straight to decode
@@ -88,9 +86,9 @@
       ? document.fonts.ready.catch(() => {})
       : Promise.resolve();
 
-    // 7000ms safety cap: fast loads reveal immediately once WebP decode completes;
+    // 4500ms safety cap: fast loads reveal immediately once WebP decode completes;
     // slow Railway cold-starts stay behind the sky curtain until ready
-    const safetyTimeout = new Promise((resolve) => setTimeout(resolve, 7000));
+    const safetyTimeout = new Promise((resolve) => setTimeout(resolve, 4500));
 
     Promise.race([
       Promise.all([...imgPromises, fontsReady]),
