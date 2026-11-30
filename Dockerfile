@@ -4,4 +4,4 @@ WORKDIR /app
 COPY . .
 ENV PORT=8080
 EXPOSE 8080
-CMD ["sh", "-c", "php -S 0.0.0.0:${PORT} -t public"]
+CMD ["sh", "-c", "php docker/init-db.php; exec php -S 0.0.0.0:${PORT} -t public"]
