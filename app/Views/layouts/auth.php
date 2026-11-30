@@ -24,7 +24,7 @@
         </a>
       </div>
 
-      <div class="position-relative z-2">
+      <div class="position-relative z-2 mt-auto pb-1">
         <h2 class="h2 fw-bold font-display text-white mb-2">Rekonsiliasi Barang Kampus yang Terverifikasi.</h2>
         <p class="small text-white mb-0">Setiap ciri rahasia disimpan privat untuk mencegah klaim palsu hingga serah terima di Posko Satpam.</p>
       </div>
