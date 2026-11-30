@@ -2395,7 +2395,7 @@ html.tt-hero-pending .collage-obj-slot {
   position: relative;
   overflow: hidden;
   border-radius: var(--tt-radius-xl);
-  padding: 1.85rem 2rem;
+  padding: 1.85rem 2rem 1.85rem 1.5rem;
   margin-bottom: 1.35rem;
   color: #ffffff;
   border: 1px solid rgba(255, 255, 255, 0.22);
