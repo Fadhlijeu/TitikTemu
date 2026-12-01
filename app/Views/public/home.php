@@ -280,20 +280,20 @@ $activityList = $recentActivities ?? [];
     <?php endif; ?>
   </section>
 
-  <!-- 3. High-Contrast Security Protocol & Contextual Activity Log -->
+  <!-- 3. Liquid-Morph Protocol Card & Instrument Ledger Activity Feed -->
   <section class="mosaic-story-spread" aria-label="Protokol Keamanan dan Aktivitas Terkini">
     <div class="collage-manifest-card" data-reveal="left">
-      <div class="protocol-card-props" aria-hidden="true">
-        <?= picture_asset('images/cutouts/ktm_lanyard.png', '', 'protocol-card-prop protocol-card-prop--ktm', ['decoding' => 'async', 'loading' => 'lazy']) ?>
-        <?= picture_asset('images/cutouts/earbuds.png', '', 'protocol-card-prop protocol-card-prop--earbuds', ['decoding' => 'async', 'loading' => 'lazy']) ?>
-        <?= picture_asset('images/cutouts/hoodie.png', '', 'protocol-card-prop protocol-card-prop--hoodie', ['decoding' => 'async', 'loading' => 'lazy']) ?>
+      <div class="protocol-liquid-bg" aria-hidden="true">
+        <span class="protocol-liquid-blob protocol-liquid-blob--1"></span>
+        <span class="protocol-liquid-blob protocol-liquid-blob--2"></span>
+        <span class="protocol-liquid-blob protocol-liquid-blob--3"></span>
       </div>
 
       <div class="protocol-card-head">
         <span class="protocol-eyebrow">Protokol Keamanan Klaim</span>
-        <h2 class="h3 fw-bold mb-2 font-display">Protokol Verifikasi Bukti Rahasia</h2>
+        <h2 class="h3 fw-bold mb-1 font-display">Protokol Verifikasi Bukti Rahasia</h2>
         <p class="protocol-card-lead mb-0">
-          Sistem pengamanan berlapis agar barang hanya kembali ke pemilik asli, bukan pengaku sepihak.
+          Pengamanan berlapis agar barang hanya kembali ke pemilik asli, bukan pengaku sepihak.
         </p>
       </div>
 
@@ -334,16 +334,16 @@ $activityList = $recentActivities ?? [];
       <div class="surface-card-header">
         <div>
           <h2 class="surface-card-title">Aktivitas Posko Terkini</h2>
-          <p class="tt-muted small mb-0">Pembaruan barang &amp; lokasi kejadian terbaru</p>
+          <p class="tt-muted small mb-0">Log pergerakan &amp; lokasi laporan terbaru</p>
         </div>
         <span class="activity-live-pill">
           <span class="activity-live-dot" aria-hidden="true"></span>
           Terkini
         </span>
       </div>
-      <div class="surface-card-body d-flex flex-column justify-content-between">
+      <div class="surface-card-body activity-feed-body">
         <?php if (!empty($activityList)): ?>
-          <ul class="status-timeline">
+          <div class="activity-ledger-list">
             <?php foreach ($activityList as $act): ?>
               <?php
                 $actType = (string)($act['report_type'] ?? 'lost');
@@ -351,44 +351,48 @@ $activityList = $recentActivities ?? [];
                 $dotTone = $actStatus === 'returned' ? 'returned' : ($actType === 'found' ? 'found' : 'lost');
                 $locText = trim((string)($act['location_name'] ?? ''));
                 $bldText = trim((string)($act['location_building'] ?? ''));
+                $thumbPath = trim((string)($act['primary_image'] ?? ''));
+                if ($thumbPath === '') {
+                    $thumbPath = 'assets/images/placeholder.svg';
+                }
               ?>
-              <li class="status-timeline-item">
-                <span class="status-timeline-dot status-timeline-dot--<?= $dotTone ?>" aria-hidden="true"></span>
-                <a href="<?= url('/item.php?id=' . (int)$act['report_id']) ?>" class="status-timeline-link flex-grow-1 min-w-0">
-                  <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
-                    <span class="status-timeline-title text-truncate min-w-0"><?= e($act['report_title'] ?? ('Laporan #' . (int)$act['report_id'])) ?></span>
-                    <span class="badge-tag <?= $actStatus === 'returned' ? 'badge-returned' : ($actStatus === 'claim_pending' ? 'badge-pending' : 'badge-neutral') ?> flex-shrink-0">
-                      <?= e(status_label($actStatus)) ?>
-                    </span>
-                  </div>
+              <a href="<?= url('/item.php?id=' . (int)$act['report_id']) ?>" class="activity-ledger-row">
+                <div class="activity-ledger-thumb-wrap">
+                  <?= picture_asset($thumbPath, '', 'activity-ledger-thumb', ['decoding' => 'async', 'loading' => 'lazy']) ?>
+                  <span class="activity-ledger-dot activity-ledger-dot--<?= $dotTone ?>" aria-hidden="true"></span>
+                </div>
 
-                  <div class="status-timeline-loc-row">
-                    <span class="badge-tag <?= $actType === 'lost' ? 'badge-lost' : 'badge-found' ?>">
-                      <?= $actType === 'lost' ? 'Hilang' : 'Temuan' ?>
-                    </span>
-                    <?php if ($locText !== ''): ?>
-                      <span class="status-timeline-loc">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                        <span class="text-truncate"><?= e($locText) ?><?= $bldText !== '' ? ' &bull; ' . e($bldText) : '' ?></span>
-                      </span>
-                    <?php endif; ?>
+                <div class="activity-ledger-main">
+                  <div class="activity-ledger-title text-truncate">
+                    <?= e($act['report_title'] ?? ('Laporan #' . (int)$act['report_id'])) ?>
                   </div>
-
-                  <div class="status-timeline-meta mt-1">
+                  <?php if ($locText !== ''): ?>
+                    <div class="activity-ledger-loc">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                      <span class="text-truncate"><?= e($locText) ?><?= $bldText !== '' ? ' &bull; ' . e($bldText) : '' ?></span>
+                    </div>
+                  <?php endif; ?>
+                  <div class="activity-ledger-meta text-truncate">
                     #<?= e($act['reference_code'] ?? '') ?> &bull; <?= format_datetime($act['created_at']) ?>
                   </div>
-                  <?php if (!empty($act['note'])): ?>
-                    <div class="status-timeline-note"><?= e($act['note']) ?></div>
-                  <?php endif; ?>
-                </a>
-              </li>
+                </div>
+
+                <div class="activity-ledger-rail">
+                  <span class="badge-tag <?= $actStatus === 'returned' ? 'badge-returned' : ($actStatus === 'claim_pending' ? 'badge-pending' : 'badge-neutral') ?>">
+                    <?= e(status_label($actStatus)) ?>
+                  </span>
+                  <span class="activity-ledger-type activity-ledger-type--<?= $actType ?>">
+                    <?= $actType === 'lost' ? 'Barang Hilang' : 'Barang Temuan' ?>
+                  </span>
+                </div>
+              </a>
             <?php endforeach; ?>
-          </ul>
+          </div>
         <?php else: ?>
           <p class="tt-muted small mb-0">Belum ada aktivitas posko publik terbaru.</p>
         <?php endif; ?>
 
-        <div class="pt-3 mt-3 border-top d-flex align-items-center justify-content-between gap-2 flex-wrap">
+        <div class="activity-feed-foot">
           <a href="<?= url('/map.php') ?>" class="btn-tt btn-tt-secondary btn-tt-sm">Peta Lokasi Kampus</a>
           <a href="<?= url('/browse.php') ?>" class="tt-link-primary small">Semua Katalog &rarr;</a>
         </div>

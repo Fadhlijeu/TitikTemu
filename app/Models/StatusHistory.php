@@ -49,11 +49,14 @@ class StatusHistory
         $limit = max(1, min(50, $limit));
         $stmt = Database::getConnection()->prepare(
             "SELECT sh.*, u.full_name as actor_name, r.title as report_title, r.reference_code, r.report_type,
-                    l.name as location_name, l.building as location_building
+                    l.name as location_name, l.building as location_building,
+                    c.name as category_name,
+                    (SELECT image_path FROM report_images WHERE report_id = r.id ORDER BY sort_order ASC, id ASC LIMIT 1) as primary_image
              FROM status_histories sh
              JOIN users u ON u.id = sh.actor_id
              JOIN reports r ON r.id = sh.report_id
              LEFT JOIN locations l ON l.id = r.location_id
+             LEFT JOIN categories c ON c.id = r.category_id
              WHERE r.status IN ('published', 'claim_pending', 'returned')
                AND sh.new_status IN ('published', 'claim_pending', 'returned')
              ORDER BY sh.created_at DESC, sh.id DESC
