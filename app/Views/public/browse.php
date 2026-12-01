@@ -64,7 +64,19 @@ if (!empty($filters['date_to'])) {
   </div>
 </section>
 
-<section class="filter-panel" aria-label="Filter pencarian katalog" data-reveal="up" data-reveal-delay="1">
+<?php
+$advFilterCount = 0;
+foreach (['category_id', 'location_id', 'building', 'color', 'status', 'date_from'] as $advKey) {
+    if (!empty($filters[$advKey])) {
+        $advFilterCount++;
+    }
+}
+if (!empty($filters['sort']) && $filters['sort'] !== 'latest') {
+    $advFilterCount++;
+}
+$showAdvancedFilters = $advFilterCount > 0;
+?>
+<section class="filter-panel" aria-label="Filter pencarian katalog">
   <div class="filter-console-head">
     <div class="quick-cat-strip" role="navigation" aria-label="Pintasan kategori cepat">
       <a href="<?= url('/browse.php') ?>" class="quick-cat-pill <?= empty($filters['category_id']) ? 'active' : '' ?>">Semua Kategori</a>
@@ -76,17 +88,16 @@ if (!empty($filters['date_to'])) {
         ><?= e($cat['name']) ?></a>
       <?php endforeach; ?>
     </div>
-    <span class="tt-subtle small font-mono">Filter Terstruktur</span>
   </div>
   <form action="<?= url('/browse.php') ?>" method="GET">
-    <div class="row g-3 mb-3">
-      <div class="col-12 col-md-4">
-        <label class="form-label-modern" for="browse-q">Kata Kunci Barang / Referensi</label>
-        <input type="text" id="browse-q" name="q" value="<?= e($filters['q'] ?? '') ?>" class="form-control-modern" placeholder="Laptop, tumbler, kunci, TT-2026...">
+    <div class="filter-primary-row">
+      <div class="filter-primary-search">
+        <label class="visually-hidden" for="browse-q">Kata Kunci Barang / Referensi</label>
+        <input type="text" id="browse-q" name="q" value="<?= e($filters['q'] ?? '') ?>" class="form-control-modern" placeholder="Cari barang, warna, atau kode #TT-2026...">
       </div>
 
-      <div class="col-6 col-md-2">
-        <label class="form-label-modern" for="browse-type">Jenis</label>
+      <div class="filter-primary-type">
+        <label class="visually-hidden" for="browse-type">Jenis Laporan</label>
         <select id="browse-type" name="type" class="form-select-modern">
           <option value="">Semua Jenis</option>
           <option value="lost" <?= ($filters['type'] ?? '') === 'lost' ? 'selected' : '' ?>>Barang Hilang</option>
@@ -94,77 +105,93 @@ if (!empty($filters['date_to'])) {
         </select>
       </div>
 
-      <div class="col-6 col-md-3">
-        <label class="form-label-modern" for="browse-cat">Kategori</label>
-        <select id="browse-cat" name="category" class="form-select-modern">
-          <option value="">Semua Kategori</option>
-          <?php foreach ($categories as $cat): ?>
-            <option value="<?= (int)$cat['id'] ?>" <?= (string)($filters['category_id'] ?? '') === (string)$cat['id'] ? 'selected' : '' ?>>
-              <?= e($cat['name']) ?>
-            </option>
-          <?php endforeach; ?>
-        </select>
-      </div>
-
-      <div class="col-12 col-md-3">
-        <label class="form-label-modern" for="browse-loc">Lokasi Spesifik</label>
-        <select id="browse-loc" name="location" class="form-select-modern">
-          <option value="">Semua Lokasi</option>
-          <?php foreach ($locations as $loc): ?>
-            <option value="<?= (int)$loc['id'] ?>" <?= (string)($filters['location_id'] ?? '') === (string)$loc['id'] ? 'selected' : '' ?>>
-              <?= e($loc['name']) ?>
-            </option>
-          <?php endforeach; ?>
-        </select>
+      <div class="filter-primary-actions">
+        <button
+          type="button"
+          class="btn-tt btn-tt-secondary filter-adv-toggle"
+          data-filter-drawer-toggle
+          aria-controls="browse-advanced-filters"
+          aria-expanded="<?= $showAdvancedFilters ? 'true' : 'false' ?>"
+        >
+          Filter<?= $advFilterCount > 0 ? ' (' . $advFilterCount . ')' : ' Lanjutan' ?>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
+        </button>
+        <button type="submit" class="btn-tt btn-tt-primary">Cari</button>
       </div>
     </div>
 
-    <div class="row g-3 align-items-end">
-      <div class="col-6 col-md-2">
-        <label class="form-label-modern" for="browse-building">Gedung / Area</label>
-        <select id="browse-building" name="building" class="form-select-modern">
-          <option value="">Semua Gedung</option>
-          <?php foreach ($buildings ?? [] as $bld): ?>
-            <option value="<?= e($bld) ?>" <?= ($filters['building'] ?? '') === $bld ? 'selected' : '' ?>>
-              <?= e($bld) ?>
-            </option>
-          <?php endforeach; ?>
-        </select>
-      </div>
+    <div id="browse-advanced-filters" class="filter-advanced-drawer" <?= $showAdvancedFilters ? '' : 'hidden' ?>>
+      <div class="row g-2 g-md-3 align-items-end pt-3 mt-3 border-top">
+        <div class="col-6 col-md-3">
+          <label class="form-label-modern" for="browse-cat">Kategori</label>
+          <select id="browse-cat" name="category" class="form-select-modern">
+            <option value="">Semua Kategori</option>
+            <?php foreach ($categories as $cat): ?>
+              <option value="<?= (int)$cat['id'] ?>" <?= (string)($filters['category_id'] ?? '') === (string)$cat['id'] ? 'selected' : '' ?>>
+                <?= e($cat['name']) ?>
+              </option>
+            <?php endforeach; ?>
+          </select>
+        </div>
 
-      <div class="col-6 col-md-2">
-        <label class="form-label-modern" for="browse-color">Warna Dominan</label>
-        <input type="text" id="browse-color" name="color" value="<?= e($filters['color'] ?? '') ?>" class="form-control-modern" placeholder="Hitam, Putih...">
-      </div>
+        <div class="col-6 col-md-3">
+          <label class="form-label-modern" for="browse-loc">Lokasi Spesifik</label>
+          <select id="browse-loc" name="location" class="form-select-modern">
+            <option value="">Semua Lokasi</option>
+            <?php foreach ($locations as $loc): ?>
+              <option value="<?= (int)$loc['id'] ?>" <?= (string)($filters['location_id'] ?? '') === (string)$loc['id'] ? 'selected' : '' ?>>
+                <?= e($loc['name']) ?>
+              </option>
+            <?php endforeach; ?>
+          </select>
+        </div>
 
-      <div class="col-6 col-md-2">
-        <label class="form-label-modern" for="browse-status">Status</label>
-        <select id="browse-status" name="status" class="form-select-modern">
-          <option value="">Semua Status</option>
-          <option value="published" <?= ($filters['status'] ?? '') === 'published' ? 'selected' : '' ?>>Terbit (Aktif)</option>
-          <option value="claim_pending" <?= ($filters['status'] ?? '') === 'claim_pending' ? 'selected' : '' ?>>Klaim Diproses</option>
-          <option value="returned" <?= ($filters['status'] ?? '') === 'returned' ? 'selected' : '' ?>>Sudah Dikembalikan</option>
-        </select>
-      </div>
+        <div class="col-6 col-md-2">
+          <label class="form-label-modern" for="browse-building">Gedung / Area</label>
+          <select id="browse-building" name="building" class="form-select-modern">
+            <option value="">Semua Gedung</option>
+            <?php foreach ($buildings ?? [] as $bld): ?>
+              <option value="<?= e($bld) ?>" <?= ($filters['building'] ?? '') === $bld ? 'selected' : '' ?>>
+                <?= e($bld) ?>
+              </option>
+            <?php endforeach; ?>
+          </select>
+        </div>
 
-      <div class="col-6 col-md-2">
-        <label class="form-label-modern" for="browse-from">Tanggal Dari</label>
-        <input type="date" id="browse-from" name="date_from" value="<?= e($filters['date_from'] ?? '') ?>" class="form-control-modern">
-      </div>
+        <div class="col-6 col-md-2">
+          <label class="form-label-modern" for="browse-color">Warna Dominan</label>
+          <input type="text" id="browse-color" name="color" value="<?= e($filters['color'] ?? '') ?>" class="form-control-modern" placeholder="Hitam, Putih...">
+        </div>
 
-      <div class="col-6 col-md-2">
-        <label class="form-label-modern" for="browse-sort">Urutkan</label>
-        <select id="browse-sort" name="sort" class="form-select-modern">
-          <option value="latest" <?= ($filters['sort'] ?? 'latest') === 'latest' ? 'selected' : '' ?>>Terbaru Dibuat</option>
-          <option value="date_desc" <?= ($filters['sort'] ?? '') === 'date_desc' ? 'selected' : '' ?>>Tanggal Kejadian Terbaru</option>
-          <option value="oldest" <?= ($filters['sort'] ?? '') === 'oldest' ? 'selected' : '' ?>>Terlama</option>
-          <option value="title_asc" <?= ($filters['sort'] ?? '') === 'title_asc' ? 'selected' : '' ?>>Nama Barang (A-Z)</option>
-        </select>
-      </div>
+        <div class="col-6 col-md-2">
+          <label class="form-label-modern" for="browse-status">Status</label>
+          <select id="browse-status" name="status" class="form-select-modern">
+            <option value="">Semua Status</option>
+            <option value="published" <?= ($filters['status'] ?? '') === 'published' ? 'selected' : '' ?>>Terbit (Aktif)</option>
+            <option value="claim_pending" <?= ($filters['status'] ?? '') === 'claim_pending' ? 'selected' : '' ?>>Klaim Diproses</option>
+            <option value="returned" <?= ($filters['status'] ?? '') === 'returned' ? 'selected' : '' ?>>Sudah Dikembalikan</option>
+          </select>
+        </div>
 
-      <div class="col-12 col-md-2 d-flex gap-2">
-        <button type="submit" class="btn-tt btn-tt-primary flex-grow-1">Terapkan</button>
-        <a href="<?= url('/browse.php') ?>" class="btn-tt btn-tt-secondary" aria-label="Reset seluruh filter">Reset</a>
+        <div class="col-6 col-md-3">
+          <label class="form-label-modern" for="browse-from">Tanggal Dari</label>
+          <input type="date" id="browse-from" name="date_from" value="<?= e($filters['date_from'] ?? '') ?>" class="form-control-modern">
+        </div>
+
+        <div class="col-6 col-md-3">
+          <label class="form-label-modern" for="browse-sort">Urutkan</label>
+          <select id="browse-sort" name="sort" class="form-select-modern">
+            <option value="latest" <?= ($filters['sort'] ?? 'latest') === 'latest' ? 'selected' : '' ?>>Terbaru Dibuat</option>
+            <option value="date_desc" <?= ($filters['sort'] ?? '') === 'date_desc' ? 'selected' : '' ?>>Tanggal Kejadian Terbaru</option>
+            <option value="oldest" <?= ($filters['sort'] ?? '') === 'oldest' ? 'selected' : '' ?>>Terlama</option>
+            <option value="title_asc" <?= ($filters['sort'] ?? '') === 'title_asc' ? 'selected' : '' ?>>Nama Barang (A-Z)</option>
+          </select>
+        </div>
+
+        <div class="col-6 col-md-6 d-flex justify-content-end gap-2">
+          <a href="<?= url('/browse.php') ?>" class="btn-tt btn-tt-secondary" aria-label="Reset seluruh filter">Reset</a>
+          <button type="submit" class="btn-tt btn-tt-primary">Terapkan Filter</button>
+        </div>
       </div>
     </div>
   </form>

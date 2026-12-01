@@ -8,11 +8,14 @@ if (!empty($pager['total_pages']) && (int)$pager['total_pages'] > 1):
   <nav class="pagination-modern" aria-label="Navigasi halaman">
     <?php if ($current > 1): ?>
       <?php $queryParams['page'] = $current - 1; ?>
-      <a href="?<?= e(http_build_query($queryParams)) ?>" class="page-btn">&larr; Sebelumnya</a>
+      <a href="?<?= e(http_build_query($queryParams)) ?>" class="page-btn page-btn--nav" aria-label="Halaman sebelumnya">
+        <span aria-hidden="true">&larr;</span>
+        <span class="page-btn-label">Sebelumnya</span>
+      </a>
     <?php endif; ?>
 
     <?php for ($i = 1; $i <= $total; $i++): ?>
-      <?php if ($i === 1 || $i === $total || ($i >= $current - 2 && $i <= $current + 2)): ?>
+      <?php if ($i === 1 || $i === $total || ($i >= $current - 1 && $i <= $current + 1)): ?>
         <?php $queryParams['page'] = $i; ?>
         <a
           href="?<?= e(http_build_query($queryParams)) ?>"
@@ -21,14 +24,17 @@ if (!empty($pager['total_pages']) && (int)$pager['total_pages'] > 1):
         >
           <?= $i ?>
         </a>
-      <?php elseif ($i === $current - 3 || $i === $current + 3): ?>
+      <?php elseif ($i === $current - 2 || $i === $current + 2): ?>
         <span class="tt-subtle px-1" aria-hidden="true">&hellip;</span>
       <?php endif; ?>
     <?php endfor; ?>
 
     <?php if ($current < $total): ?>
       <?php $queryParams['page'] = $current + 1; ?>
-      <a href="?<?= e(http_build_query($queryParams)) ?>" class="page-btn">Selanjutnya &rarr;</a>
+      <a href="?<?= e(http_build_query($queryParams)) ?>" class="page-btn page-btn--nav" aria-label="Halaman selanjutnya">
+        <span class="page-btn-label">Selanjutnya</span>
+        <span aria-hidden="true">&rarr;</span>
+      </a>
     <?php endif; ?>
   </nav>
 <?php endif; ?>

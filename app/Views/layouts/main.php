@@ -21,10 +21,12 @@
         'images/cutouts/headphones.webp',
         'images/cutouts/laptop.webp',
         'images/cutouts/smartkeys.webp',
-        'images/cutouts/earbuds.webp',
+        'images/cutouts/backpack.webp',
+        'images/cutouts/iphone.webp',
         'images/cutouts/tumbler.webp',
         'images/cutouts/smartwatch.webp',
         'images/cutouts/wallet.webp',
+        'images/cutouts/sunglasses.webp',
       ];
       foreach ($preloadShared as $preloadImg):
     ?>

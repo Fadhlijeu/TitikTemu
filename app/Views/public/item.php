@@ -9,21 +9,28 @@ $editableByOwner = !empty($isOwner) && !in_array($report['status'], ['claim_pend
     &larr; Kembali ke Katalog
   </a>
 
-  <?php if (!empty($isOwner) || \App\Core\Auth::isAdmin()): ?>
-    <div class="d-flex align-items-center gap-2 flex-wrap">
+  <div class="d-flex align-items-center gap-2 flex-wrap">
+    <?php if (!empty($similarMatches)): ?>
+      <a href="#potensi-kecocokan" class="match-spotlight-jump">
+        <span class="match-spotlight-dot" aria-hidden="true"></span>
+        <?= count($similarMatches) ?> Potensi Kecocokan Sistem &darr;
+      </a>
+    <?php endif; ?>
+
+    <?php if (!empty($isOwner) || \App\Core\Auth::isAdmin()): ?>
       <?php if ($editableByOwner || \App\Core\Auth::isAdmin()): ?>
         <a href="<?= url('/report-edit.php?id=' . (int)$report['id']) ?>" class="btn-tt btn-tt-secondary btn-tt-sm">Edit Laporan</a>
       <?php endif; ?>
       <?php if (\App\Core\Auth::isAdmin()): ?>
         <a href="<?= url('/admin/report-detail.php?id=' . (int)$report['id']) ?>" class="btn-tt btn-tt-primary btn-tt-sm">Moderasi Admin &rarr;</a>
       <?php endif; ?>
-    </div>
-  <?php endif; ?>
+    <?php endif; ?>
+  </div>
 </div>
 
-<div class="row g-4 mb-5">
-  <div class="col-12 col-lg-5">
-    <div class="surface-card p-3">
+<div class="item-detail-grid mb-5">
+  <div class="item-detail-gallery">
+    <div class="surface-card p-3 mb-0">
       <div class="item-gallery-main">
         <img
           src="<?= asset($primaryImg) ?>"
@@ -52,7 +59,60 @@ $editableByOwner = !empty($isOwner) && !in_array($report['status'], ['claim_pend
     </div>
   </div>
 
-  <div class="col-12 col-lg-7">
+  <?php if (!empty($similarMatches)): ?>
+    <section id="potensi-kecocokan" class="item-detail-matches match-spotlight-panel" aria-label="Rekomendasi laporan serupa">
+      <div class="match-spotlight-head">
+        <div>
+          <span class="match-spotlight-kicker">Rekomendasi Pencocokan</span>
+          <h2 class="h5 fw-bold font-display mb-1">Potensi Kecocokan Sistem</h2>
+          <p class="small tt-muted mb-0">
+            <?= count($similarMatches) ?> laporan <?= $report['report_type'] === 'lost' ? 'barang temuan' : 'barang hilang' ?> aktif yang mirip.
+          </p>
+        </div>
+        <span class="match-score-pill"><?= count($similarMatches) ?> Cocok</span>
+      </div>
+
+      <div class="match-spotlight-list">
+        <?php foreach ($similarMatches as $match): ?>
+          <article class="match-card match-card--compact">
+            <div class="d-flex align-items-center justify-content-between gap-2">
+              <span class="badge-tag <?= $match['report_type'] === 'lost' ? 'badge-lost' : 'badge-found' ?>">
+                <?= $match['report_type'] === 'lost' ? 'HILANG' : 'TEMUAN' ?>
+              </span>
+              <span class="match-score-pill">Skor <?= (int)$match['match_score'] ?></span>
+            </div>
+
+            <h3 class="item-card-title mb-0">
+              <a href="<?= url('/item.php?id=' . (int)$match['id']) ?>" class="item-card-title-link">
+                <?= e($match['title']) ?>
+              </a>
+            </h3>
+
+            <div class="tt-muted small">
+              <?= e($match['location_name']) ?> &bull; <?= format_date($match['event_date']) ?>
+            </div>
+
+            <?php if (!empty($match['match_reasons'])): ?>
+              <div class="d-flex flex-wrap gap-1">
+                <?php foreach (array_slice($match['match_reasons'], 0, 3) as $reason): ?>
+                  <span class="match-reason-pill"><?= e($reason) ?></span>
+                <?php endforeach; ?>
+              </div>
+            <?php endif; ?>
+
+            <div class="pt-2 border-top d-flex align-items-center justify-content-between gap-2">
+              <span class="item-card-ref">#<?= e($match['reference_code']) ?></span>
+              <a href="<?= url('/item.php?id=' . (int)$match['id']) ?>" class="btn-tt btn-tt-secondary btn-tt-sm">
+                Periksa &rarr;
+              </a>
+            </div>
+          </article>
+        <?php endforeach; ?>
+      </div>
+    </section>
+  <?php endif; ?>
+
+  <div class="item-detail-main">
     <div class="surface-card">
       <div class="surface-card-body">
         <div class="d-flex align-items-center gap-2 mb-3 flex-wrap">
@@ -202,57 +262,6 @@ $editableByOwner = !empty($isOwner) && !in_array($report['status'], ['claim_pend
           </li>
         <?php endforeach; ?>
       </ul>
-    </div>
-  </section>
-<?php endif; ?>
-
-<?php if (!empty($similarMatches)): ?>
-  <section class="mb-4" aria-label="Rekomendasi laporan serupa">
-    <div class="section-header-row">
-      <div>
-        <h2 class="section-heading">Potensi Kecocokan Sistem</h2>
-        <p class="section-subheading">
-          Laporan <?= $report['report_type'] === 'lost' ? 'barang temuan' : 'barang hilang' ?> aktif yang memiliki kemiripan kategori, lokasi, merek, atau kata kunci.
-        </p>
-      </div>
-    </div>
-
-    <div class="match-card-list">
-      <?php foreach ($similarMatches as $match): ?>
-        <article class="match-card">
-          <div class="d-flex align-items-center justify-content-between gap-2">
-            <span class="badge-tag <?= $match['report_type'] === 'lost' ? 'badge-lost' : 'badge-found' ?>">
-              <?= $match['report_type'] === 'lost' ? 'HILANG' : 'TEMUAN' ?>
-            </span>
-            <span class="match-score-pill">Skor <?= (int)$match['match_score'] ?></span>
-          </div>
-
-          <h3 class="item-card-title mb-1">
-            <a href="<?= url('/item.php?id=' . (int)$match['id']) ?>" class="item-card-title-link">
-              <?= e($match['title']) ?>
-            </a>
-          </h3>
-
-          <div class="tt-muted small">
-            <?= e($match['location_name']) ?> &bull; <?= format_date($match['event_date']) ?>
-          </div>
-
-          <?php if (!empty($match['match_reasons'])): ?>
-            <div class="d-flex flex-wrap gap-1 mt-1">
-              <?php foreach (array_slice($match['match_reasons'], 0, 3) as $reason): ?>
-                <span class="match-reason-pill"><?= e($reason) ?></span>
-              <?php endforeach; ?>
-            </div>
-          <?php endif; ?>
-
-          <div class="mt-auto pt-2 border-top d-flex align-items-center justify-content-between">
-            <span class="item-card-ref">#<?= e($match['reference_code']) ?></span>
-            <a href="<?= url('/item.php?id=' . (int)$match['id']) ?>" class="btn-tt btn-tt-secondary btn-tt-sm">
-              Periksa Kecocokan &rarr;
-            </a>
-          </div>
-        </article>
-      <?php endforeach; ?>
     </div>
   </section>
 <?php endif; ?>

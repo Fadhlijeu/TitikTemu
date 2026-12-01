@@ -655,8 +655,8 @@
       return;
     }
 
-    // Only subpage top headers (<45% of fold, non-handover) reveal immediately; landing lower bands reveal on user scroll
-    const immediateLine = window.innerHeight * 0.45;
+    // Subpage elements inside initial viewport (<86% fold, non-handover) reveal right away; lower bands reveal on scroll
+    const immediateLine = window.innerHeight * 0.86;
     const pending = [];
     targets.forEach((el) => {
       const rect = el.getBoundingClientRect();
@@ -718,12 +718,30 @@
     }
   }
 
+  /* ------------------------------------------------------------------------
+   * 13. Catalog Collapsible Advanced Filters
+   * --------------------------------------------------------------------- */
+  function initFilterDrawers() {
+    document.querySelectorAll('[data-filter-drawer-toggle]').forEach((btn) => {
+      const targetId = btn.getAttribute('aria-controls');
+      const panel = targetId ? document.getElementById(targetId) : null;
+      if (!panel) return;
+      btn.addEventListener('click', () => {
+        const nextOpen = panel.hidden;
+        panel.hidden = !nextOpen;
+        btn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+        btn.classList.toggle('is-open', nextOpen);
+      });
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     initHeroStagePreloader();
     initDrawers();
     initDropdowns();
     initConfirmDialogs();
     initDiscoveryTabs();
+    initFilterDrawers();
     initGallerySwitcher();
     initUploadPreviews();
     initCharCounters();

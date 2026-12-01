@@ -32,7 +32,7 @@
 
             <div class="mb-3">
               <span class="form-label-modern">Jenis Laporan *</span>
-              <div class="discovery-filter-tabs" role="navigation" aria-label="Pilih jenis laporan">
+              <div class="discovery-filter-tabs discovery-filter-tabs--segmented" role="navigation" aria-label="Pilih jenis laporan">
                 <a href="<?= url('/report-create.php?type=lost') ?>" class="filter-tab text-decoration-none <?= $type === 'lost' ? 'active' : '' ?>">
                   Barang Hilang (Mencari Barang)
                 </a>

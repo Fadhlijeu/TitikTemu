@@ -48,10 +48,12 @@ class StatusHistory
     {
         $limit = max(1, min(50, $limit));
         $stmt = Database::getConnection()->prepare(
-            "SELECT sh.*, u.full_name as actor_name, r.title as report_title, r.reference_code, r.report_type
+            "SELECT sh.*, u.full_name as actor_name, r.title as report_title, r.reference_code, r.report_type,
+                    l.name as location_name, l.building as location_building
              FROM status_histories sh
              JOIN users u ON u.id = sh.actor_id
              JOIN reports r ON r.id = sh.report_id
+             LEFT JOIN locations l ON l.id = r.location_id
              WHERE r.status IN ('published', 'claim_pending', 'returned')
                AND sh.new_status IN ('published', 'claim_pending', 'returned')
              ORDER BY sh.created_at DESC, sh.id DESC

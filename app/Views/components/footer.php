@@ -7,7 +7,6 @@
     </div>
 
     <div class="d-flex align-items-center gap-3 flex-wrap small font-mono">
-      <span>MySQL 3NF &bull; Internal Matcher</span>
       <span>&copy; <?= date('Y') ?> TitikTemu</span>
     </div>
   </div>
