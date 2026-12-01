@@ -291,7 +291,12 @@ $activityList = $recentActivities ?? [];
 
       <div class="protocol-card-head">
         <span class="protocol-eyebrow">Protokol Keamanan Klaim</span>
-        <h2 class="h3 fw-bold mb-1 font-display">Protokol Verifikasi Bukti Rahasia</h2>
+        <div class="protocol-title-row">
+          <h2 class="h3 fw-bold mb-0 font-display">Protokol Verifikasi Bukti Rahasia</h2>
+          <div class="protocol-glasses-slot" aria-hidden="true">
+            <?= picture_asset('images/cutouts/protocol_glasses.png', '', 'protocol-glasses-img', ['decoding' => 'async', 'loading' => 'lazy']) ?>
+          </div>
+        </div>
         <p class="protocol-card-lead mb-0">
           Pengamanan berlapis agar barang hanya kembali ke pemilik asli, bukan pengaku sepihak.
         </p>
@@ -322,10 +327,15 @@ $activityList = $recentActivities ?? [];
       </ol>
 
       <div class="protocol-card-foot">
-        <span class="protocol-hours-pill">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-          Posko: Sen–Jum 07.30–17.00 WIB
-        </span>
+        <div class="protocol-hours-wrap">
+          <span class="protocol-padlock-slot" aria-hidden="true">
+            <?= picture_asset('images/cutouts/protocol_padlock.png', '', 'protocol-padlock-img', ['decoding' => 'async', 'loading' => 'lazy']) ?>
+          </span>
+          <span class="protocol-hours-pill">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            Posko: Sen–Jum 07.30–17.00 WIB
+          </span>
+        </div>
         <a href="<?= url('/browse.php') ?>" class="btn-tt btn-tt-sun btn-tt-sm">Jelajahi Semua Laporan &rarr;</a>
       </div>
     </div>

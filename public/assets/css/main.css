@@ -2205,9 +2205,37 @@ html.tt-hero-pending .collage-obj-slot {
 .protocol-card-head {
   position: relative;
   z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.protocol-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.protocol-glasses-slot {
+  flex: 0 0 auto;
+  width: clamp(78px, 8.8vw, 118px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.protocol-glasses-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  transform: rotate(-8deg);
+  filter: drop-shadow(0 12px 20px rgba(4, 14, 42, 0.45));
 }
 
 .protocol-eyebrow {
+  align-self: flex-start;
   display: inline-block;
   padding: 0.22rem 0.62rem;
   border-radius: var(--tt-radius-xs);
@@ -2301,18 +2329,50 @@ html.tt-hero-pending .collage-obj-slot {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 0.65rem;
-  padding-top: 0.35rem;
+  gap: 1.25rem 0.75rem;
+  padding-top: 0.85rem;
+}
+
+.protocol-card-foot .btn-tt {
+  position: relative;
+  z-index: 2;
+}
+
+.protocol-hours-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.protocol-padlock-slot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 70px;
+  transform: translate(-50%, -62%) rotate(-8deg);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.protocol-padlock-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  opacity: 0.92;
+  filter: drop-shadow(0 8px 16px rgba(4, 14, 42, 0.45));
 }
 
 .protocol-hours-pill {
+  position: relative;
+  z-index: 2;
   display: inline-flex;
   align-items: center;
   gap: 0.42rem;
   padding: 0.34rem 0.72rem;
   border-radius: var(--tt-radius-pill);
-  background: rgba(6, 20, 56, 0.55);
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(6, 20, 56, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(8px);
   color: #f8fafc;
   font-family: var(--font-mono);
   font-size: 0.74rem;
