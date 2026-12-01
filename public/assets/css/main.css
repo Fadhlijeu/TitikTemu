@@ -2142,6 +2142,9 @@ html.tt-hero-pending .collage-obj-slot {
 .collage-manifest-card h2,
 .collage-manifest-card h3 {
   color: #ffffff;
+  font-size: clamp(1.18rem, 1.75vw, 1.48rem);
+  line-height: 1.22;
+  white-space: nowrap;
 }
 
 @keyframes tt-liquid-drift-a {
@@ -2208,14 +2211,13 @@ html.tt-hero-pending .collage-obj-slot {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
-  padding-right: clamp(130px, 14.5vw, 185px);
 }
 
 .protocol-glasses-slot {
   position: absolute;
-  top: -12px;
+  top: -16px;
   right: -10px;
-  width: clamp(148px, 16vw, 204px);
+  width: clamp(144px, 15.5vw, 198px);
   pointer-events: none;
   z-index: 2;
 }
@@ -2241,14 +2243,15 @@ html.tt-hero-pending .collage-obj-slot {
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  margin-bottom: 0.4rem;
+  margin-bottom: 0.2rem;
 }
 
 .protocol-card-lead {
   font-size: 0.88rem;
   color: #dbeafe;
   line-height: 1.45;
-  max-width: 54ch;
+  max-width: 56ch;
+  padding-right: clamp(120px, 13vw, 178px);
 }
 
 .protocol-ledger-list {
@@ -2276,8 +2279,8 @@ html.tt-hero-pending .collage-obj-slot {
 
 .protocol-step-badge {
   flex-shrink: 0;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: var(--tt-radius-sm);
   display: inline-flex;
   align-items: center;
@@ -2286,6 +2289,7 @@ html.tt-hero-pending .collage-obj-slot {
   font-weight: 800;
   font-size: 0.8rem;
   color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 3px 6px rgba(4, 14, 42, 0.22);
 }
 
 .protocol-step-badge--1 {
@@ -4543,14 +4547,20 @@ html.tt-hero-pending .collage-obj-slot {
     overflow: clip;
   }
 
-  .protocol-card-head {
-    padding-right: 106px;
+  .collage-manifest-card h2,
+  .collage-manifest-card h3 {
+    font-size: 1.18rem;
+    white-space: normal;
+  }
+
+  .protocol-card-lead {
+    padding-right: 92px;
   }
 
   .protocol-glasses-slot {
-    top: -8px;
+    top: -10px;
     right: -10px;
-    width: 118px;
+    width: 112px;
   }
 
   .protocol-padlock-slot {
