@@ -2395,7 +2395,7 @@ html.tt-hero-pending .collage-obj-slot {
   position: relative;
   overflow: hidden;
   border-radius: var(--tt-radius-xl);
-  padding: 1.85rem 2rem 1.85rem 1.5rem;
+  padding: 1.85rem 2rem;
   margin-bottom: 1.35rem;
   color: #ffffff;
   border: 1px solid rgba(255, 255, 255, 0.22);
@@ -2406,7 +2406,7 @@ html.tt-hero-pending .collage-obj-slot {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 1.25rem;
+  gap: 1.5rem;
   flex-wrap: wrap;
 }
 
@@ -2417,6 +2417,15 @@ html.tt-hero-pending .collage-obj-slot {
   background-image: radial-gradient(rgba(6, 27, 78, 0.22) 1px, transparent 1px);
   background-size: 5px 5px;
   opacity: 0.35;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.catalog-hero-media {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
   pointer-events: none;
   z-index: 1;
 }
@@ -2432,6 +2441,8 @@ html.tt-hero-pending .collage-obj-slot {
   opacity: 0.88;
   pointer-events: none;
   z-index: 1;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.72) 18%, #000 34%);
+  mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.72) 18%, #000 34%);
 }
 
 .catalog-hero-cutout {
@@ -2444,23 +2455,24 @@ html.tt-hero-pending .collage-obj-slot {
 }
 
 .catalog-hero-cutout--a {
-  right: 525px;
-  bottom: -16px;
-  width: 82px;
-  transform: rotate(-10deg);
+  right: 598px;
+  bottom: -14px;
+  width: 76px;
+  transform: rotate(-9deg);
 }
 
 .catalog-hero-cutout--b {
-  right: 446px;
-  bottom: -10px;
-  width: 96px;
-  transform: rotate(10deg);
+  right: 472px;
+  bottom: -6px;
+  width: 88px;
+  transform: rotate(9deg);
 }
 
 .catalog-hero-content {
   position: relative;
   z-index: 3;
-  max-width: 58ch;
+  flex: 1 1 320px;
+  max-width: 46ch;
 }
 
 .catalog-hero-title {
@@ -2474,6 +2486,7 @@ html.tt-hero-pending .collage-obj-slot {
   color: rgba(248, 250, 252, 0.9);
   font-size: 0.92rem;
   margin: 0;
+  max-width: 44ch;
 }
 
 .catalog-hero-actions {
@@ -2483,6 +2496,7 @@ html.tt-hero-pending .collage-obj-slot {
   align-items: center;
   gap: 0.6rem;
   flex-wrap: wrap;
+  flex-shrink: 0;
 }
 
 /* Filter Panel, Console Bar & Quick Category Pills */
@@ -3065,6 +3079,13 @@ html.tt-hero-pending .collage-obj-slot {
   z-index: 1;
   pointer-events: none;
   background: linear-gradient(to top, rgba(6, 27, 78, 0.86) 0%, rgba(6, 27, 78, 0.42) 48%, rgba(6, 27, 78, 0.1) 100%);
+}
+
+.auth-collage-media {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
 }
 
 .auth-collage-horizon {
@@ -3767,6 +3788,29 @@ html.tt-hero-pending .collage-obj-slot {
     top: 124px;
     right: 17.5%;
   }
+
+  .catalog-hero-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+  }
+
+  .catalog-hero-content {
+    flex: 0 0 auto;
+    max-width: 50ch;
+  }
+
+  .catalog-hero-cutout--a {
+    right: 196px;
+    bottom: -14px;
+    width: 76px;
+  }
+
+  .catalog-hero-cutout--b {
+    right: 68px;
+    bottom: -6px;
+    width: 88px;
+  }
 }
 
 @media (max-width: 991.98px) {
@@ -3800,6 +3844,7 @@ html.tt-hero-pending .collage-obj-slot {
     position: static;
   }
 
+  .catalog-hero-media,
   .catalog-hero-horizon,
   .catalog-hero-cutout {
     display: none;
