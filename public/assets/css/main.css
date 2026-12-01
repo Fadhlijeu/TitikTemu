@@ -2208,30 +2208,24 @@ html.tt-hero-pending .collage-obj-slot {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
-}
-
-.protocol-title-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
+  padding-right: clamp(130px, 14.5vw, 185px);
 }
 
 .protocol-glasses-slot {
-  flex: 0 0 auto;
-  width: clamp(78px, 8.8vw, 118px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  position: absolute;
+  top: -12px;
+  right: -10px;
+  width: clamp(148px, 16vw, 204px);
   pointer-events: none;
+  z-index: 2;
 }
 
 .protocol-glasses-img {
   width: 100%;
   height: auto;
   display: block;
-  transform: rotate(-8deg);
-  filter: drop-shadow(0 12px 20px rgba(4, 14, 42, 0.45));
+  transform: rotate(-10deg);
+  filter: drop-shadow(0 14px 24px rgba(4, 14, 42, 0.45));
 }
 
 .protocol-eyebrow {
@@ -2327,10 +2321,9 @@ html.tt-hero-pending .collage-obj-slot {
   margin-top: auto;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 1.25rem 0.75rem;
-  padding-top: 0.85rem;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding-top: 0.75rem;
 }
 
 .protocol-card-foot .btn-tt {
@@ -2338,18 +2331,12 @@ html.tt-hero-pending .collage-obj-slot {
   z-index: 2;
 }
 
-.protocol-hours-wrap {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-}
-
 .protocol-padlock-slot {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 70px;
-  transform: translate(-50%, -62%) rotate(-8deg);
+  left: -14px;
+  bottom: -18px;
+  width: clamp(148px, 15.5vw, 196px);
+  transform: rotate(-10deg);
   pointer-events: none;
   z-index: 1;
 }
@@ -2358,25 +2345,8 @@ html.tt-hero-pending .collage-obj-slot {
   width: 100%;
   height: auto;
   display: block;
-  opacity: 0.92;
-  filter: drop-shadow(0 8px 16px rgba(4, 14, 42, 0.45));
-}
-
-.protocol-hours-pill {
-  position: relative;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.42rem;
-  padding: 0.34rem 0.72rem;
-  border-radius: var(--tt-radius-pill);
-  background: rgba(6, 20, 56, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  backdrop-filter: blur(8px);
-  color: #f8fafc;
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  font-weight: 600;
+  opacity: 0.96;
+  filter: drop-shadow(0 14px 24px rgba(4, 14, 42, 0.48));
 }
 
 /* ============================================================================
@@ -4567,6 +4537,26 @@ html.tt-hero-pending .collage-obj-slot {
     left: auto;
     bottom: 48px;
     --tt-rot: -12deg;
+  }
+
+  .mosaic-story-spread {
+    overflow: clip;
+  }
+
+  .protocol-card-head {
+    padding-right: 106px;
+  }
+
+  .protocol-glasses-slot {
+    top: -8px;
+    right: -10px;
+    width: 118px;
+  }
+
+  .protocol-padlock-slot {
+    left: -16px;
+    bottom: -22px;
+    width: 126px;
   }
 
   .activity-ledger-row {
