@@ -2115,10 +2115,10 @@ html.tt-hero-pending .collage-obj-slot {
   white-space: nowrap;
 }
 
-/* Mosaic Story & Activity Spread */
+/* Mosaic Story & Activity Spread (Equal 50/50 Width Matching Protocol & Audit) */
 .mosaic-story-spread {
   display: grid;
-  grid-template-columns: 7fr 5fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.25rem;
   margin-top: 1.35rem;
   align-items: start;
@@ -2127,7 +2127,7 @@ html.tt-hero-pending .collage-obj-slot {
 .collage-manifest-card {
   position: relative;
   border-radius: var(--tt-radius-xl);
-  padding: 1.45rem 1.5rem 2.15rem;
+  padding: 1.45rem 1.45rem 1.85rem;
   background: linear-gradient(155deg, #061844 0%, #0f2c70 60%, #163a88 100%);
   border: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow: var(--tt-shadow-card);
@@ -2142,7 +2142,7 @@ html.tt-hero-pending .collage-obj-slot {
 .collage-manifest-card h2,
 .collage-manifest-card h3 {
   color: #ffffff;
-  font-size: clamp(1.22rem, 1.8vw, 1.52rem);
+  font-size: clamp(1.1rem, 1.55vw, 1.34rem);
   line-height: 1.22;
   white-space: nowrap;
 }
@@ -2215,9 +2215,9 @@ html.tt-hero-pending .collage-obj-slot {
 
 .protocol-glasses-slot {
   position: absolute;
-  top: -6px;
-  right: -8px;
-  width: clamp(190px, 16.5vw, 228px);
+  top: -10px;
+  right: -10px;
+  width: clamp(205px, 18.5vw, 252px);
   pointer-events: none;
   z-index: 2;
 }
@@ -2247,11 +2247,11 @@ html.tt-hero-pending .collage-obj-slot {
 }
 
 .protocol-card-lead {
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   color: #dbeafe;
-  line-height: 1.45;
-  max-width: none;
-  padding-right: clamp(145px, 14vw, 185px);
+  line-height: 1.44;
+  max-width: min(372px, 68%);
+  padding-right: 0;
 }
 
 .protocol-ledger-list {
@@ -2313,7 +2313,7 @@ html.tt-hero-pending .collage-obj-slot {
 }
 
 .protocol-ledger-desc {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   line-height: 1.4;
   color: var(--tt-ink-body);
   margin: 0;
@@ -2322,7 +2322,7 @@ html.tt-hero-pending .collage-obj-slot {
 .protocol-card-foot {
   position: relative;
   z-index: 2;
-  margin-top: 0.45rem;
+  margin-top: 0.55rem;
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -2338,8 +2338,8 @@ html.tt-hero-pending .collage-obj-slot {
 .protocol-padlock-slot {
   position: absolute;
   left: -14px;
-  bottom: -22px;
-  width: clamp(165px, 15.5vw, 206px);
+  bottom: -24px;
+  width: clamp(160px, 15.5vw, 198px);
   transform: rotate(-10deg);
   pointer-events: none;
   z-index: 1;
@@ -4549,18 +4549,19 @@ html.tt-hero-pending .collage-obj-slot {
 
   .collage-manifest-card h2,
   .collage-manifest-card h3 {
-    font-size: 1.18rem;
+    font-size: 1.15rem;
     white-space: normal;
   }
 
   .protocol-card-lead {
-    padding-right: 92px;
+    max-width: none;
+    padding-right: 112px;
   }
 
   .protocol-glasses-slot {
     top: -10px;
     right: -10px;
-    width: 112px;
+    width: 132px;
   }
 
   .protocol-padlock-slot {
