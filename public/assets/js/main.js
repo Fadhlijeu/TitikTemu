@@ -736,29 +736,68 @@
   }
 
   /* ------------------------------------------------------------------------
-   * 14. Zoom-Out Guard (Allows Zoom In, Blocks Ctrl/Cmd + Zoom Out)
+   * 14. Zoom-Out Guard (Allows Zoom In Freely, Blocks Zoom Out Past 100%)
    * --------------------------------------------------------------------- */
   function initZoomOutGuard() {
+    const STORAGE_KEY = 'tt_base_dpr';
+    const readStoredDpr = () => {
+      try {
+        const val = parseFloat(localStorage.getItem(STORAGE_KEY) || '0');
+        return Number.isFinite(val) && val > 0 ? val : 0;
+      } catch (_) {
+        return 0;
+      }
+    };
+    const saveBaseDpr = (val) => {
+      try {
+        localStorage.setItem(STORAGE_KEY, String(val));
+      } catch (_) {}
+    };
+
+    let baseDpr = readStoredDpr();
+    if (!baseDpr) {
+      baseDpr = window.devicePixelRatio || 1;
+      saveBaseDpr(baseDpr);
+    }
+
+    const canZoomOut = () => {
+      const currentDpr = window.devicePixelRatio || 1;
+      const vvScale = window.visualViewport ? window.visualViewport.scale : 1;
+      return vvScale > 1.02 || currentDpr > baseDpr + 0.02;
+    };
+
     window.addEventListener('keydown', (e) => {
       if (!(e.ctrlKey || e.metaKey)) return;
+
+      // Pressing Ctrl/Cmd + 0 resets browser zoom to 100%: refresh baseline DPR
+      if (e.key === '0' || e.code === 'Digit0' || e.code === 'Numpad0') {
+        setTimeout(() => {
+          baseDpr = window.devicePixelRatio || 1;
+          saveBaseDpr(baseDpr);
+        }, 80);
+        return;
+      }
+
       if (
         e.key === '-' ||
         e.key === '_' ||
         e.code === 'Minus' ||
         e.code === 'NumpadSubtract'
       ) {
-        e.preventDefault();
+        if (!canZoomOut()) {
+          e.preventDefault();
+        }
       }
     }, { capture: true });
 
     window.addEventListener('wheel', (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.deltaY > 0) {
+      if ((e.ctrlKey || e.metaKey) && e.deltaY > 0 && !canZoomOut()) {
         e.preventDefault();
       }
     }, { passive: false, capture: true });
 
     window.addEventListener('gesturechange', (e) => {
-      if (typeof e.scale === 'number' && e.scale < 1) {
+      if (typeof e.scale === 'number' && e.scale < 1 && !canZoomOut()) {
         e.preventDefault();
       }
     }, { passive: false });
