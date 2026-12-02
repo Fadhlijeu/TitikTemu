@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
   <title><?= e($pageTitle ?? 'Pusat Kontrol Administrator — TitikTemu') ?></title>
   <link rel="stylesheet" href="<?= asset('vendor/coreui/css/coreui.min.css') ?>">
   <link rel="stylesheet" href="<?= asset('css/main.css') . '?v=' . (@filemtime(dirname(__DIR__, 3) . '/public/assets/css/main.css') ?: '1') ?>">

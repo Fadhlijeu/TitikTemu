@@ -735,7 +735,37 @@
     });
   }
 
+  /* ------------------------------------------------------------------------
+   * 14. Zoom-Out Guard (Allows Zoom In, Blocks Ctrl/Cmd + Zoom Out)
+   * --------------------------------------------------------------------- */
+  function initZoomOutGuard() {
+    window.addEventListener('keydown', (e) => {
+      if (!(e.ctrlKey || e.metaKey)) return;
+      if (
+        e.key === '-' ||
+        e.key === '_' ||
+        e.code === 'Minus' ||
+        e.code === 'NumpadSubtract'
+      ) {
+        e.preventDefault();
+      }
+    }, { capture: true });
+
+    window.addEventListener('wheel', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.deltaY > 0) {
+        e.preventDefault();
+      }
+    }, { passive: false, capture: true });
+
+    window.addEventListener('gesturechange', (e) => {
+      if (typeof e.scale === 'number' && e.scale < 1) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
+    initZoomOutGuard();
     initHeroStagePreloader();
     initDrawers();
     initDropdowns();
