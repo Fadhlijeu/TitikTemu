@@ -4242,11 +4242,11 @@ html.tt-hero-pending .collage-obj-slot {
 }
 
 /* ============================================================================
-   Responsive Breakpoints — 4-Tier Device Architecture:
+   Responsive Breakpoints:
    1. Wide Desktop (>= 1536px: 1600 / 1920+)
-   2. Laptop       (1024px – 1535px: 1440 / 1366 / 1280 / 1024)
-   3. Tablet       (768px – 1023px: 992 / 820 / 768)
-   4. Mobile       (<= 767.98px: 390 / 360 / 320)
+   2. Desktop / Laptop (992px – 1535px: standard desktop parity + <=1199 cutout scaling)
+   3. Tablet (768px – 991.98px)
+   4. Mobile (<= 767.98px: 390 / 360 / 320)
    ============================================================================ */
 
 /* Tier 1: Wide Desktop (1536px+ / 1600 / 1920+) */
@@ -4327,50 +4327,10 @@ html.tt-hero-pending .collage-obj-slot {
   }
 }
 
-/* Tier 2A: Standard Laptop (<= 1366.98px: 1366x768 / 1280x720) */
-@media (max-width: 1366.98px) {
-  :root {
-    --tt-container-max: 1200px;
-  }
-
-  .collage-stage {
-    min-height: clamp(630px, 88vh, 740px);
-  }
-
-  .collage-stage-inner {
-    padding: 2.15rem 1.35rem clamp(5.8rem, 8.2vw, 8rem);
-  }
-
-  .collage-wordmark-wrap {
-    padding: 2.3rem 0 1.65rem;
-  }
-
-  .collage-wordmark.hero-title {
-    font-size: clamp(4.2rem, 9.2vw, 7.2rem);
-  }
-
-  .collage-lead.hero-lead {
-    margin: 0.55rem auto 1.15rem;
-  }
-}
-
-/* Tier 2B: Compact Laptop (<= 1199.98px: 1024px – 1199px) */
+/* Tier 2: Desktop / Laptop (992px – 1535px — matches previous Desktop layout) */
 @media (max-width: 1199.98px) {
   .collage-action-deck {
-    max-width: min(600px, 56vw);
-  }
-
-  .bento-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .collage-manifest-card h2,
-  .collage-manifest-card h3 {
-    font-size: clamp(0.98rem, 1.45vw, 1.18rem);
-  }
-
-  .protocol-glasses-slot {
-    width: clamp(160px, 16vw, 200px);
+    max-width: min(620px, 56vw);
   }
 
   .collage-obj-slot--headphones {
