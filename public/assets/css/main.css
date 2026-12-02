@@ -2128,7 +2128,7 @@ html.tt-hero-pending .collage-obj-slot {
   position: relative;
   height: 100%;
   border-radius: var(--tt-radius-xl);
-  padding: 1.45rem 1.45rem 1.45rem;
+  padding: 1.4rem 1.45rem 1.45rem;
   background: linear-gradient(155deg, #061844 0%, #0f2c70 60%, #163a88 100%);
   border: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow: var(--tt-shadow-card);
@@ -2136,8 +2136,8 @@ html.tt-hero-pending .collage-obj-slot {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 0.9rem;
+  justify-content: flex-start;
+  gap: 0.75rem;
 }
 
 .collage-manifest-card h2,
@@ -2259,18 +2259,18 @@ html.tt-hero-pending .collage-obj-slot {
   position: relative;
   z-index: 2;
   list-style: none;
-  margin: auto 0;
+  margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.72rem;
+  gap: 0.52rem;
 }
 
 .protocol-ledger-item {
   display: flex;
   align-items: flex-start;
   gap: 0.78rem;
-  padding: 0.85rem 0.95rem;
+  padding: 0.7rem 0.9rem;
   border-radius: var(--tt-radius-md);
   background: rgba(255, 255, 255, 0.95);
   border: 1px solid rgba(255, 255, 255, 0.96);
@@ -2323,12 +2323,12 @@ html.tt-hero-pending .collage-obj-slot {
 .protocol-card-foot {
   position: relative;
   z-index: 2;
-  margin-top: 0.25rem;
+  margin-top: auto;
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 0.75rem;
-  padding-top: 0;
+  padding-top: 0.35rem;
 }
 
 .protocol-card-foot .btn-tt {
@@ -2983,13 +2983,19 @@ html.tt-hero-pending .collage-obj-slot {
 .activity-feed-card {
   display: flex;
   flex-direction: column;
+  height: 100%;
+}
+
+.activity-feed-card .surface-card-header {
+  padding: 0.88rem 1.25rem;
 }
 
 .activity-feed-body {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 0.85rem;
+  gap: 0.65rem;
+  padding: 0.95rem 1.25rem 1.15rem;
   flex: 1 1 auto;
 }
 
@@ -3029,10 +3035,10 @@ html.tt-hero-pending .collage-obj-slot {
 
 .activity-ledger-row {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) auto;
-  gap: 0.72rem;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  gap: 0.62rem;
   align-items: center;
-  padding: 0.68rem 0.8rem;
+  padding: 0.44rem 0.72rem;
   background: #ffffff;
   text-decoration: none;
   color: inherit;
@@ -3049,12 +3055,12 @@ html.tt-hero-pending .collage-obj-slot {
 
 .activity-ledger-thumb-wrap {
   position: relative;
-  width: 44px;
-  height: 44px;
+  width: 38px;
+  height: 38px;
   border-radius: var(--tt-radius-sm);
   background: var(--tt-surface-muted);
   border: 1px solid #dce3ee;
-  padding: 4px;
+  padding: 3px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3086,13 +3092,14 @@ html.tt-hero-pending .collage-obj-slot {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.14rem;
+  gap: 0.06rem;
 }
 
 .activity-ledger-title {
   font-family: var(--font-display);
-  font-size: 0.86rem;
+  font-size: 0.82rem;
   font-weight: 700;
+  line-height: 1.25;
   color: var(--tt-ink);
   transition: color var(--duration-fast) var(--ease-out);
 }
@@ -3103,7 +3110,8 @@ html.tt-hero-pending .collage-obj-slot {
   gap: 0.28rem;
   min-width: 0;
   max-width: 100%;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
+  line-height: 1.25;
   font-weight: 600;
   color: var(--tt-ink-body);
 }
@@ -3115,7 +3123,8 @@ html.tt-hero-pending .collage-obj-slot {
 
 .activity-ledger-meta {
   font-family: var(--font-mono);
-  font-size: 0.69rem;
+  font-size: 0.67rem;
+  line-height: 1.25;
   color: var(--tt-ink-subtle);
 }
 
@@ -3123,7 +3132,7 @@ html.tt-hero-pending .collage-obj-slot {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 0.24rem;
+  gap: 0.16rem;
   flex-shrink: 0;
 }
 
