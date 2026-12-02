@@ -4242,12 +4242,135 @@ html.tt-hero-pending .collage-obj-slot {
 }
 
 /* ============================================================================
-   Responsive Breakpoints (1440 / 992 / 768 / 390 / 320)
+   Responsive Breakpoints — 4-Tier Device Architecture:
+   1. Wide Desktop (>= 1536px: 1600 / 1920+)
+   2. Laptop       (1024px – 1535px: 1440 / 1366 / 1280 / 1024)
+   3. Tablet       (768px – 1023px: 992 / 820 / 768)
+   4. Mobile       (<= 767.98px: 390 / 360 / 320)
    ============================================================================ */
 
+/* Tier 1: Wide Desktop (1536px+ / 1600 / 1920+) */
+@media (min-width: 1536px) {
+  :root {
+    --tt-container-max: 1440px;
+  }
+
+  .collage-stage {
+    min-height: 820px;
+  }
+
+  .collage-stage-inner {
+    padding: 3.3rem 2rem 10.5rem;
+  }
+
+  .collage-wordmark.hero-title {
+    font-size: clamp(7.5rem, 8.6vw, 10rem);
+  }
+
+  .collage-action-deck {
+    max-width: 720px;
+  }
+
+  .collage-obj-slot--headphones {
+    width: clamp(168px, 11vw, 204px);
+    left: clamp(2.5%, 3.5vw, 5.5%);
+  }
+
+  .collage-obj-slot--laptop {
+    width: clamp(190px, 12.2vw, 232px);
+    right: clamp(2.5%, 3.5vw, 5.5%);
+  }
+
+  .collage-obj-slot--backpack {
+    width: clamp(154px, 10.5vw, 188px);
+    left: clamp(2.2%, 3.2vw, 5%);
+  }
+
+  .collage-obj-slot--iphone {
+    width: clamp(104px, 7.2vw, 128px);
+    right: clamp(2.5%, 3.5vw, 5.5%);
+  }
+
+  .collage-obj-slot--wallet {
+    width: clamp(148px, 10vw, 178px);
+    left: clamp(4.5%, 6vw, 8%);
+  }
+
+  .collage-obj-slot--sunglasses {
+    width: clamp(172px, 11.4vw, 208px);
+    right: clamp(4.5%, 6vw, 8%);
+  }
+
+  .collage-obj-slot--keys {
+    left: clamp(20%, 22vw, 24%);
+  }
+
+  .collage-obj-slot--behind-tumbler {
+    left: clamp(13%, 14.5vw, 16.5%);
+  }
+
+  .collage-obj-slot--behind-watch {
+    right: clamp(13%, 14.5vw, 16.5%);
+  }
+
+  .mosaic-story-spread {
+    gap: 1.55rem;
+  }
+
+  .collage-manifest-card h2,
+  .collage-manifest-card h3 {
+    font-size: 1.42rem;
+  }
+
+  .protocol-card-lead {
+    max-width: min(415px, 68%);
+  }
+}
+
+/* Tier 2A: Standard Laptop (<= 1366.98px: 1366x768 / 1280x720) */
+@media (max-width: 1366.98px) {
+  :root {
+    --tt-container-max: 1200px;
+  }
+
+  .collage-stage {
+    min-height: clamp(630px, 88vh, 740px);
+  }
+
+  .collage-stage-inner {
+    padding: 2.15rem 1.35rem clamp(5.8rem, 8.2vw, 8rem);
+  }
+
+  .collage-wordmark-wrap {
+    padding: 2.3rem 0 1.65rem;
+  }
+
+  .collage-wordmark.hero-title {
+    font-size: clamp(4.2rem, 9.2vw, 7.2rem);
+  }
+
+  .collage-lead.hero-lead {
+    margin: 0.55rem auto 1.15rem;
+  }
+}
+
+/* Tier 2B: Compact Laptop (<= 1199.98px: 1024px – 1199px) */
 @media (max-width: 1199.98px) {
   .collage-action-deck {
-    max-width: min(620px, 56vw);
+    max-width: min(600px, 56vw);
+  }
+
+  .bento-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .collage-manifest-card h2,
+  .collage-manifest-card h3 {
+    font-size: clamp(0.98rem, 1.45vw, 1.18rem);
+  }
+
+  .protocol-glasses-slot {
+    width: clamp(160px, 16vw, 200px);
   }
 
   .collage-obj-slot--headphones {
@@ -4318,13 +4441,74 @@ html.tt-hero-pending .collage-obj-slot {
   }
 }
 
+/* Tier 3: Tablet (768px – 991.98px / <= 991.98px) */
 @media (max-width: 991.98px) {
   .nav-pill-group {
     display: none;
   }
 
+  .collage-stage {
+    min-height: 675px;
+    overflow: clip;
+  }
+
+  .collage-stage-inner {
+    padding: 2.2rem 1.5rem 6.5rem;
+  }
+
+  .collage-wordmark-wrap {
+    padding: 3.4rem 0 1.55rem;
+  }
+
+  .collage-wordmark.hero-title {
+    font-size: clamp(3.6rem, 10.2vw, 5.4rem);
+  }
+
+  .collage-action-deck {
+    max-width: min(560px, 84vw);
+  }
+
+  .collage-obj-slot--behind-tumbler {
+    display: none;
+  }
+
+  .collage-obj-slot--keys {
+    width: 86px;
+    top: 118px;
+    left: 17%;
+  }
+
+  .collage-obj-slot--behind-watch {
+    width: 92px;
+    top: 118px;
+    right: 17%;
+    bottom: auto;
+  }
+
+  .collage-obj-slot--backpack {
+    top: 310px;
+    left: -14px;
+  }
+
+  .collage-obj-slot--iphone {
+    top: 295px;
+    right: -12px;
+  }
+
+  .stats-ribbon-inner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .bento-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filter-primary-row {
+    grid-template-columns: 1fr auto;
+  }
+
+  .filter-search-field {
+    grid-column: 1 / -1;
   }
 
   .mosaic-slot,
@@ -4361,6 +4545,16 @@ html.tt-hero-pending .collage-obj-slot {
   .claim-review-grid,
   .report-detail-admin-grid {
     grid-template-columns: 1fr;
+  }
+
+  .protocol-card-lead {
+    max-width: none;
+    padding-right: 170px;
+  }
+
+  .collage-manifest-card h2,
+  .collage-manifest-card h3 {
+    font-size: 1.32rem;
   }
 
   .item-detail-grid {
