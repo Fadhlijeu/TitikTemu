@@ -2115,19 +2115,20 @@ html.tt-hero-pending .collage-obj-slot {
   white-space: nowrap;
 }
 
-/* Mosaic Story & Activity Spread (Equal 50/50 Width Matching Protocol & Audit) */
+/* Mosaic Story & Activity Spread (Equal 50/50 Width & Height Matching Protocol & Audit) */
 .mosaic-story-spread {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.25rem;
   margin-top: 1.35rem;
-  align-items: start;
+  align-items: stretch;
 }
 
 .collage-manifest-card {
   position: relative;
+  height: 100%;
   border-radius: var(--tt-radius-xl);
-  padding: 1.45rem 1.45rem 1.85rem;
+  padding: 1.45rem 1.45rem 1.45rem;
   background: linear-gradient(155deg, #061844 0%, #0f2c70 60%, #163a88 100%);
   border: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow: var(--tt-shadow-card);
@@ -2135,8 +2136,8 @@ html.tt-hero-pending .collage-obj-slot {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
-  gap: 0.8rem;
+  justify-content: space-between;
+  gap: 0.9rem;
 }
 
 .collage-manifest-card h2,
@@ -2258,18 +2259,18 @@ html.tt-hero-pending .collage-obj-slot {
   position: relative;
   z-index: 2;
   list-style: none;
-  margin: 0;
+  margin: auto 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.52rem;
+  gap: 0.72rem;
 }
 
 .protocol-ledger-item {
   display: flex;
   align-items: flex-start;
   gap: 0.78rem;
-  padding: 0.72rem 0.92rem;
+  padding: 0.85rem 0.95rem;
   border-radius: var(--tt-radius-md);
   background: rgba(255, 255, 255, 0.95);
   border: 1px solid rgba(255, 255, 255, 0.96);
@@ -2322,7 +2323,7 @@ html.tt-hero-pending .collage-obj-slot {
 .protocol-card-foot {
   position: relative;
   z-index: 2;
-  margin-top: 0.55rem;
+  margin-top: 0.25rem;
   display: flex;
   align-items: center;
   justify-content: flex-end;
