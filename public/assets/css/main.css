@@ -1295,7 +1295,7 @@ html.tt-hero-pending .collage-obj-slot {
   position: relative;
   overflow: visible;
   padding-top: 76px;
-  min-height: clamp(610px, 84vh, 695px);
+  min-height: clamp(740px, calc(100vh + 92px), 940px);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -1376,7 +1376,7 @@ html.tt-hero-pending .collage-obj-slot {
   pointer-events: none;
 }
 
-/* Plane 4 & Plane 7: Two-Layer Seamless Mist/Cloud Bridge + Upper Wordmark Flank Clouds */
+/* Plane 4 & Plane 7: Gentle Mist/Cloud Bridge (Crisp Figma Mountain Scenery) */
 .collage-mist-upper-back {
   position: absolute;
   left: 0;
@@ -1386,7 +1386,7 @@ html.tt-hero-pending .collage-obj-slot {
   height: clamp(220px, 23vw, 340px);
   object-fit: cover;
   object-position: center;
-  opacity: 0.48;
+  opacity: 0.16;
   z-index: 4;
   pointer-events: none;
 }
@@ -1400,6 +1400,7 @@ html.tt-hero-pending .collage-obj-slot {
   height: clamp(235px, 28vh, 345px);
   object-fit: cover;
   object-position: bottom center;
+  opacity: 0.62;
   z-index: 4;
   pointer-events: none;
 }
@@ -1409,7 +1410,7 @@ html.tt-hero-pending .collage-obj-slot {
   inset: 0;
   pointer-events: none;
   overflow: clip;
-  z-index: 5;
+  z-index: 8;
 }
 
 .collage-mist-upper-front {
@@ -1421,8 +1422,8 @@ html.tt-hero-pending .collage-obj-slot {
   height: clamp(210px, 22vw, 325px);
   object-fit: cover;
   object-position: center;
-  opacity: 0.48;
-  z-index: 7;
+  opacity: 0.14;
+  z-index: 6;
   pointer-events: none;
 }
 
@@ -1432,16 +1433,17 @@ html.tt-hero-pending .collage-obj-slot {
   right: 0;
   bottom: clamp(-145px, -11.5vw, -54px);
   width: 100%;
-  height: clamp(190px, 32vw, 370px);
+  height: clamp(190px, 30vw, 340px);
   object-fit: cover;
   object-position: center bottom;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 72%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 72%, transparent 100%);
+  opacity: 0.72;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 72%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 72%, transparent 100%);
   z-index: 7;
   pointer-events: none;
 }
 
-/* Plane 7: Foreground Non-Overlapping Dealer-Dealt Cutouts */
+/* Plane 7: Foreground Non-Overlapping Figma-Aligned Cutouts */
 .collage-stage-fg-objs {
   z-index: 8;
 }
@@ -1452,7 +1454,7 @@ html.tt-hero-pending .collage-obj-slot {
   max-width: var(--tt-container-max);
   width: 100%;
   margin: 0 auto;
-  padding: 2rem 1.5rem clamp(5.8rem, 8.5vw, 7.6rem);
+  padding: 2.25rem 1.5rem clamp(8.5rem, 12.5vw, 11.5rem);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1462,7 +1464,7 @@ html.tt-hero-pending .collage-obj-slot {
 .collage-wordmark-wrap {
   position: relative;
   width: 100%;
-  padding: 2rem 0 1.35rem;
+  padding: clamp(2.1rem, 4.2vh, 3.6rem) 0 1.45rem;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1474,7 +1476,7 @@ html.tt-hero-pending .collage-obj-slot {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 900;
-  font-size: clamp(3.35rem, 8.2vw, 7.2rem);
+  font-size: clamp(3.35rem, 8.6vw, 7.8rem);
   line-height: 0.92;
   letter-spacing: -0.05em;
   text-transform: lowercase;
@@ -1533,71 +1535,70 @@ html.tt-hero-pending .collage-obj-slot {
 }
 
 .collage-obj-slot--behind-tumbler {
-  display: none;
+  display: block;
+  width: clamp(82px, 7.2vw, 110px);
+  top: clamp(178px, 22vh, 218px);
+  bottom: auto;
+  left: clamp(10.5%, 11.8vw, 13.8%);
+  --tt-rot: 16deg;
+  animation: tt-deal-left-valley 860ms cubic-bezier(0.18, 1.0, 0.28, 1) 420ms both;
 }
 
 .collage-obj-slot--behind-watch {
-  width: clamp(92px, 8vw, 120px);
-  top: 106px;
+  display: block;
+  width: clamp(104px, 8.8vw, 136px);
+  top: clamp(238px, 31vh, 290px);
   bottom: auto;
-  right: clamp(15.5%, 17vw, 19.5%);
-  --tt-rot: -8deg;
+  right: clamp(8.5%, 9.8vw, 11.5%);
+  --tt-rot: -10deg;
   animation: tt-deal-right-valley 880ms cubic-bezier(0.18, 1.0, 0.28, 1) 500ms both;
 }
 
 .collage-obj-slot--headphones {
-  width: clamp(114px, 9.6vw, 148px);
-  top: 64px;
-  left: clamp(1%, 1.8vw, 2.8%);
-  --tt-rot: -8deg;
+  width: clamp(128px, 11vw, 166px);
+  top: 74px;
+  left: clamp(0.6%, 1.2vw, 2%);
+  --tt-rot: -10deg;
   animation: tt-deal-left-arc 840ms cubic-bezier(0.18, 1.0, 0.28, 1) 200ms both;
 }
 
 .collage-obj-slot--backpack {
-  width: clamp(104px, 9vw, 136px);
-  top: 268px;
-  left: clamp(0.4%, 1vw, 1.8%);
-  --tt-rot: -10deg;
+  width: clamp(144px, 12.6vw, 192px);
+  top: clamp(296px, 39vh, 360px);
+  left: clamp(-24px, -0.8vw, 6px);
+  --tt-rot: -4deg;
   animation: tt-deal-left-slide 860ms cubic-bezier(0.18, 1.0, 0.28, 1) 340ms both;
 }
 
-.collage-obj-slot--keys {
-  width: clamp(84px, 7.2vw, 108px);
-  top: 102px;
-  left: clamp(16.5%, 18vw, 20%);
-  --tt-rot: 10deg;
-  animation: tt-deal-left-card 880ms cubic-bezier(0.18, 1.0, 0.28, 1) 580ms both;
-}
-
 .collage-obj-slot--wallet {
-  width: clamp(106px, 9vw, 134px);
-  bottom: 52px;
-  left: clamp(2.5%, 4.2vw, 6%);
-  --tt-rot: -8deg;
+  width: clamp(124px, 10.6vw, 160px);
+  bottom: clamp(104px, 13.5vh, 132px);
+  left: clamp(3.2%, 4.8vw, 6.8%);
+  --tt-rot: -14deg;
   animation: tt-deal-left-card 900ms cubic-bezier(0.18, 1.0, 0.28, 1) 700ms both;
 }
 
 .collage-obj-slot--laptop {
-  width: clamp(134px, 11.2vw, 170px);
-  top: 62px;
-  right: clamp(1%, 1.8vw, 2.8%);
-  --tt-rot: -6deg;
+  width: clamp(164px, 14.2vw, 218px);
+  top: 84px;
+  right: clamp(-28px, -1vw, 4px);
+  --tt-rot: -4deg;
   animation: tt-deal-right-arc 840ms cubic-bezier(0.18, 1.0, 0.28, 1) 280ms both;
 }
 
 .collage-obj-slot--iphone {
-  width: clamp(70px, 6vw, 88px);
-  top: 248px;
-  right: clamp(1.2%, 2vw, 3.2%);
-  --tt-rot: -9deg;
+  width: clamp(84px, 7.2vw, 112px);
+  top: clamp(282px, 38vh, 344px);
+  right: clamp(-14px, 0.2vw, 14px);
+  --tt-rot: 12deg;
   animation: tt-deal-right-arc 860ms cubic-bezier(0.18, 1.0, 0.28, 1) 460ms both;
 }
 
 .collage-obj-slot--sunglasses {
-  width: clamp(120px, 10.2vw, 152px);
-  bottom: 64px;
-  right: clamp(2.5%, 4.2vw, 6%);
-  --tt-rot: 7deg;
+  width: clamp(134px, 11.4vw, 174px);
+  bottom: clamp(118px, 15vh, 148px);
+  right: clamp(1.5%, 2.4vw, 4%);
+  --tt-rot: 8deg;
   animation: tt-deal-right-card 900ms cubic-bezier(0.18, 1.0, 0.28, 1) 740ms both;
 }
 
@@ -4287,11 +4288,12 @@ html.tt-hero-pending .collage-obj-slot {
   }
 
   .collage-stage {
-    min-height: 820px;
+    min-height: max(860px, calc(100vh + 108px));
   }
 
   .collage-stage-inner {
-    padding: 3.3rem 2rem 10.5rem;
+    margin: auto;
+    padding: 3.1rem 2rem 12.5rem;
   }
 
   .collage-wordmark.hero-title {
@@ -4303,47 +4305,51 @@ html.tt-hero-pending .collage-obj-slot {
   }
 
   .collage-obj-slot--headphones {
-    width: clamp(168px, 11vw, 204px);
-    left: clamp(2.5%, 3.5vw, 5.5%);
+    width: clamp(168px, 11vw, 206px);
+    top: 84px;
+    left: clamp(0.8%, 1.6vw, 2.6%);
+  }
+
+  .collage-obj-slot--behind-tumbler {
+    width: clamp(104px, 7vw, 134px);
+    top: clamp(210px, 24vh, 260px);
+    left: clamp(10.5%, 11.8vw, 13.8%);
   }
 
   .collage-obj-slot--laptop {
-    width: clamp(190px, 12.2vw, 232px);
-    right: clamp(2.5%, 3.5vw, 5.5%);
-  }
-
-  .collage-obj-slot--backpack {
-    width: clamp(148px, 10vw, 178px);
-    top: 326px;
-    left: clamp(2.2%, 3.2vw, 5%);
-  }
-
-  .collage-obj-slot--iphone {
-    width: clamp(98px, 6.8vw, 120px);
-    top: 292px;
-    right: clamp(2.5%, 3.5vw, 5.5%);
-  }
-
-  .collage-obj-slot--wallet {
-    width: clamp(142px, 9.6vw, 172px);
-    bottom: 64px;
-    left: clamp(4.5%, 6vw, 8%);
-  }
-
-  .collage-obj-slot--sunglasses {
-    width: clamp(164px, 10.8vw, 198px);
-    bottom: 72px;
-    right: clamp(4.5%, 6vw, 8%);
-  }
-
-  .collage-obj-slot--keys {
-    top: 112px;
-    left: clamp(16.5%, 18vw, 20.5%);
+    width: clamp(205px, 13.2vw, 256px);
+    top: 90px;
+    right: clamp(-32px, -1vw, 0px);
   }
 
   .collage-obj-slot--behind-watch {
-    top: 116px;
-    right: clamp(15.5%, 17vw, 19.5%);
+    width: clamp(128px, 8.4vw, 162px);
+    top: clamp(265px, 31vh, 325px);
+    right: clamp(8.5%, 9.8vw, 11.5%);
+  }
+
+  .collage-obj-slot--backpack {
+    width: clamp(180px, 11.8vw, 224px);
+    top: clamp(340px, 40vh, 415px);
+    left: clamp(-28px, -0.8vw, 4px);
+  }
+
+  .collage-obj-slot--iphone {
+    width: clamp(108px, 7.2vw, 136px);
+    top: clamp(320px, 39vh, 395px);
+    right: clamp(-18px, 0.2vw, 12px);
+  }
+
+  .collage-obj-slot--wallet {
+    width: clamp(150px, 9.8vw, 184px);
+    bottom: clamp(155px, 16vh, 200px);
+    left: clamp(3.5%, 5vw, 7%);
+  }
+
+  .collage-obj-slot--sunglasses {
+    width: clamp(168px, 11vw, 204px);
+    bottom: clamp(165px, 17vh, 212px);
+    right: clamp(1.8%, 2.8vw, 4.5%);
   }
 
   .mosaic-story-spread {
@@ -4360,51 +4366,57 @@ html.tt-hero-pending .collage-obj-slot {
   }
 }
 
-/* Tier 2: Desktop / Laptop (992px – 1535px — matches airy Image 2 composition) */
+/* Tier 2: Desktop / Laptop (992px – 1535px — matches Figma proportions & placement) */
 @media (max-width: 1199.98px) {
   .collage-action-deck {
     max-width: min(620px, 56vw);
   }
 
   .collage-obj-slot--headphones {
-    width: clamp(104px, 9.2vw, 132px);
+    width: clamp(108px, 9.8vw, 138px);
+    top: 72px;
+  }
+
+  .collage-obj-slot--behind-tumbler {
+    width: clamp(72px, 6.6vw, 92px);
+    top: 178px;
+    left: 10.5%;
   }
 
   .collage-obj-slot--laptop {
-    width: clamp(118px, 10.6vw, 150px);
-  }
-
-  .collage-obj-slot--backpack {
-    width: clamp(92px, 8.6vw, 122px);
-    top: 268px;
-  }
-
-  .collage-obj-slot--iphone {
-    width: clamp(64px, 5.8vw, 82px);
-    top: 244px;
-  }
-
-  .collage-obj-slot--wallet {
-    width: clamp(92px, 8.4vw, 118px);
-    bottom: 48px;
-  }
-
-  .collage-obj-slot--sunglasses {
-    width: clamp(104px, 9.4vw, 134px);
-    bottom: 62px;
+    width: clamp(134px, 12vw, 174px);
+    top: 80px;
+    right: -20px;
   }
 
   .collage-obj-slot--behind-watch {
-    width: clamp(82px, 7.6vw, 108px);
-    top: 108px;
-    right: 16%;
-    bottom: auto;
+    width: clamp(86px, 7.8vw, 112px);
+    top: 235px;
+    right: 8.8%;
   }
 
-  .collage-obj-slot--keys {
-    width: clamp(78px, 7vw, 100px);
-    top: 106px;
-    left: 16.5%;
+  .collage-obj-slot--backpack {
+    width: clamp(118px, 10.6vw, 154px);
+    top: 295px;
+    left: -16px;
+  }
+
+  .collage-obj-slot--iphone {
+    width: clamp(72px, 6.6vw, 94px);
+    top: 278px;
+    right: -10px;
+  }
+
+  .collage-obj-slot--wallet {
+    width: clamp(102px, 9.2vw, 130px);
+    bottom: 98px;
+    left: 3%;
+  }
+
+  .collage-obj-slot--sunglasses {
+    width: clamp(110px, 10vw, 142px);
+    bottom: 112px;
+    right: 1.5%;
   }
 
   .catalog-hero-banner {
@@ -4438,16 +4450,17 @@ html.tt-hero-pending .collage-obj-slot {
   }
 
   .collage-stage {
-    min-height: 620px;
+    min-height: max(700px, calc(100vh + 76px));
     overflow: visible;
   }
 
   .collage-stage-inner {
-    padding: 2rem 1.5rem 6rem;
+    margin: auto;
+    padding: 2.2rem 1.5rem 7.2rem;
   }
 
   .collage-wordmark-wrap {
-    padding: 2.6rem 0 1.35rem;
+    padding: 2.8rem 0 1.45rem;
   }
 
   .collage-wordmark.hero-title {
@@ -4455,30 +4468,40 @@ html.tt-hero-pending .collage-obj-slot {
   }
 
   .collage-action-deck {
-    max-width: min(560px, 84vw);
+    max-width: min(560px, 82vw);
   }
 
-  .collage-obj-slot--keys {
-    width: 82px;
-    top: 106px;
-    left: 16%;
+  .collage-obj-slot--behind-tumbler {
+    width: 68px;
+    top: 132px;
+    left: 14%;
   }
 
   .collage-obj-slot--behind-watch {
-    width: 88px;
-    top: 106px;
-    right: 16%;
+    width: 82px;
+    top: 126px;
+    right: 13%;
     bottom: auto;
   }
 
   .collage-obj-slot--backpack {
-    top: 280px;
-    left: -10px;
+    top: 300px;
+    left: -14px;
   }
 
   .collage-obj-slot--iphone {
-    top: 268px;
-    right: -8px;
+    top: 286px;
+    right: -10px;
+  }
+
+  .collage-obj-slot--wallet {
+    bottom: 86px;
+    left: 2.5%;
+  }
+
+  .collage-obj-slot--sunglasses {
+    bottom: 96px;
+    right: 2%;
   }
 
   .collage-mist-front {
@@ -4636,7 +4659,7 @@ html.tt-hero-pending .collage-obj-slot {
   /* Mobile: dynamic cross-edge ("nongol") perimeter cutouts top -> mid -> bottom */
   .collage-stage {
     overflow: visible;
-    min-height: 690px;
+    min-height: clamp(720px, calc(100vh + 64px), 860px);
   }
 
   .collage-stage-mid-objs {
@@ -4658,14 +4681,14 @@ html.tt-hero-pending .collage-obj-slot {
     --tt-rot: 16deg;
   }
 
-  .collage-obj-slot--keys {
+  .collage-obj-slot--behind-tumbler {
     display: block;
-    width: clamp(56px, 15vw, 70px);
-    top: 94px;
-    left: 20%;
+    width: clamp(42px, 11vw, 52px);
+    top: 86px;
+    left: 22%;
     right: auto;
     bottom: auto;
-    --tt-rot: -10deg;
+    --tt-rot: 16deg;
   }
 
   .collage-obj-slot--behind-watch {
@@ -4705,11 +4728,7 @@ html.tt-hero-pending .collage-obj-slot {
     right: -18px;
     left: auto;
     bottom: auto;
-    --tt-rot: -16deg;
-  }
-
-  .collage-obj-slot--behind-tumbler {
-    display: none;
+    --tt-rot: 12deg;
   }
 
   .catalog-hero-banner {
@@ -4724,7 +4743,7 @@ html.tt-hero-pending .collage-obj-slot {
     top: auto;
     left: -16px;
     right: auto;
-    bottom: 42px;
+    bottom: 92px;
     --tt-rot: 12deg;
   }
 
@@ -4734,7 +4753,7 @@ html.tt-hero-pending .collage-obj-slot {
     top: auto;
     right: -16px;
     left: auto;
-    bottom: 48px;
+    bottom: 98px;
     --tt-rot: -12deg;
   }
 

@@ -7,27 +7,7 @@ $activityList = $recentActivities ?? [];
 
 <!-- 1. Atmospheric Mixed-Media Collage Hero -->
 <section class="collage-stage" aria-label="Panggung Pencarian Barang Kampus">
-  <!-- Plane 2: Objects Partially Occluded Behind Volcanic Ridges (Center-Facing Light) -->
-  <div class="collage-stage-bg-objs" aria-hidden="true">
-    <figure class="collage-obj-slot collage-obj-slot--behind-tumbler">
-      <?= picture_asset('images/cutouts/tumbler.png', '', 'collage-obj', [
-        'data-parallax-depth' => '12',
-        'data-base-rotate' => '10deg',
-        'decoding' => 'sync',
-        'fetchpriority' => 'high',
-      ]) ?>
-    </figure>
-    <figure class="collage-obj-slot collage-obj-slot--behind-watch">
-      <?= picture_asset('images/cutouts/smartwatch.png', '', 'collage-obj', [
-        'data-parallax-depth' => '14',
-        'data-base-rotate' => '-10deg',
-        'decoding' => 'sync',
-        'fetchpriority' => 'high',
-      ]) ?>
-    </figure>
-  </div>
-
-  <!-- Plane 3: Cutout Mount Bromo Caldera Skyline -->
+  <!-- Plane 3: Cutout Mount Caldera Skyline -->
   <div class="collage-horizon-wrap" aria-hidden="true">
     <?= picture_asset('images/collage/campus-horizon.png', '', 'collage-horizon-backdrop', [
       'decoding' => 'sync',
@@ -36,7 +16,7 @@ $activityList = $recentActivities ?? [];
     <div class="collage-horizon-fade"></div>
   </div>
 
-  <!-- Plane 4: Back Alpine Mist Cloud Layers (Upper Wings + Lower Valley Behind KTM, Wallet & Sunglasses) -->
+  <!-- Plane 4: Soft Alpine Mist Bridge Behind Perimeter Cutouts -->
   <?= picture_asset('images/collage/mist-upper-back.png', '', 'collage-mist-upper-back', [
     'aria-hidden' => 'true',
     'decoding' => 'sync',
@@ -47,35 +27,7 @@ $activityList = $recentActivities ?? [];
     'fetchpriority' => 'high',
   ]) ?>
 
-  <!-- Plane 5: Midground Cutouts Partially Veiled by Mist (iPhone, Wallet & Sunglasses) -->
-  <div class="collage-stage-mid-objs" aria-hidden="true">
-    <figure class="collage-obj-slot collage-obj-slot--iphone">
-      <?= picture_asset('images/cutouts/iphone.png', '', 'collage-obj collage-obj--toned', [
-        'data-parallax-depth' => '-15',
-        'data-base-rotate' => '-9deg',
-        'decoding' => 'sync',
-        'fetchpriority' => 'high',
-      ]) ?>
-    </figure>
-    <figure class="collage-obj-slot collage-obj-slot--wallet">
-      <?= picture_asset('images/cutouts/wallet.png', '', 'collage-obj collage-obj--fav', [
-        'data-parallax-depth' => '12',
-        'data-base-rotate' => '-8deg',
-        'decoding' => 'sync',
-        'fetchpriority' => 'high',
-      ]) ?>
-    </figure>
-    <figure class="collage-obj-slot collage-obj-slot--sunglasses">
-      <?= picture_asset('images/cutouts/sunglasses.png', '', 'collage-obj collage-obj--fav', [
-        'data-parallax-depth' => '14',
-        'data-base-rotate' => '7deg',
-        'decoding' => 'sync',
-        'fetchpriority' => 'high',
-      ]) ?>
-    </figure>
-  </div>
-
-  <!-- Plane 6: Seamless Front Cloud Veils (Upper Wings on Tumbler/iPhone & Two-Way Bridge Seam) -->
+  <!-- Plane 5: Crisp Grounded Cutouts & Mist Transition -->
   <?= picture_asset('images/collage/mist-upper-front.png', '', 'collage-mist-upper-front', [
     'aria-hidden' => 'true',
     'decoding' => 'sync',
@@ -86,36 +38,71 @@ $activityList = $recentActivities ?? [];
     'fetchpriority' => 'high',
   ]) ?>
 
-  <!-- Plane 7: Color-Harmonized Perimeter Objects Facing Light from `titiktemu` -->
-  <div class="collage-stage-fg-objs" aria-hidden="true">
-    <figure class="collage-obj-slot collage-obj-slot--headphones">
-      <?= picture_asset('images/cutouts/headphones.png', '', 'collage-obj collage-obj--fav', [
-        'data-parallax-depth' => '-18',
-        'data-base-rotate' => '-8deg',
+  <div class="collage-stage-mid-objs" aria-hidden="true">
+    <figure class="collage-obj-slot collage-obj-slot--wallet">
+      <?= picture_asset('images/cutouts/wallet.png', '', 'collage-obj collage-obj--fav', [
+        'data-parallax-depth' => '12',
+        'data-base-rotate' => '-14deg',
         'decoding' => 'sync',
         'fetchpriority' => 'high',
       ]) ?>
     </figure>
-    <figure class="collage-obj-slot collage-obj-slot--backpack">
-      <?= picture_asset('images/cutouts/backpack.png', '', 'collage-obj collage-obj--toned', [
-        'data-parallax-depth' => '-14',
-        'data-base-rotate' => '-10deg',
-        'decoding' => 'sync',
-        'fetchpriority' => 'high',
-      ]) ?>
-    </figure>
-    <figure class="collage-obj-slot collage-obj-slot--keys">
-      <?= picture_asset('images/cutouts/smartkeys.png', '', 'collage-obj collage-obj--fav', [
-        'data-parallax-depth' => '-16',
+    <figure class="collage-obj-slot collage-obj-slot--sunglasses">
+      <?= picture_asset('images/cutouts/sunglasses.png', '', 'collage-obj collage-obj--fav', [
+        'data-parallax-depth' => '14',
         'data-base-rotate' => '8deg',
         'decoding' => 'sync',
         'fetchpriority' => 'high',
       ]) ?>
     </figure>
+  </div>
+
+  <!-- Plane 7: Crisp Figma-Aligned Perimeter Cutouts Facing Center -->
+  <div class="collage-stage-fg-objs" aria-hidden="true">
+    <figure class="collage-obj-slot collage-obj-slot--headphones">
+      <?= picture_asset('images/cutouts/headphones.png', '', 'collage-obj collage-obj--fav', [
+        'data-parallax-depth' => '-18',
+        'data-base-rotate' => '-10deg',
+        'decoding' => 'sync',
+        'fetchpriority' => 'high',
+      ]) ?>
+    </figure>
+    <figure class="collage-obj-slot collage-obj-slot--behind-tumbler">
+      <?= picture_asset('images/cutouts/tumbler.png', '', 'collage-obj collage-obj--fav', [
+        'data-parallax-depth' => '12',
+        'data-base-rotate' => '16deg',
+        'decoding' => 'sync',
+        'fetchpriority' => 'high',
+      ]) ?>
+    </figure>
+    <figure class="collage-obj-slot collage-obj-slot--backpack">
+      <?= picture_asset('images/cutouts/backpack.png', '', 'collage-obj collage-obj--fav', [
+        'data-parallax-depth' => '-14',
+        'data-base-rotate' => '-4deg',
+        'decoding' => 'sync',
+        'fetchpriority' => 'high',
+      ]) ?>
+    </figure>
     <figure class="collage-obj-slot collage-obj-slot--laptop">
-      <?= picture_asset('images/cutouts/laptop.png', '', 'collage-obj collage-obj--toned', [
+      <?= picture_asset('images/cutouts/laptop.png', '', 'collage-obj collage-obj--fav', [
         'data-parallax-depth' => '16',
-        'data-base-rotate' => '-6deg',
+        'data-base-rotate' => '-4deg',
+        'decoding' => 'sync',
+        'fetchpriority' => 'high',
+      ]) ?>
+    </figure>
+    <figure class="collage-obj-slot collage-obj-slot--behind-watch">
+      <?= picture_asset('images/cutouts/smartwatch.png', '', 'collage-obj collage-obj--fav', [
+        'data-parallax-depth' => '14',
+        'data-base-rotate' => '-10deg',
+        'decoding' => 'sync',
+        'fetchpriority' => 'high',
+      ]) ?>
+    </figure>
+    <figure class="collage-obj-slot collage-obj-slot--iphone">
+      <?= picture_asset('images/cutouts/iphone.png', '', 'collage-obj collage-obj--fav', [
+        'data-parallax-depth' => '-15',
+        'data-base-rotate' => '12deg',
         'decoding' => 'sync',
         'fetchpriority' => 'high',
       ]) ?>

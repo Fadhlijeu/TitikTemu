@@ -20,7 +20,6 @@
         'images/collage/mist-front.webp',
         'images/cutouts/headphones.webp',
         'images/cutouts/laptop.webp',
-        'images/cutouts/smartkeys.webp',
         'images/cutouts/backpack.webp',
         'images/cutouts/iphone.webp',
         'images/cutouts/tumbler.webp',
