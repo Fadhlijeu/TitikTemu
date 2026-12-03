@@ -16,7 +16,9 @@
       // Handover section images are lazy-loaded, excluded from preload
       $preloadShared = [
         'images/collage/scenery-peaks.webp',
+        'images/collage/scenery-clouds.webp',
         'images/collage/campus-horizon.webp',
+        'images/collage/campus-ridge.webp',
         'images/collage/mist-back.webp',
         'images/collage/mist-front.webp',
         'images/cutouts/headphones.webp',

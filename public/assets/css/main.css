@@ -1354,6 +1354,30 @@ html.tt-hero-pending .collage-obj-slot {
   z-index: 2;
 }
 
+.collage-sunset-clouds {
+  position: absolute;
+  height: auto;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse 84% 82% at 50% 50%, #000 58%, transparent 100%);
+  mask-image: radial-gradient(ellipse 84% 82% at 50% 50%, #000 58%, transparent 100%);
+}
+
+.collage-sunset-clouds--left {
+  left: clamp(3%, 7vw, 11%);
+  top: clamp(135px, 21vh, 240px);
+  width: clamp(210px, 23vw, 360px);
+  opacity: 0.64;
+  transform: scaleX(-1);
+  filter: hue-rotate(-26deg) saturate(0.76) brightness(0.95);
+}
+
+.collage-sunset-clouds--right {
+  right: clamp(4%, 8.5vw, 13%);
+  top: clamp(128px, 19.5vh, 225px);
+  width: clamp(240px, 27vw, 420px);
+  opacity: 0.90;
+}
+
 .collage-distant-peaks {
   position: absolute;
   left: -4%;
@@ -1363,12 +1387,12 @@ html.tt-hero-pending .collage-obj-slot {
   height: clamp(320px, 46vh, 460px);
   object-fit: cover;
   object-position: top center;
-  opacity: 0.72;
-  filter: saturate(0.92) contrast(1.04) brightness(1.06);
+  opacity: 0.80;
+  filter: saturate(1.02) contrast(1.06) brightness(1.04);
   pointer-events: none;
 }
 
-/* Plane 3: Raised Natural Cutout Volcanic Bromo Skyline inside Clipped Track */
+/* Plane 3: Raised Natural Cutout Volcanic Bromo Skyline + Indonesian Campus Hillside inside Clipped Track */
 .collage-horizon-wrap {
   position: absolute;
   inset: 0;
@@ -1389,6 +1413,19 @@ html.tt-hero-pending .collage-obj-slot {
   pointer-events: none;
   opacity: 1;
   filter: saturate(1.18) contrast(1.06) brightness(1.04);
+}
+
+.collage-campus-ridge {
+  position: absolute;
+  right: -3%;
+  bottom: clamp(22px, 4.5vh, 62px);
+  width: clamp(460px, 50vw, 780px);
+  height: auto;
+  opacity: 0.94;
+  -webkit-mask-image: linear-gradient(96deg, transparent 2%, rgba(0, 0, 0, 0.45) 16%, #000 34%, #000 100%);
+  mask-image: linear-gradient(96deg, transparent 2%, rgba(0, 0, 0, 0.45) 16%, #000 34%, #000 100%);
+  filter: saturate(0.98) contrast(1.04) brightness(0.98);
+  pointer-events: none;
 }
 
 .collage-horizon-fade {
@@ -1658,6 +1695,78 @@ html.tt-hero-pending .collage-obj-slot {
   mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 84%, transparent 100%);
   z-index: 6;
   pointer-events: none;
+}
+
+.handover-seam-scenery {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.4) 10%, #000 24%, #000 76%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.4) 10%, #000 24%, #000 76%, transparent 100%);
+  z-index: 7;
+}
+
+.handover-scenery-clouds {
+  position: absolute;
+  height: auto;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse 80% 78% at 50% 50%, #000 50%, transparent 100%);
+  mask-image: radial-gradient(ellipse 80% 78% at 50% 50%, #000 50%, transparent 100%);
+}
+
+.handover-scenery-clouds--left {
+  left: 3%;
+  top: -2%;
+  width: clamp(230px, 34vw, 500px);
+  opacity: 0.56;
+  transform: scaleX(-1);
+  filter: hue-rotate(-26deg) brightness(0.76) saturate(0.84) contrast(1.04);
+}
+
+.handover-scenery-clouds--right {
+  right: 5%;
+  top: -8%;
+  width: clamp(260px, 38vw, 560px);
+  opacity: 0.66;
+  filter: brightness(0.82) saturate(0.96) contrast(1.05);
+}
+
+.handover-scenery-peaks {
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  bottom: 6%;
+  width: 108%;
+  height: 84%;
+  object-fit: cover;
+  object-position: top center;
+  opacity: 0.76;
+  filter: brightness(0.62) contrast(1.12) saturate(1.14);
+}
+
+.handover-scenery-ridge-left {
+  position: absolute;
+  left: -5%;
+  bottom: 22%;
+  width: clamp(280px, 44vw, 620px);
+  height: auto;
+  opacity: 0.78;
+  filter: brightness(0.54) contrast(1.12) saturate(0.88);
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 56%, rgba(0, 0, 0, 0.45) 78%, transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 56%, rgba(0, 0, 0, 0.45) 78%, transparent 100%);
+}
+
+.handover-scenery-campus {
+  position: absolute;
+  right: -2%;
+  bottom: 24%;
+  width: clamp(280px, 42vw, 600px);
+  height: auto;
+  opacity: 0.90;
+  filter: brightness(0.60) contrast(1.12) saturate(0.86);
+  -webkit-mask-image: linear-gradient(96deg, transparent 2%, rgba(0, 0, 0, 0.45) 18%, #000 36%, #000 100%);
+  mask-image: linear-gradient(96deg, transparent 2%, rgba(0, 0, 0, 0.45) 18%, #000 36%, #000 100%);
 }
 
 .handover-seam-stage {
@@ -4529,6 +4638,37 @@ html.tt-hero-pending .collage-obj-slot {
     right: 2%;
   }
 
+  .collage-sunset-clouds--left {
+    left: -2%;
+    top: 230px;
+    width: 250px;
+    opacity: 0.58;
+  }
+
+  .collage-sunset-clouds--right {
+    right: -2%;
+    top: 205px;
+    width: 290px;
+    opacity: 0.84;
+  }
+
+  .collage-distant-peaks {
+    bottom: 260px;
+    height: 470px;
+    opacity: 0.80;
+  }
+
+  .collage-horizon-backdrop {
+    height: clamp(460px, 52vh, 620px);
+  }
+
+  .collage-campus-ridge {
+    right: -4%;
+    bottom: 26px;
+    width: clamp(380px, 56vw, 490px);
+    height: auto;
+  }
+
   .collage-mist-front {
     bottom: clamp(-110px, -11.5vw, -56px);
     height: clamp(175px, 28vw, 260px);
@@ -4673,13 +4813,44 @@ html.tt-hero-pending .collage-obj-slot {
     font-size: clamp(2.55rem, 13.4vw, 3.6rem);
   }
 
+  .collage-sunset-clouds--left {
+    left: -8%;
+    top: 158px;
+    width: 195px;
+    opacity: 0.56;
+  }
+
+  .collage-sunset-clouds--right {
+    right: -8%;
+    top: 146px;
+    width: 225px;
+    opacity: 0.76;
+  }
+
   .collage-distant-peaks {
     left: -12%;
     right: -12%;
     width: 124%;
-    bottom: 205px;
-    height: 245px;
-    opacity: 0.65;
+    bottom: 215px;
+    height: 255px;
+    opacity: 0.72;
+  }
+
+  .collage-campus-ridge {
+    right: -8%;
+    bottom: 44px;
+    width: 320px;
+    height: auto;
+    opacity: 0.88;
+  }
+
+  .handover-scenery-ridge-left {
+    bottom: 6%;
+  }
+
+  .handover-scenery-campus {
+    bottom: 8%;
+    width: 250px;
   }
 
   .collage-horizon-backdrop {
