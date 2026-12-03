@@ -7,29 +7,17 @@ $activityList = $recentActivities ?? [];
 
 <!-- 1. Atmospheric Mixed-Media Collage Hero -->
 <section class="collage-stage" aria-label="Panggung Pencarian Barang Kampus">
-  <!-- Plane 2: Distant Layered Alpine Ridges & Sunset Cumulus Clouds Behind Mount Bromo -->
+  <!-- Plane 2: Distant Layered Alpine Ridges Behind Mount Bromo -->
   <div class="collage-distant-peaks-wrap" aria-hidden="true">
-    <?= picture_asset('images/collage/scenery-clouds.png', '', 'collage-sunset-clouds collage-sunset-clouds--left', [
-      'decoding' => 'sync',
-      'fetchpriority' => 'high',
-    ]) ?>
-    <?= picture_asset('images/collage/scenery-clouds.png', '', 'collage-sunset-clouds collage-sunset-clouds--right', [
-      'decoding' => 'sync',
-      'fetchpriority' => 'high',
-    ]) ?>
     <?= picture_asset('images/collage/scenery-peaks.png', '', 'collage-distant-peaks', [
       'decoding' => 'sync',
       'fetchpriority' => 'high',
     ]) ?>
   </div>
 
-  <!-- Plane 3: Cutout Mount Caldera Skyline + Sunlit Indonesian Campus Ridge -->
+  <!-- Plane 3: Cutout Mount Caldera Skyline -->
   <div class="collage-horizon-wrap" aria-hidden="true">
     <?= picture_asset('images/collage/campus-horizon.png', '', 'collage-horizon-backdrop', [
-      'decoding' => 'sync',
-      'fetchpriority' => 'high',
-    ]) ?>
-    <?= picture_asset('images/collage/campus-ridge.png', '', 'collage-campus-ridge', [
       'decoding' => 'sync',
       'fetchpriority' => 'high',
     ]) ?>
@@ -169,35 +157,13 @@ $activityList = $recentActivities ?? [];
   </div>
 </section>
 
-<!-- Handover Bridge Seam: Rich Dusk Horizon, Mountain Peaks, Campus Bell Tower & Exchanging Hands -->
+<!-- Handover Bridge Seam: Rich Dusk Horizon, Halftone Sky, Clouds & Exchanging Hands -->
 <section class="handover-seam" aria-label="Serah Terima Lost and Claim Kampus">
   <?= picture_asset('images/collage/handover-clouds-bg.png', '', 'handover-clouds-bg', [
     'aria-hidden' => 'true',
     'loading'     => 'lazy',
     'decoding'    => 'async',
   ]) ?>
-  <div class="handover-seam-scenery" aria-hidden="true">
-    <?= picture_asset('images/collage/scenery-clouds.png', '', 'handover-scenery-clouds handover-scenery-clouds--left', [
-      'loading'  => 'lazy',
-      'decoding' => 'async',
-    ]) ?>
-    <?= picture_asset('images/collage/scenery-clouds.png', '', 'handover-scenery-clouds handover-scenery-clouds--right', [
-      'loading'  => 'lazy',
-      'decoding' => 'async',
-    ]) ?>
-    <?= picture_asset('images/collage/scenery-peaks.png', '', 'handover-scenery-peaks', [
-      'loading'  => 'lazy',
-      'decoding' => 'async',
-    ]) ?>
-    <?= picture_asset('images/collage/campus-horizon.png', '', 'handover-scenery-ridge-left', [
-      'loading'  => 'lazy',
-      'decoding' => 'async',
-    ]) ?>
-    <?= picture_asset('images/collage/campus-ridge.png', '', 'handover-scenery-campus', [
-      'loading'  => 'lazy',
-      'decoding' => 'async',
-    ]) ?>
-  </div>
   <div class="handover-seam-stage" data-reveal="handover">
     <?= picture_asset('images/cutouts/handover_tumbler.png', 'Dua tangan menyerahkan dan menerima tumbler sebagai simbol rekonsiliasi Lost and Found TitikTemu', 'handover-seam-img', [
       'loading'  => 'lazy',
