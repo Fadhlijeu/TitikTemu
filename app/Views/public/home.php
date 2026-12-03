@@ -102,7 +102,7 @@ $activityList = $recentActivities ?? [];
     <figure class="collage-obj-slot collage-obj-slot--iphone">
       <?= picture_asset('images/cutouts/iphone.png', '', 'collage-obj collage-obj--fav', [
         'data-parallax-depth' => '-15',
-        'data-base-rotate' => '12deg',
+        'data-base-rotate' => '-10deg',
         'decoding' => 'sync',
         'fetchpriority' => 'high',
       ]) ?>
