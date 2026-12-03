@@ -15,8 +15,8 @@
       // Preload only above-the-fold hero images (WebP format, highest priority)
       // Handover section images are lazy-loaded, excluded from preload
       $preloadShared = [
+        'images/collage/scenery-peaks.webp',
         'images/collage/campus-horizon.webp',
-        'images/collage/paper-mosaic.webp',
         'images/collage/mist-back.webp',
         'images/collage/mist-front.webp',
         'images/cutouts/headphones.webp',
