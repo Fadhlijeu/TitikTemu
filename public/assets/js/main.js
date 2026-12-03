@@ -655,12 +655,12 @@
       return;
     }
 
-    // Subpage elements inside initial viewport (<86% fold, non-handover) reveal right away; lower bands reveal on scroll
-    const immediateLine = window.innerHeight * 0.86;
+    // Elements inside the initial fold reveal immediately (including handover seam on tall screens)
+    const immediateLine = window.innerHeight * 0.92;
     const pending = [];
     targets.forEach((el) => {
       const rect = el.getBoundingClientRect();
-      if (el.getAttribute('data-reveal') !== 'handover' && rect.top <= immediateLine) {
+      if (rect.top <= immediateLine) {
         el.classList.add('is-revealed');
       } else {
         pending.push(el);
