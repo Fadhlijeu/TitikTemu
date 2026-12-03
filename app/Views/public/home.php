@@ -7,19 +7,74 @@ $activityList = $recentActivities ?? [];
 
 <!-- 1. Atmospheric Mixed-Media Collage Hero -->
 <section class="collage-stage" aria-label="Panggung Pencarian Barang Kampus">
-  <!-- Plane 3: Cutout Mount Caldera Skyline -->
+  <!-- Plane 2: Editorial Sunset Cloud Puff & Rising Compass Sun Dial Behind Caldera -->
+  <div class="collage-scenery-sky" aria-hidden="true">
+    <div class="collage-scenery-coral-cloud"></div>
+    <svg class="collage-scenery-sundial" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="ttSunGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fff8dc" stop-opacity="0.98"/>
+          <stop offset="48%" stop-color="#facc15" stop-opacity="0.88"/>
+          <stop offset="78%" stop-color="#f3b268" stop-opacity="0.45"/>
+          <stop offset="100%" stop-color="#f3b268" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <circle cx="120" cy="120" r="108" fill="url(#ttSunGlow)"/>
+      <circle cx="120" cy="120" r="68" fill="#fef08a" fill-opacity="0.92"/>
+      <circle cx="120" cy="120" r="90" stroke="#fff7d6" stroke-opacity="0.72" stroke-width="1.5" stroke-dasharray="3 9"/>
+      <g stroke="#ffffff" stroke-opacity="0.78" stroke-width="1.6" stroke-linecap="round">
+        <line x1="120" y1="18" x2="120" y2="28"/>
+        <line x1="120" y1="212" x2="120" y2="222"/>
+        <line x1="18" y1="120" x2="28" y2="120"/>
+        <line x1="212" y1="120" x2="222" y2="120"/>
+        <line x1="48" y1="48" x2="55" y2="55"/>
+        <line x1="185" y1="185" x2="192" y2="192"/>
+        <line x1="192" y1="48" x2="185" y2="55"/>
+        <line x1="55" y1="185" x2="48" y2="192"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Plane 3: Cutout Mount Caldera Skyline + Tropical Ridge Silhouette -->
   <div class="collage-horizon-wrap" aria-hidden="true">
     <?= picture_asset('images/collage/campus-horizon.png', '', 'collage-horizon-backdrop', [
       'decoding' => 'sync',
       'fetchpriority' => 'high',
     ]) ?>
+    <svg class="collage-scenery-palms" viewBox="0 0 220 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g fill="#1c2c24" fill-opacity="0.88">
+        <path d="M52 118 Q54 78 48 44 L53 44 Q60 78 58 118 Z"/>
+        <path d="M49 44 C34 38 22 45 14 54 C25 50 38 48 49 47 Z"/>
+        <path d="M50 43 C42 26 28 22 18 24 C30 30 40 36 49 44 Z"/>
+        <path d="M52 42 C56 26 70 20 82 23 C69 29 59 35 53 44 Z"/>
+        <path d="M53 45 C68 41 81 48 88 57 C77 52 64 50 52 48 Z"/>
+        <path d="M51 42 C48 25 56 14 63 11 C58 21 55 31 52 42 Z"/>
+
+        <path d="M114 118 Q116 84 110 56 L114 56 Q120 84 119 118 Z"/>
+        <path d="M111 56 C98 51 88 57 82 64 C91 61 102 59 111 59 Z"/>
+        <path d="M112 55 C106 42 94 38 86 40 C96 45 104 49 111 56 Z"/>
+        <path d="M113 55 C117 41 129 36 139 39 C128 44 120 49 114 56 Z"/>
+        <path d="M114 57 C126 54 137 60 142 67 C133 63 122 61 113 60 Z"/>
+
+        <path d="M168 118 Q170 90 165 66 L169 66 Q174 90 173 118 Z"/>
+        <path d="M166 66 C155 62 146 67 141 74 C149 71 158 69 166 69 Z"/>
+        <path d="M167 65 C163 53 173 48 184 51 C175 55 170 60 168 66 Z"/>
+        <path d="M168 67 C179 65 188 70 192 77 C184 73 175 71 167 70 Z"/>
+      </g>
+    </svg>
+    <span class="collage-ridge-stamp">POSKO • REKONSILIASI</span>
     <div class="collage-horizon-fade"></div>
   </div>
 
-  <!-- Plane 4: Soft Alpine Mist Bridge Behind Perimeter Cutouts -->
+  <!-- Plane 4: Torn Ivory-White Risograph Neo-Paper Mosaic & Mist Layers -->
   <?= picture_asset('images/collage/mist-upper-back.png', '', 'collage-mist-upper-back', [
     'aria-hidden' => 'true',
     'decoding' => 'sync',
+  ]) ?>
+  <?= picture_asset('images/collage/paper-mosaic.png', '', 'collage-paper-mosaic', [
+    'aria-hidden' => 'true',
+    'decoding' => 'sync',
+    'fetchpriority' => 'high',
   ]) ?>
   <?= picture_asset('images/collage/mist-back.png', '', 'collage-mist-back', [
     'aria-hidden' => 'true',
