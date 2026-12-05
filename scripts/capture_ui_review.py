@@ -1275,9 +1275,13 @@ def run_interactive_checks(
             time.sleep(0.2)
             p.screenshot(path=str(DEFAULT_OUT_DIR / "item_detail_desktop_expanded.png"), full_page=False)
 
-        # Returned item detail page screenshot check (for softer detail watermark inspection)
+        # Returned item detail page screenshot check (for softer detail watermark & Panel Serah Terima Pelapor inspection)
         p.goto(f"{base_url}/item.php?id=4", wait_until="networkidle")
         p.screenshot(path=str(DEFAULT_OUT_DIR / "item_returned_desktop.png"), full_page=False)
+        if p.locator("#serah-terima").count() > 0:
+            p.locator("#serah-terima").scroll_into_view_if_needed()
+            time.sleep(0.2)
+            p.screenshot(path=str(DEFAULT_OUT_DIR / "item_returned_handover_desktop.png"), full_page=False)
 
         assert not imk_errors, f"IMK UI check console/page errors: {imk_errors}"
         checks.append({

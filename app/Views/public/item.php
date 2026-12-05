@@ -116,15 +116,20 @@ $isItemHistorical = in_array((string)($report['status'] ?? ''), ['returned', 're
           <?php $isOfferClaim = ($userActiveClaim['interaction_type'] ?? 'claim') === 'found_offer'; ?>
           <div class="handover-p2p-card handover-p2p-card--ready mb-4">
             <div class="handover-p2p-head">
-              <div class="handover-p2p-head-main">
-                <div class="handover-p2p-badges">
-                  <span class="badge-tag <?= $isOfferClaim ? 'badge-type-offer' : 'badge-type-claim' ?>">
-                    <?= $isOfferClaim ? 'PENEMUAN BARANG' : 'KLAIM KEPEMILIKAN' ?>
-                  </span>
-                  <?= status_badge('handover_pending') ?>
+              <div class="handover-head-identity">
+                <div class="handover-avatar" aria-hidden="true">ST</div>
+                <div class="handover-p2p-head-main">
+                  <div class="handover-p2p-badges">
+                    <span class="badge-tag <?= $isOfferClaim ? 'badge-type-offer' : 'badge-type-claim' ?>">
+                      <?= $isOfferClaim ? 'PENEMUAN BARANG' : 'KLAIM KEPEMILIKAN' ?>
+                    </span>
+                  </div>
+                  <h2 class="handover-p2p-title">Pelapor Menyetujui &mdash; Siap Serah Terima Antar Mahasiswa</h2>
+                  <p class="small tt-muted mb-0">Koordinasikan pertemuan di kampus lewat kontak di bawah, lalu masing-masing menekan <strong>Terima Serah Terima</strong>.</p>
                 </div>
-                <h2 class="handover-p2p-title">Pelapor Menyetujui — Siap Serah Terima Antar Mahasiswa</h2>
-                <p class="small tt-muted mb-0">Koordinasikan pertemuan di lingkungan kampus melalui kontak di bawah, lalu masing-masing menekan <strong>Terima Serah Terima</strong>.</p>
+              </div>
+              <div class="handover-head-side">
+                <?= status_badge('handover_pending') ?>
               </div>
             </div>
 
@@ -418,125 +423,13 @@ $isItemHistorical = in_array((string)($report['status'] ?? ''), ['returned', 're
     <div class="surface-card-body <?= !empty($incomingList) ? 'surface-card-body--well' : '' ?>">
       <?php if (!empty($incomingList)): ?>
         <div class="d-flex flex-column gap-3">
-          <?php foreach ($incomingList as $ic): ?>
-            <?php
-            $isOffer = ($ic['interaction_type'] ?? 'claim') === 'found_offer';
-            $icStatus = (string)($ic['status'] ?? 'pending');
-            $cardModifier = $icStatus === 'handover_pending'
-                ? 'handover-p2p-card--ready'
-                : (in_array($icStatus, ['rejected', 'cancelled'], true) ? 'handover-p2p-card--rejected' : '');
-            ?>
-            <article class="handover-p2p-card <?= $cardModifier ?>">
-              <div class="handover-p2p-head">
-                <div class="handover-p2p-head-main">
-                  <div class="handover-p2p-badges">
-                    <span class="badge-tag <?= $isOffer ? 'badge-type-offer' : 'badge-type-claim' ?>">
-                      <?= $isOffer ? 'PENEMUAN BARANG' : 'KLAIM KEPEMILIKAN' ?>
-                    </span>
-                    <?= status_badge($icStatus) ?>
-                    <span class="item-card-ref">#<?= (int)$ic['id'] ?></span>
-                  </div>
-                  <div class="handover-p2p-title">
-                    <?= e($ic['claimant_name']) ?>
-                  </div>
-                  <div class="handover-p2p-meta font-mono">
-                    <span><?= format_datetime($ic['created_at']) ?></span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="handover-p2p-body">
-                <div class="handover-quote-box small tt-prose">
-                  <span class="handover-quote-kicker">Keterangan Pengajuan</span>
-                  <?= nl2br(e($ic['claim_message'])) ?>
-                </div>
-
-                <?php if (!empty($ic['evidence_path'])): ?>
-                  <div class="handover-meta-bar">
-                    <span>Lampiran Bukti: <strong><?= e($ic['evidence_name'] ?: 'Berkas Bukti') ?></strong></span>
-                    <a href="<?= asset($ic['evidence_path']) ?>" target="_blank" rel="noopener" class="btn-tt btn-tt-secondary btn-tt-sm">
-                      Lihat Lampiran &nearr;
-                    </a>
-                  </div>
-                <?php endif; ?>
-
-                <?php if ($icStatus === 'pending'): ?>
-                  <p class="small tt-muted mb-0">
-                    Setujui pengajuan jika keterangan cocok untuk membuka kontak kedua mahasiswa dan melanjutkan serah terima.
-                  </p>
-                  <form action="<?= url('/handover-respond.php') ?>" method="POST" class="handover-action-row">
-                    <?= csrf_field() ?>
-                    <input type="hidden" name="claim_id" value="<?= (int)$ic['id'] ?>">
-                    <input type="hidden" name="return_to" value="/item.php?id=<?= (int)$report['id'] ?>#serah-terima">
-                    <input
-                      type="text"
-                      name="note"
-                      class="handover-note-input"
-                      placeholder="Catatan titik ketemu di kampus atau alasan penolakan (opsional)..."
-                      maxlength="240"
-                    >
-                    <button type="submit" name="action" value="reporter_accept" class="btn-tt btn-tt-primary btn-tt-sm">
-                      Terima Pengajuan
-                    </button>
-                    <button type="submit" name="action" value="reporter_decline" class="btn-tt btn-tt-danger btn-tt-sm">
-                      Tolak Pengajuan
-                    </button>
-                  </form>
-                <?php elseif ($icStatus === 'handover_pending'): ?>
-                  <div class="handover-contact-grid">
-                    <div class="handover-contact-item">
-                      <span class="handover-contact-label">Nama Pasangan</span>
-                      <strong><?= e($ic['claimant_name']) ?></strong>
-                    </div>
-                    <div class="handover-contact-item">
-                      <span class="handover-contact-label">Email Kampus</span>
-                      <span><?= e($ic['claimant_email'] ?: '-') ?></span>
-                    </div>
-                    <div class="handover-contact-item">
-                      <span class="handover-contact-label">No. HP / WhatsApp</span>
-                      <span><?= e(($ic['claimant_phone'] ?? '') !== '' ? $ic['claimant_phone'] : 'Tidak dicantumkan') ?></span>
-                    </div>
-                  </div>
-
-                  <div class="handover-confirm-strip">
-                    <span class="handover-confirm-badge <?= !empty($ic['reporter_confirmed_at']) ? 'handover-confirm-badge--done' : '' ?>">
-                      Pelapor (Anda): <?= !empty($ic['reporter_confirmed_at']) ? 'Sudah Konfirmasi' : 'Belum Konfirmasi' ?>
-                    </span>
-                    <span class="handover-confirm-badge <?= !empty($ic['claimant_confirmed_at']) ? 'handover-confirm-badge--done' : '' ?>">
-                      <?= $isOffer ? 'Penemu' : 'Pemohon' ?>: <?= !empty($ic['claimant_confirmed_at']) ? 'Sudah Konfirmasi' : 'Belum Konfirmasi' ?>
-                    </span>
-                  </div>
-
-                  <form action="<?= url('/handover-respond.php') ?>" method="POST" class="handover-action-row">
-                    <?= csrf_field() ?>
-                    <input type="hidden" name="claim_id" value="<?= (int)$ic['id'] ?>">
-                    <input type="hidden" name="return_to" value="/item.php?id=<?= (int)$report['id'] ?>#serah-terima">
-                    <input
-                      type="text"
-                      name="note"
-                      class="handover-note-input"
-                      placeholder="Catatan singkat serah terima (opsional)..."
-                      maxlength="240"
-                    >
-                    <?php if (empty($ic['reporter_confirmed_at'])): ?>
-                      <button type="submit" name="action" value="confirm_handover" class="btn-tt btn-tt-primary btn-tt-sm">
-                        Terima Serah Terima
-                      </button>
-                    <?php else: ?>
-                      <span class="small tt-found-text fw-semibold">Menunggu pasangan mengonfirmasi...</span>
-                    <?php endif; ?>
-                    <button type="submit" name="action" value="decline_handover" class="btn-tt btn-tt-danger btn-tt-sm">
-                      Tolak Serah Terima
-                    </button>
-                  </form>
-                <?php elseif (!empty($ic['review_note'])): ?>
-                  <div class="handover-note-callout">
-                    <strong>Catatan:</strong> <?= e($ic['review_note']) ?>
-                  </div>
-                <?php endif; ?>
-              </div>
-            </article>
-          <?php endforeach; ?>
+          <?php
+          $handoverMode = 'item_incoming';
+          $returnTo = '/item.php?id=' . (int)$report['id'] . '#serah-terima';
+          foreach ($incomingList as $handoverItem) {
+              require dirname(__DIR__) . '/components/handover-card.php';
+          }
+          ?>
         </div>
       <?php else: ?>
         <div class="empty-state">

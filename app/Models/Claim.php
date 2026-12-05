@@ -60,8 +60,10 @@ class Claim
                     r.report_type, r.status as report_status, r.event_date,
                     rep_u.full_name as reporter_name, rep_u.email as reporter_email, rep_u.phone as reporter_phone,
                     cat.name as category_name, loc.name as location_name, loc.building as location_building,
+                    (SELECT image_path FROM report_images WHERE report_id = r.id ORDER BY sort_order ASC, id ASC LIMIT 1) as report_image,
                     (SELECT file_path FROM claim_evidences WHERE claim_id = c.id ORDER BY id ASC LIMIT 1) as evidence_path,
-                    (SELECT original_name FROM claim_evidences WHERE claim_id = c.id ORDER BY id ASC LIMIT 1) as evidence_name
+                    (SELECT original_name FROM claim_evidences WHERE claim_id = c.id ORDER BY id ASC LIMIT 1) as evidence_name,
+                    (SELECT mime_type FROM claim_evidences WHERE claim_id = c.id ORDER BY id ASC LIMIT 1) as evidence_mime
              FROM claims c
              JOIN reports r ON r.id = c.report_id
              JOIN users rep_u ON rep_u.id = r.user_id
@@ -84,6 +86,7 @@ class Claim
                     r.title as report_title, r.reference_code, r.report_type, r.status as report_status, r.event_date,
                     u.full_name as claimant_name, u.email as claimant_email, u.phone as claimant_phone,
                     cat.name as category_name, loc.name as location_name, loc.building as location_building,
+                    (SELECT image_path FROM report_images WHERE report_id = r.id ORDER BY sort_order ASC, id ASC LIMIT 1) as report_image,
                     (SELECT file_path FROM claim_evidences WHERE claim_id = c.id ORDER BY id ASC LIMIT 1) as evidence_path,
                     (SELECT original_name FROM claim_evidences WHERE claim_id = c.id ORDER BY id ASC LIMIT 1) as evidence_name,
                     (SELECT mime_type FROM claim_evidences WHERE claim_id = c.id ORDER BY id ASC LIMIT 1) as evidence_mime
