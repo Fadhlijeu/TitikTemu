@@ -124,65 +124,99 @@ $isItemHistorical = in_array((string)($report['status'] ?? ''), ['returned', 're
                       <?= $isOfferClaim ? 'PENEMUAN BARANG' : 'KLAIM KEPEMILIKAN' ?>
                     </span>
                   </div>
-                  <h2 class="handover-p2p-title">Pelapor Menyetujui &mdash; Siap Serah Terima Antar Mahasiswa</h2>
-                  <p class="small tt-muted mb-0">Koordinasikan pertemuan di kampus lewat kontak di bawah, lalu masing-masing menekan <strong>Terima Serah Terima</strong>.</p>
+                  <h2 class="handover-p2p-title">Pelapor Menyetujui &mdash; Siap Serah Terima</h2>
+                  <p class="small tt-muted mb-0">Koordinasikan pertemuan lewat kontak di bawah, lalu masing-masing menekan <strong>Terima Serah Terima</strong>.</p>
                 </div>
               </div>
               <div class="handover-head-side">
-                <?= status_badge('handover_pending') ?>
+                <span class="handover-status-solid-ready">
+                  <span class="handover-status-dot" aria-hidden="true"></span>
+                  Siap Serah Terima
+                </span>
               </div>
             </div>
 
             <div class="handover-p2p-body">
-              <?php if (!empty($handoverPartnerContact)): ?>
-                <div class="handover-contact-grid">
-                  <div class="handover-contact-item">
-                    <span class="handover-contact-label">Nama Pelapor</span>
-                    <strong><?= e($handoverPartnerContact['name'] ?? '-') ?></strong>
-                  </div>
-                  <div class="handover-contact-item">
-                    <span class="handover-contact-label">Email Kampus</span>
-                    <span><?= e($handoverPartnerContact['email'] ?? '-') ?></span>
-                  </div>
-                  <div class="handover-contact-item">
-                    <span class="handover-contact-label">No. HP / WhatsApp</span>
-                    <span><?= e(($handoverPartnerContact['phone'] ?? '') !== '' ? $handoverPartnerContact['phone'] : 'Tidak dicantumkan') ?></span>
+              <div class="handover-split-grid">
+                <div class="handover-narrative-col">
+                  <div class="handover-status-card">
+                    <span class="handover-quote-kicker">Status Konfirmasi</span>
+                    <div class="handover-status-row">
+                      <span>Pelapor</span>
+                      <span class="handover-confirm-pill <?= !empty($userActiveClaim['reporter_confirmed_at']) ? 'handover-confirm-pill--done' : '' ?>">
+                        <span class="handover-confirm-pill-dot" aria-hidden="true"></span>
+                        <?= !empty($userActiveClaim['reporter_confirmed_at']) ? 'Sudah Konfirmasi' : 'Belum Konfirmasi' ?>
+                      </span>
+                    </div>
+                    <div class="handover-status-row">
+                      <span><?= $isOfferClaim ? 'Penemu (Anda)' : 'Pemohon (Anda)' ?></span>
+                      <span class="handover-confirm-pill <?= !empty($userActiveClaim['claimant_confirmed_at']) ? 'handover-confirm-pill--done' : '' ?>">
+                        <span class="handover-confirm-pill-dot" aria-hidden="true"></span>
+                        <?= !empty($userActiveClaim['claimant_confirmed_at']) ? 'Sudah Konfirmasi' : 'Belum Konfirmasi' ?>
+                      </span>
+                    </div>
                   </div>
                 </div>
-              <?php endif; ?>
 
-              <div class="handover-confirm-strip">
-                <span class="handover-confirm-badge <?= !empty($userActiveClaim['reporter_confirmed_at']) ? 'handover-confirm-badge--done' : '' ?>">
-                  Pelapor: <?= !empty($userActiveClaim['reporter_confirmed_at']) ? 'Sudah Konfirmasi' : 'Belum Konfirmasi' ?>
-                </span>
-                <span class="handover-confirm-badge <?= !empty($userActiveClaim['claimant_confirmed_at']) ? 'handover-confirm-badge--done' : '' ?>">
-                  <?= $isOfferClaim ? 'Penemu (Anda)' : 'Pemohon (Anda)' ?>: <?= !empty($userActiveClaim['claimant_confirmed_at']) ? 'Sudah Konfirmasi' : 'Belum Konfirmasi' ?>
-                </span>
-              </div>
-
-              <form action="<?= url('/handover-respond.php') ?>" method="POST" class="handover-action-row">
-                <?= csrf_field() ?>
-                <input type="hidden" name="claim_id" value="<?= (int)$userActiveClaim['id'] ?>">
-                <input type="hidden" name="return_to" value="/item.php?id=<?= (int)$report['id'] ?>">
-                <input
-                  type="text"
-                  name="note"
-                  class="handover-note-input"
-                  placeholder="Catatan singkat serah terima (opsional)..."
-                  maxlength="240"
-                >
-                <?php if (empty($userActiveClaim['claimant_confirmed_at'])): ?>
-                  <button type="submit" name="action" value="confirm_handover" class="btn-tt btn-tt-primary btn-tt-sm">
-                    Terima Serah Terima
-                  </button>
-                <?php else: ?>
-                  <span class="small tt-found-text fw-semibold">Menunggu pelapor mengonfirmasi...</span>
+                <?php if (!empty($handoverPartnerContact)): ?>
+                  <div class="handover-side-col">
+                    <div class="handover-contact-card">
+                      <div class="handover-contact-top">
+                        <div class="handover-contact-item">
+                          <span class="handover-contact-label">Nama Pelapor</span>
+                          <strong class="handover-contact-text"><?= e($handoverPartnerContact['name'] ?? '-') ?></strong>
+                        </div>
+                        <div class="handover-contact-item">
+                          <span class="handover-contact-label">Email Kampus</span>
+                          <div class="handover-contact-value-row">
+                            <span class="handover-contact-text"><?= e($handoverPartnerContact['email'] ?? '-') ?></span>
+                            <?php if (!empty($handoverPartnerContact['email'])): ?>
+                              <button type="button" class="handover-copy-btn" data-copy-text="<?= e($handoverPartnerContact['email']) ?>" aria-label="Salin email pelapor" title="Salin email">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                              </button>
+                            <?php endif; ?>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="handover-contact-item">
+                        <span class="handover-contact-label">No. HP / WhatsApp</span>
+                        <div class="handover-contact-value-row">
+                          <strong class="handover-contact-text font-mono"><?= e(($handoverPartnerContact['phone'] ?? '') !== '' ? $handoverPartnerContact['phone'] : 'Tidak dicantumkan') ?></strong>
+                          <?php if (!empty($handoverPartnerContact['phone'])): ?>
+                            <button type="button" class="handover-copy-btn" data-copy-text="<?= e($handoverPartnerContact['phone']) ?>" aria-label="Salin nomor WhatsApp pelapor" title="Salin nomor WhatsApp">
+                              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                            </button>
+                          <?php endif; ?>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 <?php endif; ?>
-                <button type="submit" name="action" value="decline_handover" class="btn-tt btn-tt-danger btn-tt-sm">
-                  Tolak Serah Terima
-                </button>
-              </form>
+              </div>
             </div>
+
+            <form action="<?= url('/handover-respond.php') ?>" method="POST" class="handover-action-row">
+              <?= csrf_field() ?>
+              <input type="hidden" name="claim_id" value="<?= (int)$userActiveClaim['id'] ?>">
+              <input type="hidden" name="return_to" value="/item.php?id=<?= (int)$report['id'] ?>">
+              <input
+                type="text"
+                name="note"
+                class="handover-note-input"
+                placeholder="Catatan singkat serah terima (opsional)..."
+                maxlength="240"
+              >
+              <?php if (empty($userActiveClaim['claimant_confirmed_at'])): ?>
+                <button type="submit" name="action" value="confirm_handover" class="btn-tt btn-tt-navy btn-tt-sm">
+                  Terima Serah Terima
+                </button>
+              <?php else: ?>
+                <span class="small tt-found-text fw-semibold">Menunggu pelapor mengonfirmasi...</span>
+              <?php endif; ?>
+              <button type="submit" name="action" value="decline_handover" class="btn-tt btn-tt-rose-outline btn-tt-sm">
+                Tolak Serah Terima
+              </button>
+            </form>
           </div>
         <?php elseif (empty($isOwner) && $userActiveClaim && $userClaimStatus === 'approved'): ?>
           <div class="callout-box callout-box--success mb-4">

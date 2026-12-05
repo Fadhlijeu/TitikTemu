@@ -1558,7 +1558,11 @@ class E2ERunner:
                 },
             )
             siti_half = siti.get(f"/item.php?id={lost_id}")
-            assert "Pelapor: Sudah Konfirmasi" in siti_half.text and "Siap Serah Terima" in siti_half.text
+            assert re.search(
+                r"Pelapor</span>\s*<span[^>]*>\s*(?:<span[^>]*></span>\s*)?Sudah Konfirmasi",
+                siti_half.text,
+                re.DOTALL,
+            ) and "Siap Serah Terima" in siti_half.text
 
             # Second party confirms -> completes P2P without any admin action
             siti.post_form(

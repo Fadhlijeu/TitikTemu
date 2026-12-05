@@ -417,6 +417,45 @@
   }
 
   /* ------------------------------------------------------------------------
+   * 4d. Copy-to-Clipboard Utility (Handover Ref & Partner Contact)
+   * --------------------------------------------------------------------- */
+  function initCopyButtons() {
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-copy-text]');
+      if (!btn) return;
+      const text = btn.getAttribute('data-copy-text') || '';
+      if (!text) return;
+
+      const markCopied = () => {
+        btn.classList.add('is-copied');
+        clearTimeout(btn._copyTimer);
+        btn._copyTimer = setTimeout(() => {
+          btn.classList.remove('is-copied');
+        }, 1600);
+      };
+
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(text).then(markCopied).catch(() => {});
+      } else {
+        const tmp = document.createElement('textarea');
+        tmp.value = text;
+        tmp.setAttribute('readonly', '');
+        tmp.style.position = 'fixed';
+        tmp.style.opacity = '0';
+        document.body.appendChild(tmp);
+        tmp.select();
+        try {
+          document.execCommand('copy');
+          markCopied();
+        } catch (_) {
+          // Ignore clipboard refusal
+        }
+        document.body.removeChild(tmp);
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
    * 5. Item Gallery Thumbnail Switcher
    * --------------------------------------------------------------------- */
   function initGallerySwitcher() {
@@ -1014,6 +1053,7 @@
     initDiscoveryTabs();
     initPopovers();
     initMatchDeskSheet();
+    initCopyButtons();
     initFilterDrawers();
     initGallerySwitcher();
     initUploadPreviews();
