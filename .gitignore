@@ -1,14 +1,43 @@
+# Dependencies, build artifacts & caches
 node_modules/
 dist/
 build/
+coverage/
+__pycache__/
+*.py[cod]
+
+# Environment, IDE & OS files
 .env
 .env.local
+.env.*.local
 *.log
 .DS_Store
-coverage/
+Thumbs.db
 .vscode/
+.idea/
+
+# Local AI, workflow & planning notes (non-runtime)
+.impeccable/
+.kilo/
+workflows/
+AGENT_NOTICE.md
 AKUN_DEMO_LOKAL.md
+DESIGN.md
+PRODUCT.md
+delete.after.md
+progress.md
+project.md
 *.local.md
+
+# Documentation, tests, dev scripts & local helpers (non-runtime)
+docs/
+tests/
+scripts/
+start.bat
+
+# Runtime-generated uploads & logs (created automatically by UploadStorage / docker init)
+storage/
+public/uploads/
 
 # Disabled Campus Map module (parked / excluded)
 public/map.php
@@ -21,6 +50,4 @@ app/Services/CampusMapSeeder.php
 app/Views/public/map.php
 database/campus_map_data.php
 database/migrations/*campus_map*
-docs/CAMPUS_MAP_ARCHITECTURE.md
-docs/ui-review/campus_map_*.png
 map.md
