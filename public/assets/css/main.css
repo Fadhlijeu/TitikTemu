@@ -3599,11 +3599,15 @@ html.tt-hero-pending .collage-obj-slot {
 
 .match-card-thumb-link {
   flex-shrink: 0;
-  width: 72px;
-  height: 72px;
+  width: 76px;
+  height: 76px;
   border-radius: var(--tt-radius-sm);
   border: 1px solid #cbd5e1;
-  background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
+  background:
+    radial-gradient(rgba(11, 19, 36, 0.06) 1px, transparent 1px),
+    linear-gradient(145deg, #eef3fc 0%, #f8fafc 100%);
+  background-size: 6px 6px, 100% 100%;
+  padding: 5px;
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -3613,14 +3617,19 @@ html.tt-hero-pending .collage-obj-slot {
 .match-card-thumb-link picture {
   width: 100%;
   height: 100%;
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .match-card-thumb {
+  max-width: 100%;
+  max-height: 100%;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
+  filter: drop-shadow(0 3px 5px rgba(11, 19, 36, 0.16));
 }
 
 .match-card-info {
@@ -5689,7 +5698,7 @@ html.tt-hero-pending .collage-obj-slot {
 
 .handover-status-tiles {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
   gap: 0.5rem;
 }
 
@@ -5697,11 +5706,11 @@ html.tt-hero-pending .collage-obj-slot {
   background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
   border: 1px solid #cbd5e1;
   border-radius: 8px;
-  padding: 0.5rem 0.68rem;
+  padding: 0.48rem 0.68rem;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.36rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
   min-width: 0;
   font-size: 0.8rem;
   font-weight: 700;

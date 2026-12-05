@@ -8,9 +8,37 @@ use PDO;
 
 class Claim
 {
+    private static bool $schemaRetriedOnce = false;
+
     private static function rowLockClause(PDO $db): string
     {
         return $db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql' ? ' FOR UPDATE' : '';
+    }
+
+    private static function logInternalError(string $context, \Throwable $e): void
+    {
+        $line = '[' . date('Y-m-d H:i:s') . '] [' . $context . '] ' . $e->getMessage();
+        error_log($line);
+        $logDir = dirname(__DIR__, 2) . '/storage/logs';
+        if (!is_dir($logDir)) {
+            @mkdir($logDir, 0775, true);
+        }
+        if (is_dir($logDir) && is_writable($logDir)) {
+            @file_put_contents($logDir . '/app.log', $line . PHP_EOL, FILE_APPEND);
+        }
+    }
+
+    private static function shouldHealAndRetrySchema(\Throwable $e, PDO $db): bool
+    {
+        if (self::$schemaRetriedOnce || !($e instanceof \PDOException)) {
+            return false;
+        }
+        if (!preg_match('/interaction_type|handover_pending|reporter_confirmed_at|claimant_confirmed_at|42S22|1054|1265|Data truncated/i', $e->getMessage())) {
+            return false;
+        }
+        Database::ensureP2PSchema($db);
+        self::$schemaRetriedOnce = true;
+        return true;
     }
 
     public static function findById(int $id): ?array
@@ -424,7 +452,16 @@ class Claim
             if ($storedEvidencePath !== null) {
                 UploadStorage::deleteStoredFile($storedEvidencePath);
             }
-            error_log('[TitikTemu Claim Submit Error] ' . $e->getMessage());
+            self::logInternalError('TitikTemu Claim Submit Error', $e);
+
+            if (self::shouldHealAndRetrySchema($e, $db)) {
+                try {
+                    return self::submitInteraction($interactionType, $reportId, $actorId, $message, $relatedReportId, $evidenceFile);
+                } finally {
+                    self::$schemaRetriedOnce = false;
+                }
+            }
+
             return ['ok' => false, 'claim_id' => null, 'error' => 'Gagal memproses pengajuan. Silakan coba kembali.'];
         }
     }
@@ -553,7 +590,14 @@ class Claim
             if ($db->inTransaction()) {
                 $db->rollBack();
             }
-            error_log('[TitikTemu Reporter Accept Error] ' . $e->getMessage());
+            self::logInternalError('TitikTemu Reporter Accept Error', $e);
+            if (self::shouldHealAndRetrySchema($e, $db)) {
+                try {
+                    return self::reporterAccept($claimId, $reporterId, $note);
+                } finally {
+                    self::$schemaRetriedOnce = false;
+                }
+            }
             return ['ok' => false, 'error' => 'Gagal memproses persetujuan serah terima.'];
         }
     }
@@ -696,7 +740,14 @@ class Claim
             if ($db->inTransaction()) {
                 $db->rollBack();
             }
-            error_log('[TitikTemu Confirm Handover Error] ' . $e->getMessage());
+            self::logInternalError('TitikTemu Confirm Handover Error', $e);
+            if (self::shouldHealAndRetrySchema($e, $db)) {
+                try {
+                    return self::confirmHandover($claimId, $actorId, $note);
+                } finally {
+                    self::$schemaRetriedOnce = false;
+                }
+            }
             return ['ok' => false, 'completed' => false, 'error' => 'Gagal mencatat konfirmasi serah terima.'];
         }
     }

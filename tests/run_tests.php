@@ -1291,6 +1291,58 @@ class TestSuite
             "active_total={$statsNow['active_total']}, active_found={$statsNow['active_found']}, total={$statsNow['total']}, sorted=" . ($incomingIsNewestFirst ? 'true' : 'false')
         );
 
+        // TC-44: Legacy MySQL volume auto-migration (Railway upgrade resilience)
+        $cfg = require dirname(__DIR__) . '/config/database.php';
+        $healVerified = false;
+        $healDetail = 'skipped';
+        try {
+            $rootPdo = new PDO(
+                sprintf('mysql:host=%s;port=%d;charset=%s', $cfg['host'], $cfg['port'], $cfg['charset']),
+                $cfg['username'],
+                $cfg['password'],
+                [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]
+            );
+            $tmpDb = 'titiktemu_legacy_mig_test';
+            $rootPdo->exec("DROP DATABASE IF EXISTS `{$tmpDb}`");
+            $rootPdo->exec("CREATE DATABASE `{$tmpDb}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+            $rootPdo->exec("USE `{$tmpDb}`");
+            $schemaSql = preg_replace('/^(CREATE DATABASE|USE) .*$/mi', '', file_get_contents(dirname(__DIR__) . '/database/titiktemu.sql'));
+            $rootPdo->exec($schemaSql);
+            // Roll back claims table to pre-rebuild legacy Railway state (missing P2P columns & handover_pending enum)
+            $rootPdo->exec('ALTER TABLE claims DROP COLUMN interaction_type, DROP COLUMN reporter_confirmed_at, DROP COLUMN claimant_confirmed_at');
+            $rootPdo->exec("ALTER TABLE claims MODIFY COLUMN status ENUM('pending', 'approved', 'rejected', 'cancelled') NOT NULL DEFAULT 'pending'");
+
+            $refProp = new \ReflectionProperty(Database::class, 'p2pSchemaEnsured');
+            $refProp->setValue(null, false);
+            Database::setConnection($rootPdo);
+
+            $healClaim = Claim::submit(1, 2, 'Test pengajuan otomatis pada volume database Railway sebelum migrasi manual.');
+            $healAccept = !empty($healClaim['ok']) ? Claim::reporterAccept((int)$healClaim['claim_id'], 3) : ['ok' => false];
+            $healedCols = array_column($rootPdo->query('SHOW COLUMNS FROM claims')->fetchAll(), 'Type', 'Field');
+
+            $healVerified = !empty($healClaim['ok']) && !empty($healAccept['ok'])
+                && isset($healedCols['interaction_type'], $healedCols['reporter_confirmed_at'], $healedCols['claimant_confirmed_at'])
+                && str_contains((string)($healedCols['status'] ?? ''), 'handover_pending');
+            $healDetail = 'claimOk=' . (!empty($healClaim['ok']) ? 'true' : 'false')
+                . ', acceptOk=' . (!empty($healAccept['ok']) ? 'true' : 'false');
+
+            $rootPdo->exec("DROP DATABASE IF EXISTS `{$tmpDb}`");
+        } catch (\Throwable $tc44Err) {
+            $healDetail = 'error: ' . $tc44Err->getMessage();
+        } finally {
+            Database::setConnection($this->pdo);
+            $refProp = new \ReflectionProperty(Database::class, 'p2pSchemaEnsured');
+            $refProp->setValue(null, false);
+        }
+
+        $this->assert(
+            'TC-44',
+            'Legacy MySQL claims table auto-migrates interaction_type, confirmed_at & handover_pending on submit',
+            $healVerified,
+            'claimOk=true, acceptOk=true & P2P columns restored',
+            $healDetail
+        );
+
         // Summary
         echo "\n============================================================\n";
         echo " Test Summary: {$this->passed} Passed, {$this->failed} Failed\n";

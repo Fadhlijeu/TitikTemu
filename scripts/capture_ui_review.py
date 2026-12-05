@@ -1227,6 +1227,10 @@ def run_interactive_checks(
             f"Lost items must be hidden when Temuan tab is active: {found_tab_state}"
         )
         p.locator("[data-tab-scope] [data-filter-tab='all']").first.click()
+        if p.locator(".match-card-list").count() > 0:
+            p.locator(".match-card-list").first.scroll_into_view_if_needed()
+            time.sleep(0.2)
+            p.screenshot(path=str(DEFAULT_OUT_DIR / "dashboard_matches_desktop.png"), full_page=False)
 
         # Item Detail: Equal-height Photo & Detail cards + Expandable Rekomendasi Pencocokan Desk Sheet w/ thumbs
         p.set_viewport_size({"width": 1280, "height": 900})
@@ -1314,16 +1318,18 @@ def run_interactive_checks(
                 return rows.map(r => {
                     const rr = r.getBoundingClientRect();
                     const pill = r.querySelector('.handover-confirm-pill')?.getBoundingClientRect();
+                    const role = r.firstElementChild?.getBoundingClientRect();
                     return {
                         rowLeft: rr.left, rowRight: rr.right,
                         pillLeft: pill ? pill.left : null, pillRight: pill ? pill.right : null,
+                        sideBySide: (pill && role) ? (pill.left >= role.right - 1 && Math.abs((pill.top + pill.height / 2) - (role.top + role.height / 2)) < 12) : false,
                         fits: pill ? (pill.right <= rr.right + 1 && pill.left >= rr.left - 1) : true,
                     };
                 });
             }"""
         )
-        assert tile_check and all(t["fits"] for t in tile_check), (
-            f"Confirmation pill overflowed tile inside .item-detail-main: {tile_check}"
+        assert tile_check and all(t["fits"] and t["sideBySide"] for t in tile_check), (
+            f"Confirmation pill overflowed or not side-by-side inside .item-detail-main: {tile_check}"
         )
         cl_p.screenshot(path=str(DEFAULT_OUT_DIR / "item_claimant_handover_desktop.png"), full_page=False)
         cl_ctx.close()
