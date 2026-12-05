@@ -5379,8 +5379,7 @@ html.tt-hero-pending .collage-obj-slot {
 .handover-p2p-card {
   position: relative;
   background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-  border: 1px solid #cbd5e1;
-  border-left: 4px solid var(--tt-cobalt);
+  border: 1.5px solid #cbd5e1;
   border-radius: 12px;
   display: flex;
   flex-direction: column;
@@ -5390,11 +5389,42 @@ html.tt-hero-pending .collage-obj-slot {
               inset 0 1px 0 #ffffff;
 }
 
-.handover-p2p-card--pending  { border-left-color: #d97706; }
-.handover-p2p-card--ready    { border-left-color: #0d9488; border-color: #99d5cb; border-left-width: 4px; }
-.handover-p2p-card--approved { border-left-color: #15803d; }
-.handover-p2p-card--rejected { border-left-color: #dc2626; }
-.handover-p2p-card--cancelled { border-left-color: #64748b; }
+.handover-p2p-card--pending {
+  background: linear-gradient(180deg, #ffffff 0%, #fffdf6 100%);
+  border-color: #f6c967;
+  box-shadow: 0 2px 0 #f3d285,
+              0 6px 14px -6px rgba(180, 83, 9, 0.1),
+              inset 0 1px 0 #ffffff;
+}
+
+.handover-p2p-card--ready {
+  background: linear-gradient(180deg, #ffffff 0%, #f2fbf7 100%);
+  border-color: #6ee7b7;
+  box-shadow: 0 2px 0 #86efac,
+              0 6px 14px -6px rgba(5, 150, 105, 0.12),
+              inset 0 1px 0 #ffffff;
+}
+
+.handover-p2p-card--approved {
+  background: linear-gradient(180deg, #ffffff 0%, #f3fdf6 100%);
+  border-color: #86efac;
+  box-shadow: 0 2px 0 #a7f3d0,
+              0 6px 14px -6px rgba(21, 128, 61, 0.1),
+              inset 0 1px 0 #ffffff;
+}
+
+.handover-p2p-card--rejected {
+  background: linear-gradient(180deg, #ffffff 0%, #fff7f7 100%);
+  border-color: #fca5a5;
+  box-shadow: 0 2px 0 #fecaca,
+              0 6px 14px -6px rgba(185, 28, 28, 0.08),
+              inset 0 1px 0 #ffffff;
+}
+
+.handover-p2p-card--cancelled {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border-color: #cbd5e1;
+}
 
 .handover-p2p-head {
   display: flex;
@@ -5407,9 +5437,24 @@ html.tt-hero-pending .collage-obj-slot {
   border-bottom: 1px solid #e2e8f0;
 }
 
+.handover-p2p-card--pending .handover-p2p-head {
+  background: linear-gradient(180deg, #fffef8 0%, #fef3c7 100%);
+  border-bottom-color: #fde68a;
+}
+
 .handover-p2p-card--ready .handover-p2p-head {
-  background: linear-gradient(180deg, #f0fdf9 0%, #e1f7ef 100%);
-  border-bottom-color: #b7ebd9;
+  background: linear-gradient(180deg, #f0fdf9 0%, #dcfce7 100%);
+  border-bottom-color: #a7f3d0;
+}
+
+.handover-p2p-card--approved .handover-p2p-head {
+  background: linear-gradient(180deg, #f6fef9 0%, #dcfce7 100%);
+  border-bottom-color: #bbf7d0;
+}
+
+.handover-p2p-card--rejected .handover-p2p-head {
+  background: linear-gradient(180deg, #fffafa 0%, #fee2e2 100%);
+  border-bottom-color: #fecaca;
 }
 
 .handover-p2p-head--claims {
@@ -5595,7 +5640,8 @@ html.tt-hero-pending .collage-obj-slot {
   align-items: start;
 }
 
-.handover-split-grid--single {
+.handover-split-grid--single,
+.item-detail-main .handover-split-grid {
   grid-template-columns: minmax(0, 1fr);
 }
 
@@ -5610,7 +5656,6 @@ html.tt-hero-pending .collage-obj-slot {
 .handover-quote-box {
   background: #f8fafc;
   border: 1px solid #dce4ef;
-  border-left: 3px solid var(--tt-cobalt);
   border-radius: 9px;
   padding: 0.68rem 0.88rem;
   color: #0f172a;
@@ -5652,11 +5697,12 @@ html.tt-hero-pending .collage-obj-slot {
   background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
   border: 1px solid #cbd5e1;
   border-radius: 8px;
-  padding: 0.48rem 0.65rem;
+  padding: 0.5rem 0.68rem;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.36rem;
+  min-width: 0;
   font-size: 0.8rem;
   font-weight: 700;
   color: #0f172a;

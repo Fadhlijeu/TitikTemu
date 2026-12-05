@@ -1302,6 +1302,32 @@ def run_interactive_checks(
                 siti_p.screenshot(path=str(DEFAULT_OUT_DIR / "handover_pending_skeuomorph_desktop.png"), full_page=False)
         siti_ctx.close()
 
+        # Verify claimant view inside .item-detail-main on /item.php?id=3 has zero overlapping confirmation pills
+        cl_ctx = browser.new_context(viewport={"width": 1280, "height": 900})
+        cl_p = cl_ctx.new_page()
+        login_page(cl_p, base_url, "student@titiktemu.test", "student123")
+        cl_p.goto(f"{base_url}/item.php?id=3", wait_until="networkidle")
+        tile_check = cl_p.evaluate(
+            """() => {
+                const rows = Array.from(document.querySelectorAll('.item-detail-main .handover-status-row'));
+                if (!rows.length) return null;
+                return rows.map(r => {
+                    const rr = r.getBoundingClientRect();
+                    const pill = r.querySelector('.handover-confirm-pill')?.getBoundingClientRect();
+                    return {
+                        rowLeft: rr.left, rowRight: rr.right,
+                        pillLeft: pill ? pill.left : null, pillRight: pill ? pill.right : null,
+                        fits: pill ? (pill.right <= rr.right + 1 && pill.left >= rr.left - 1) : true,
+                    };
+                });
+            }"""
+        )
+        assert tile_check and all(t["fits"] for t in tile_check), (
+            f"Confirmation pill overflowed tile inside .item-detail-main: {tile_check}"
+        )
+        cl_p.screenshot(path=str(DEFAULT_OUT_DIR / "item_claimant_handover_desktop.png"), full_page=False)
+        cl_ctx.close()
+
         assert not imk_errors, f"IMK UI check console/page errors: {imk_errors}"
         checks.append({
             "name": "imk_ui_polish_and_interactions",
