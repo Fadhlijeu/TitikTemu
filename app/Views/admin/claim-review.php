@@ -1,24 +1,25 @@
 <?php
 $competingCount = (int)($competingPendingCount ?? 0);
+$isActiveReviewable = in_array($claim['status'] ?? '', ['pending', 'handover_pending'], true);
 ?>
 
 <div class="page-header-actions">
   <div>
     <a href="<?= url('/admin/claims.php') ?>" class="btn-tt btn-tt-secondary btn-tt-sm mb-2">
-      &larr; Kembali ke Daftar Klaim
+      &larr; Kembali ke Daftar Serah Terima
     </a>
-    <h1 class="h3 fw-bold font-display mb-1">Verifikasi Bukti Klaim #<?= (int)$claim['id'] ?></h1>
-    <p class="tt-muted small mb-0">Bandingkan ciri khusus barang temuan dengan penjelasan, laporan kehilangan tertaut, dan dokumen bukti pemohon.</p>
+    <h1 class="h3 fw-bold font-display mb-1">Moderasi Pengajuan #<?= (int)$claim['id'] ?></h1>
+    <p class="tt-muted small mb-0">Serah terima berjalan langsung antar mahasiswa; Admin tetap dapat meninjau atau membantu penyelesaian bila dibutuhkan.</p>
   </div>
   <div>
     <?= status_badge((string)$claim['status']) ?>
   </div>
 </div>
 
-<?php if ($claim['status'] === 'pending' && $competingCount > 0): ?>
+<?php if ($isActiveReviewable && $competingCount > 0): ?>
   <div class="callout-box callout-box--warning mb-4" role="status">
     <div class="small">
-      <strong>Perhatian Klaim Bersaing:</strong> Terdapat <strong><?= $competingCount ?> pengajuan klaim bersaing</strong> lainnya yang masih berstatus pending pada barang ini. Menyetujui klaim ini akan otomatis menolak klaim bersaing tersebut dan memberi notifikasi kepada masing-masing pengaju.
+      <strong>Perhatian Klaim Bersaing:</strong> Terdapat <strong><?= $competingCount ?> pengajuan aktif bersaing</strong> lainnya pada barang ini. Menyelesaikan pengajuan ini akan otomatis menolak pengajuan bersaing lainnya dan memberi notifikasi kepada masing-masing mahasiswa.
     </div>
   </div>
 <?php endif; ?>
@@ -139,47 +140,56 @@ $competingCount = (int)($competingPendingCount ?? 0);
     </section>
   </div>
 
-  <!-- Right Column: Verification Decision Panel -->
+  <!-- Right Column: Optional Admin Moderation Panel -->
   <div class="admin-sticky-aside">
     <section class="surface-card">
       <div class="surface-card-header">
-        <h2 class="surface-card-title font-display">Keputusan Administrator</h2>
+        <h2 class="surface-card-title font-display">Moderasi Opsional Admin</h2>
       </div>
       <div class="surface-card-body">
-        <?php if ($claim['status'] === 'pending'): ?>
+        <div class="handover-confirm-strip mb-3">
+          <span class="handover-confirm-badge <?= !empty($claim['reporter_confirmed_at']) ? 'handover-confirm-badge--done' : '' ?>">
+            Pelapor: <?= !empty($claim['reporter_confirmed_at']) ? 'Sudah Konfirmasi' : 'Belum Konfirmasi' ?>
+          </span>
+          <span class="handover-confirm-badge <?= !empty($claim['claimant_confirmed_at']) ? 'handover-confirm-badge--done' : '' ?>">
+            Pasangan: <?= !empty($claim['claimant_confirmed_at']) ? 'Sudah Konfirmasi' : 'Belum Konfirmasi' ?>
+          </span>
+        </div>
+
+        <?php if ($isActiveReviewable): ?>
           <p class="tt-muted small mb-3">
-            Persetujuan klaim mengeksekusi <strong>transaksi atomik</strong>: menandai barang temuan sebagai <em>returned</em>, menandai laporan kehilangan tertaut (jika ada) sebagai <em>resolved</em>, dan menolak klaim bersaing lainnya secara otomatis.
+            Dalam alur standar, pelapor &amp; mahasiswa pasangan memverifikasi serah terima secara mandiri. Tombol ini opsional jika admin perlu membantu penyelesaian kasus secara langsung.
           </p>
 
           <form
             action="<?= url('/admin/claim-verify.php') ?>"
             method="POST"
             class="mb-4 pb-4 border-bottom"
-            data-confirm="Setujui klaim #<?= (int)$claim['id'] ?> dan tandai barang telah diserahkan kepada pemohon sah?"
-            data-confirm-title="Setujui Klaim Kepemilikan"
-            data-confirm-ok="Ya, Setujui Klaim"
+            data-confirm="Selesaikan pengajuan #<?= (int)$claim['id'] ?> dan tandai laporan terkait selesai?"
+            data-confirm-title="Selesaikan Serah Terima"
+            data-confirm-ok="Ya, Selesaikan"
           >
             <?= csrf_field() ?>
             <input type="hidden" name="claim_id" value="<?= (int)$claim['id'] ?>">
             <input type="hidden" name="action" value="approve">
 
             <div class="mb-3">
-              <label class="form-label-modern" for="claim-approve-note">Catatan Persetujuan (Opsional)</label>
-              <textarea id="claim-approve-note" name="note" rows="2" class="form-control-modern" placeholder="Misal: Ciri stiker dan nomor seri cocok dengan fisik barang di pos satpam..."></textarea>
+              <label class="form-label-modern" for="claim-approve-note">Catatan Penyelesaian (Opsional)</label>
+              <textarea id="claim-approve-note" name="note" rows="2" class="form-control-modern" placeholder="Misal: Ciri khusus cocok saat verifikasi serah terima antar mahasiswa..."></textarea>
             </div>
 
             <button type="submit" class="btn-tt btn-tt-primary w-100">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
-              Setujui Klaim &amp; Serahkan Barang
+              Selesaikan Pengajuan Ini
             </button>
           </form>
 
           <form
             action="<?= url('/admin/claim-verify.php') ?>"
             method="POST"
-            data-confirm="Tolak pengajuan klaim #<?= (int)$claim['id'] ?>? Alasan penolakan akan dikirimkan ke pemohon."
-            data-confirm-title="Tolak Klaim Kepemilikan"
-            data-confirm-ok="Ya, Tolak Klaim"
+            data-confirm="Tolak pengajuan #<?= (int)$claim['id'] ?>? Alasan penolakan akan dikirimkan ke mahasiswa pengaju."
+            data-confirm-title="Tolak Pengajuan"
+            data-confirm-ok="Ya, Tolak"
             data-confirm-variant="danger"
           >
             <?= csrf_field() ?>
@@ -188,11 +198,11 @@ $competingCount = (int)($competingPendingCount ?? 0);
 
             <div class="mb-3">
               <label class="form-label-modern tt-lost-text" for="claim-reject-note">Alasan Penolakan (Wajib Diisi) *</label>
-              <textarea id="claim-reject-note" name="note" rows="2" class="form-control-modern" placeholder="Jelaskan alasan mengapa bukti klaim belum sesuai..." required></textarea>
+              <textarea id="claim-reject-note" name="note" rows="2" class="form-control-modern" placeholder="Jelaskan alasan penolakan pengajuan..." required></textarea>
             </div>
 
             <button type="submit" class="btn-tt btn-tt-danger w-100">
-              Tolak Pengajuan Klaim
+              Tolak Pengajuan
             </button>
           </form>
         <?php else: ?>

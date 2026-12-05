@@ -26,6 +26,7 @@ class DashboardController
         $lostReports = Report::getByUser($userId, 'lost');
         $foundReports = Report::getByUser($userId, 'found');
         $claims = Claim::getByClaimantId($userId);
+        $incomingHandovers = Claim::getIncomingForReporter($userId);
         $notifications = Notification::getForUser($userId, 15);
         $unreadNotificationCount = Notification::unreadCount($userId);
 
@@ -44,6 +45,7 @@ class DashboardController
             'lostReports'             => $lostReports,
             'foundReports'            => $foundReports,
             'claims'                  => $claims,
+            'incomingHandovers'       => $incomingHandovers,
             'notifications'           => $notifications,
             'unreadNotificationCount' => $unreadNotificationCount,
             'matchSuggestions'        => $matchSuggestions,

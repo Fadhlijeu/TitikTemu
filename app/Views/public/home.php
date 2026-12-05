@@ -123,7 +123,7 @@ $activityList = $recentActivities ?? [];
     </div>
 
     <p class="collage-lead hero-lead">
-      Temukan kembali yang berharga di kampus &mdash; ciri khusus rahasia terlindungi hingga serah terima di posko.
+      Temukan kembali yang berharga di kampus &mdash; koordinasi langsung antar mahasiswa dengan ciri khusus rahasia yang terlindungi.
     </p>
 
     <div class="collage-action-deck">
@@ -196,7 +196,7 @@ $activityList = $recentActivities ?? [];
       </div>
       <div>
         <div class="stat-tile-val"><?= (int)($stats['found'] ?? 0) ?></div>
-        <div class="stat-tile-lbl">Barang di Posko</div>
+        <div class="stat-tile-lbl">Barang Temuan Aktif</div>
       </div>
     </div>
 
@@ -215,8 +215,8 @@ $activityList = $recentActivities ?? [];
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
       </div>
       <div>
-        <div class="stat-tile-val">Rektorat Lt. 1</div>
-        <div class="stat-tile-lbl">Posko Satpam 24/7</div>
+        <div class="stat-tile-val">Antar Mahasiswa</div>
+        <div class="stat-tile-lbl">Serah Terima Kampus</div>
       </div>
     </div>
   </div>
@@ -231,7 +231,7 @@ $activityList = $recentActivities ?? [];
       <div>
         <h2 class="section-heading">Mozaik Barang Hilang &amp; Temuan</h2>
         <p class="section-subheading">
-          Arsip visual benda nyata yang dilaporkan mahasiswa dan petugas posko kampus.
+          Arsip visual benda nyata yang dilaporkan sesama mahasiswa di lingkungan kampus.
         </p>
       </div>
 
@@ -293,10 +293,10 @@ $activityList = $recentActivities ?? [];
       </div>
 
       <div class="protocol-card-head">
-        <span class="protocol-eyebrow">Protokol Keamanan Klaim</span>
-        <h2 class="h3 fw-bold mb-1 font-display">Protokol Verifikasi Bukti Rahasia</h2>
+        <span class="protocol-eyebrow">Protokol Serah Terima Antar Mahasiswa</span>
+        <h2 class="h3 fw-bold mb-1 font-display">Protokol Verifikasi Ciri Rahasia</h2>
         <p class="protocol-card-lead mb-0">
-          Pengamanan berlapis agar barang hanya kembali ke pemilik asli, bukan pengaku sepihak.
+          Koordinasi langsung antar sesama mahasiswa dengan perlindungan ciri khusus agar barang kembali ke pemilik sah.
         </p>
       </div>
 
@@ -305,21 +305,21 @@ $activityList = $recentActivities ?? [];
           <span class="protocol-step-badge protocol-step-badge--1" aria-hidden="true">01</span>
           <div>
             <div class="protocol-ledger-title">Isolasi Ciri Rahasia</div>
-            <p class="protocol-ledger-desc">Isi dompet, wallpaper HP, atau nomor seri disembunyikan dari publik &amp; hanya dilihat pembuat laporan + admin.</p>
+            <p class="protocol-ledger-desc">Isi dompet, wallpaper HP, atau nomor seri disembunyikan dari publik agar hanya pelapor yang memakainya untuk mencocokkan pengajuan.</p>
           </div>
         </li>
         <li class="protocol-ledger-item">
           <span class="protocol-step-badge protocol-step-badge--2" aria-hidden="true">02</span>
           <div>
-            <div class="protocol-ledger-title">Pencocokan &amp; Klaim Terbukti</div>
-            <p class="protocol-ledger-desc">Pemohon wajib menuliskan ciri rahasia yang akurat dan mengunggah bukti kepemilikan saat mengajukan klaim.</p>
+            <div class="protocol-ledger-title">Klaim &amp; Konfirmasi Penemuan</div>
+            <p class="protocol-ledger-desc">Mahasiswa dapat mengklaim barang temuan ataupun melapor telah menemukan barang hilang langsung ke pelapor tanpa bottleneck admin.</p>
           </div>
         </li>
         <li class="protocol-ledger-item">
           <span class="protocol-step-badge protocol-step-badge--3" aria-hidden="true">03</span>
           <div>
-            <div class="protocol-ledger-title">Serah Terima Wajib KTM Asli</div>
-            <p class="protocol-ledger-desc">Admin memverifikasi kecocokan terlebih dahulu sebelum serah terima langsung di Posko Satpam Rektorat Lt. 1.</p>
+            <div class="protocol-ledger-title">Verifikasi Ganda Antar Mahasiswa</div>
+            <p class="protocol-ledger-desc">Setelah pelapor menerima pengajuan dan bertemu langsung di kampus, kedua pihak menekan Terima Serah Terima untuk menuntaskan laporan.</p>
           </div>
         </li>
       </ol>
@@ -332,7 +332,7 @@ $activityList = $recentActivities ?? [];
     <div class="surface-card activity-feed-card mb-0" data-reveal="right" data-reveal-delay="1">
       <div class="surface-card-header">
         <div>
-          <h2 class="surface-card-title">Aktivitas Posko Terkini</h2>
+          <h2 class="surface-card-title">Aktivitas Kampus Terkini</h2>
           <p class="tt-muted small mb-0">Log pergerakan &amp; lokasi laporan terbaru</p>
         </div>
         <span class="activity-live-pill">
@@ -388,11 +388,11 @@ $activityList = $recentActivities ?? [];
             <?php endforeach; ?>
           </div>
         <?php else: ?>
-          <p class="tt-muted small mb-0">Belum ada aktivitas posko publik terbaru.</p>
+          <p class="tt-muted small mb-0">Belum ada aktivitas publik terbaru.</p>
         <?php endif; ?>
 
         <div class="activity-feed-foot">
-          <a href="<?= url('/map.php') ?>" class="btn-tt btn-tt-secondary btn-tt-sm">Peta Lokasi Kampus</a>
+          <a href="<?= url('/claims.php') ?>" class="btn-tt btn-tt-secondary btn-tt-sm">Panel Serah Terima</a>
           <a href="<?= url('/browse.php') ?>" class="tt-link-primary small">Semua Katalog &rarr;</a>
         </div>
       </div>

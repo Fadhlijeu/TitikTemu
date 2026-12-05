@@ -14,7 +14,7 @@
       <div class="evidence-desk-topbar">
         <div class="d-flex align-items-center gap-2">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
-          <span class="fw-bold font-display">Meja Registrasi Barang Posko Kampus</span>
+          <span class="fw-bold font-display">Formulir Pencatatan Barang Kampus</span>
         </div>
         <span class="evidence-desk-stamp"><?= $type === 'lost' ? 'HILANG / LOST' : 'TEMUAN / FOUND' ?></span>
       </div>
@@ -183,7 +183,7 @@
               placeholder="Misal: Stiker tersembunyi di dalam casing, nomor seri, isi dompet..."
             ><?= e(old('private_details')) ?></textarea>
             <div class="secret-box-body mt-2">
-              Catatan ini <strong>TIDAK ditampilkan ke publik</strong> dan hanya dilihat oleh pembuat laporan &amp; Administrator untuk validasi klaim.
+              Catatan ini <strong>TIDAK ditampilkan ke publik</strong> dan hanya dilihat oleh Anda sebagai pelapor untuk mencocokkan pengajuan serah terima.
             </div>
           </div>
         </div>
@@ -229,8 +229,8 @@
   <aside class="col-12 col-lg-4" aria-label="Panduan pengisian meja bukti">
     <div class="evidence-aside-card">
       <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
-        <h2 class="h6 fw-bold font-display mb-0">Standar Posko Terpadu</h2>
-        <span class="badge-tag badge-neutral">Verifikasi</span>
+        <h2 class="h6 fw-bold font-display mb-0">Panduan Serah Terima</h2>
+        <span class="badge-tag badge-neutral">Antar Mahasiswa</span>
       </div>
       <ul class="evidence-aside-list">
         <li class="evidence-aside-item">
@@ -239,11 +239,11 @@
         </li>
         <li class="evidence-aside-item">
           <div class="fw-bold small mb-1 font-display">2. Foto Jelas &amp; Terang</div>
-          <div class="small tt-muted">Hindari memotret langsung nomor NIK KTP atau informasi rekening sensitif; buramkan jika perlu.</div>
+          <div class="small tt-muted">Hindari memotret langsung nomor identitas pribadi atau informasi sensitif; buramkan jika perlu.</div>
         </li>
         <li class="evidence-aside-item">
-          <div class="fw-bold small mb-1 font-display">3. Penitipan Fisik</div>
-          <div class="small tt-muted">Barang temuan dapat dititipkan ke Posko Satpam Gedung Rektorat Lt. 1 agar aman dan tercatat pada audit kampus.</div>
+          <div class="fw-bold small mb-1 font-display">3. Serah Terima Antar Mahasiswa</div>
+          <div class="small tt-muted">Setelah ada mahasiswa yang mengajukan klaim atau penemuan, setujui di sistem lalu janjian bertemu langsung di area kampus tanpa posko terpusat atau penyerahan identitas ke satpam.</div>
         </li>
       </ul>
     </div>

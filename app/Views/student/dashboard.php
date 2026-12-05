@@ -1,7 +1,16 @@
 <?php
 $lostCount = count($lostReports);
 $foundCount = count($foundReports);
-$pendingClaimsCount = count(array_filter($claims, static fn(array $c): bool => ($c['status'] ?? '') === 'pending'));
+$incomingHandovers = $incomingHandovers ?? [];
+$activeOutgoingCount = count(array_filter(
+    $claims,
+    static fn(array $c): bool => in_array($c['status'] ?? '', ['pending', 'handover_pending'], true)
+));
+$activeIncomingCount = count(array_filter(
+    $incomingHandovers,
+    static fn(array $h): bool => in_array($h['status'] ?? '', ['pending', 'handover_pending'], true)
+));
+$activeHandoverCount = $activeOutgoingCount + $activeIncomingCount;
 $resolvedCount = count(array_filter(
     array_merge($lostReports, $foundReports),
     static fn(array $r): bool => in_array($r['status'] ?? '', ['returned', 'resolved'], true)
@@ -53,13 +62,13 @@ $matchSuggestions = $matchSuggestions ?? [];
 
   <div class="bento-card">
     <div class="bento-card-header">
-      <span class="bento-card-label">Klaim Berjalan</span>
+      <span class="bento-card-label">Serah Terima Aktif</span>
       <div class="bento-card-icon-pill">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
       </div>
     </div>
-    <div class="bento-card-number"><?= $pendingClaimsCount ?></div>
-    <div class="bento-card-sub font-mono">Menunggu verifikasi admin</div>
+    <div class="bento-card-number"><?= $activeHandoverCount ?></div>
+    <div class="bento-card-sub font-mono">Antar mahasiswa / verifikasi</div>
   </div>
 
   <div class="bento-card bento-returned">
@@ -73,6 +82,64 @@ $matchSuggestions = $matchSuggestions ?? [];
     <div class="bento-card-sub font-mono">Tuntas / dikembalikan</div>
   </div>
 </div>
+
+<!-- Incoming P2P Handover Requests -->
+<?php
+$actionableIncoming = array_values(array_filter(
+    $incomingHandovers,
+    static fn(array $h): bool => in_array($h['status'] ?? '', ['pending', 'handover_pending'], true)
+));
+?>
+<?php if (!empty($actionableIncoming)): ?>
+  <section class="surface-card mb-4" aria-label="Permintaan serah terima masuk">
+    <div class="surface-card-header">
+      <h2 class="surface-card-title font-display">
+        Permintaan Serah Terima Masuk
+      </h2>
+      <a href="<?= url('/claims.php') ?>" class="btn-tt btn-tt-secondary btn-tt-sm">Kelola Semua &rarr;</a>
+    </div>
+    <div class="table-responsive-wrap">
+      <table class="table-modern table-modern--stackable">
+        <thead>
+          <tr>
+            <th>Laporan &amp; Jenis</th>
+            <th>Dari Mahasiswa</th>
+            <th>Status</th>
+            <th class="text-end">Tindakan</th>
+          </tr>
+        </thead>
+        <tbody>
+          <?php foreach (array_slice($actionableIncoming, 0, 5) as $ih): ?>
+            <?php $isOffer = ($ih['interaction_type'] ?? 'claim') === 'found_offer'; ?>
+            <tr>
+              <td data-label="Laporan">
+                <div class="d-flex align-items-center gap-1 flex-wrap mb-1">
+                  <span class="badge-tag <?= $isOffer ? 'badge-type-offer' : 'badge-type-claim' ?>">
+                    <?= $isOffer ? 'PENEMUAN' : 'KLAIM MILIK' ?>
+                  </span>
+                  <span class="item-card-ref">#<?= e($ih['reference_code']) ?></span>
+                </div>
+                <a href="<?= url('/item.php?id=' . (int)$ih['report_id'] . '#serah-terima') ?>" class="fw-bold font-display item-card-title-link">
+                  <?= e($ih['report_title']) ?>
+                </a>
+              </td>
+              <td class="small" data-label="Dari Mahasiswa">
+                <strong><?= e($ih['claimant_name']) ?></strong>
+                <div class="tt-muted font-mono"><?= format_datetime($ih['created_at']) ?></div>
+              </td>
+              <td data-label="Status"><?= status_badge((string)$ih['status']) ?></td>
+              <td class="text-end text-nowrap" data-label="Tindakan">
+                <a href="<?= url('/item.php?id=' . (int)$ih['report_id'] . '#serah-terima') ?>" class="btn-tt btn-tt-primary btn-tt-sm">
+                  Tinjau &amp; Proses &rarr;
+                </a>
+              </td>
+            </tr>
+          <?php endforeach; ?>
+        </tbody>
+      </table>
+    </div>
+  </section>
+<?php endif; ?>
 
 <!-- Notifications Center -->
 <section class="surface-card mb-4" aria-label="Pusat notifikasi mahasiswa">
@@ -341,14 +408,14 @@ $matchSuggestions = $matchSuggestions ?? [];
 <!-- Quick Claims Preview -->
 <section class="surface-card">
   <div class="surface-card-header">
-    <h2 class="surface-card-title font-display">Riwayat Klaim Terbaru</h2>
-    <a href="<?= url('/claims.php') ?>" class="btn-tt btn-tt-secondary btn-tt-sm">Kelola Semua Klaim &rarr;</a>
+    <h2 class="surface-card-title font-display">Riwayat Klaim &amp; Penemuan Terbaru</h2>
+    <a href="<?= url('/claims.php') ?>" class="btn-tt btn-tt-secondary btn-tt-sm">Kelola Semua Serah Terima &rarr;</a>
   </div>
   <div class="table-responsive-wrap">
     <table class="table-modern table-modern--stackable">
       <thead>
         <tr>
-          <th>Barang Temuan</th>
+          <th>Barang &amp; Jenis</th>
           <th>Waktu Pengajuan</th>
           <th>Status</th>
           <th class="text-end">Tindakan</th>
@@ -357,23 +424,29 @@ $matchSuggestions = $matchSuggestions ?? [];
       <tbody>
         <?php if (!empty($claims)): ?>
           <?php foreach (array_slice($claims, 0, 5) as $cl): ?>
+            <?php $isOffer = ($cl['interaction_type'] ?? 'claim') === 'found_offer'; ?>
             <tr>
               <td data-label="Barang">
+                <div class="d-flex align-items-center gap-1 flex-wrap mb-1">
+                  <span class="badge-tag <?= $isOffer ? 'badge-type-offer' : 'badge-type-claim' ?>">
+                    <?= $isOffer ? 'PENEMUAN' : 'KLAIM' ?>
+                  </span>
+                  <span class="item-card-ref">#<?= e($cl['reference_code']) ?></span>
+                </div>
                 <a href="<?= url('/item.php?id=' . (int)$cl['report_id']) ?>" class="fw-bold font-display item-card-title-link">
                   <?= e($cl['report_title']) ?>
                 </a>
-                <div class="item-card-ref">#<?= e($cl['reference_code']) ?></div>
               </td>
               <td class="small tt-muted font-mono text-nowrap" data-label="Waktu"><?= format_datetime($cl['created_at']) ?></td>
               <td data-label="Status"><?= status_badge((string)$cl['status']) ?></td>
               <td class="text-end text-nowrap" data-label="Tindakan">
-                <a href="<?= url('/claims.php') ?>" class="btn-tt btn-tt-secondary btn-tt-sm">Detail Klaim</a>
+                <a href="<?= url('/claims.php') ?>" class="btn-tt btn-tt-secondary btn-tt-sm">Detail</a>
               </td>
             </tr>
           <?php endforeach; ?>
         <?php else: ?>
           <tr>
-            <td colspan="4" class="text-center py-4 tt-muted small">Anda belum memiliki pengajuan klaim kepemilikan.</td>
+            <td colspan="4" class="text-center py-4 tt-muted small">Anda belum memiliki pengajuan klaim atau penemuan barang.</td>
           </tr>
         <?php endif; ?>
       </tbody>

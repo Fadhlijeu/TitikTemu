@@ -9,3 +9,18 @@ coverage/
 .vscode/
 AKUN_DEMO_LOKAL.md
 *.local.md
+
+# Disabled Campus Map module (parked / excluded)
+public/map.php
+public/api/map.php
+public/assets/js/campus-map.js
+public/assets/vendor/three/
+app/Controllers/MapController.php
+app/Models/CampusMap.php
+app/Services/CampusMapSeeder.php
+app/Views/public/map.php
+database/campus_map_data.php
+database/migrations/*campus_map*
+docs/CAMPUS_MAP_ARCHITECTURE.md
+docs/ui-review/campus_map_*.png
+map.md

@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-28T14:05:03.791792+00:00",
+  "timestamp": "2026-12-05T07:35:25.931155+00:00",
   "base_url": "http://127.0.0.1:8000",
   "passed": true,
   "static_checks": {
@@ -47,14 +47,14 @@
         "rule": "S2-advisory",
         "file": "public/assets/css/main.css",
         "active": true,
-        "line": 1839,
+        "line": 1922,
         "message": "Box-shadow transition detected (`transition: transform var(--duration-press) var(--ease-out),\n              backg`)"
       },
       {
         "rule": "S2-advisory",
         "file": "public/assets/css/main.css",
         "active": true,
-        "line": 1898,
+        "line": 1981,
         "message": "Box-shadow transition detected (`transition: transform var(--duration-fast) var(--ease-out),\n              box-sh`)"
       }
     ],
@@ -67,11 +67,6 @@
       }
     ],
     "scanned_js": [
-      {
-        "file": "public/assets/js/campus-map.js",
-        "active": true,
-        "has_reduced_motion": true
-      },
       {
         "file": "public/assets/js/main.js",
         "active": true,
@@ -111,23 +106,29 @@
         "external_failures": [],
         "broken_images": [],
         "missing_alt_images": [
-          "/assets/images/cutouts/tumbler.png",
-          "/assets/images/cutouts/smartwatch.png",
+          "/assets/images/collage/scenery-peaks.png",
           "/assets/images/collage/campus-horizon.png",
           "/assets/images/collage/mist-upper-back.png",
           "/assets/images/collage/mist-back.png",
-          "/assets/images/cutouts/ktm_lanyard.png",
-          "/assets/images/cutouts/wallet.png",
-          "/assets/images/cutouts/sunglasses.png",
           "/assets/images/collage/mist-upper-front.png",
           "/assets/images/collage/mist-front.png",
+          "/assets/images/cutouts/wallet.png",
+          "/assets/images/cutouts/sunglasses.png",
           "/assets/images/cutouts/headphones.png",
-          "/assets/images/cutouts/notebook.png",
-          "/assets/images/cutouts/smartkeys.png",
+          "/assets/images/cutouts/tumbler.png",
+          "/assets/images/cutouts/backpack.png",
           "/assets/images/cutouts/laptop.png",
-          "/assets/images/cutouts/earbuds.png",
+          "/assets/images/cutouts/smartwatch.png",
+          "/assets/images/cutouts/iphone.png",
           "/assets/images/collage/handover-clouds-bg.png",
-          "/assets/images/collage/handover-mist-veil.png"
+          "/assets/images/collage/handover-mist-veil.png",
+          "/assets/images/cutouts/protocol_glasses.png",
+          "/assets/images/cutouts/protocol_padlock.png",
+          "/assets/images/cutouts/laptop.png",
+          "/assets/images/cutouts/laptop.png",
+          "/assets/images/cutouts/iphone.png",
+          "/assets/images/cutouts/wallet.png",
+          "/assets/images/cutouts/smartkeys.png"
         ],
         "zero_svgs": 0,
         "overflow_px": 0,
@@ -151,19 +152,27 @@
         "external_failures": [],
         "broken_images": [],
         "missing_alt_images": [
-          "/assets/images/cutouts/tumbler.png",
-          "/assets/images/cutouts/smartwatch.png",
+          "/assets/images/collage/scenery-peaks.png",
           "/assets/images/collage/campus-horizon.png",
           "/assets/images/collage/mist-back.png",
+          "/assets/images/collage/mist-front.png",
           "/assets/images/cutouts/wallet.png",
           "/assets/images/cutouts/sunglasses.png",
-          "/assets/images/collage/mist-front.png",
           "/assets/images/cutouts/headphones.png",
-          "/assets/images/cutouts/smartkeys.png",
+          "/assets/images/cutouts/tumbler.png",
+          "/assets/images/cutouts/backpack.png",
           "/assets/images/cutouts/laptop.png",
-          "/assets/images/cutouts/earbuds.png",
+          "/assets/images/cutouts/smartwatch.png",
+          "/assets/images/cutouts/iphone.png",
           "/assets/images/collage/handover-clouds-bg.png",
-          "/assets/images/collage/handover-mist-veil.png"
+          "/assets/images/collage/handover-mist-veil.png",
+          "/assets/images/cutouts/protocol_glasses.png",
+          "/assets/images/cutouts/protocol_padlock.png",
+          "/assets/images/cutouts/laptop.png",
+          "/assets/images/cutouts/laptop.png",
+          "/assets/images/cutouts/iphone.png",
+          "/assets/images/cutouts/wallet.png",
+          "/assets/images/cutouts/smartkeys.png"
         ],
         "zero_svgs": 0,
         "overflow_px": 0,
@@ -218,48 +227,6 @@
         "screenshots": [
           "browse_mobile.png",
           "browse_items_mobile.png"
-        ],
-        "reasons": []
-      },
-      {
-        "route_key": "campus_map",
-        "path": "/map.php",
-        "viewport": "1440x900",
-        "passed": true,
-        "status": 200,
-        "expected_status": 200,
-        "final_url": "http://127.0.0.1:8000/map.php",
-        "console_errors": [],
-        "page_errors": [],
-        "same_origin_failures": [],
-        "external_failures": [],
-        "broken_images": [],
-        "missing_alt_images": [],
-        "zero_svgs": 0,
-        "overflow_px": 0,
-        "screenshots": [
-          "campus_map_desktop.png"
-        ],
-        "reasons": []
-      },
-      {
-        "route_key": "campus_map",
-        "path": "/map.php",
-        "viewport": "390x844",
-        "passed": true,
-        "status": 200,
-        "expected_status": 200,
-        "final_url": "http://127.0.0.1:8000/map.php",
-        "console_errors": [],
-        "page_errors": [],
-        "same_origin_failures": [],
-        "external_failures": [],
-        "broken_images": [],
-        "missing_alt_images": [],
-        "zero_svgs": 0,
-        "overflow_px": 0,
-        "screenshots": [
-          "campus_map_mobile.png"
         ],
         "reasons": []
       },
@@ -1144,14 +1111,6 @@
         "passed": true
       },
       {
-        "route_key": "campus_map",
-        "path": "/map.php",
-        "viewport": "320x720",
-        "status": 200,
-        "overflow_px": 0,
-        "passed": true
-      },
-      {
         "route_key": "item_detail",
         "path": "/item.php?id=7",
         "viewport": "320x720",
@@ -1240,9 +1199,9 @@
         "detail": "opacities={'.hero-title': '1', '.hero-lead': '1', '.stats-ribbon': '1'}"
       },
       {
-        "name": "campus_map_interactive_flow",
+        "name": "p2p_handover_dual_direction_flow",
         "passed": true,
-        "detail": "K2 floors=12, compass+lt3_prk+wc_mf+win=ok, search_jump=K2-1202, lt2_void=ok, lt4_classes=9, 3d_h=720px_locked"
+        "detail": "no map links, lost found-offer CTA verified (http://127.0.0.1:8000/claim-create.php?report_id=6), dual /claims.php panels verified"
       }
     ]
   }

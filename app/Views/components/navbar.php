@@ -40,9 +40,6 @@ if ($isLoggedIn && !empty($user['id']) && class_exists(\App\Models\Notification:
       <a href="<?= url('/browse.php') ?>" class="nav-pill-link <?= strpos($currentUri, '/browse.php') !== false ? 'active' : '' ?>">
         Katalog
       </a>
-      <a href="<?= url('/map.php') ?>" class="nav-pill-link <?= strpos($currentUri, '/map.php') !== false ? 'active' : '' ?>">
-        Peta Kampus
-      </a>
       <a href="<?= url('/report-create.php?type=lost') ?>" class="nav-pill-link link-lost <?= strpos($currentUri, 'type=lost') !== false ? 'active' : '' ?>">
         + Lapor Hilang
       </a>
@@ -239,9 +236,6 @@ if ($isLoggedIn && !empty($user['id']) && class_exists(\App\Models\Notification:
     </a>
     <a href="<?= url('/browse.php') ?>" class="tt-drawer-link <?= strpos($currentUri, '/browse.php') !== false ? 'active' : '' ?>">
       <span>Katalog Barang</span>
-    </a>
-    <a href="<?= url('/map.php') ?>" class="tt-drawer-link <?= strpos($currentUri, '/map.php') !== false ? 'active' : '' ?>">
-      <span>Peta Kampus 3D</span>
     </a>
     <a href="<?= url('/report-create.php?type=lost') ?>" class="tt-drawer-link tt-lost-text <?= strpos($currentUri, 'type=lost') !== false ? 'active' : '' ?>">
       <span>+ Lapor Hilang</span>

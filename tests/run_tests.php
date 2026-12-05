@@ -19,7 +19,6 @@ use App\Core\Session;
 use App\Core\UploadStorage;
 use App\Core\Validator;
 use App\Core\View;
-use App\Models\CampusMap;
 use App\Models\Category;
 use App\Models\Claim;
 use App\Models\ClaimEvidence;
@@ -30,7 +29,6 @@ use App\Models\ReportImage;
 use App\Models\SearchSynonym;
 use App\Models\StatusHistory;
 use App\Models\User;
-use App\Services\CampusMapSeeder;
 use App\Services\ItemMatcher;
 
 class TestSuite
@@ -132,9 +130,12 @@ class TestSuite
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 report_id INTEGER NOT NULL,
                 claimant_id INTEGER NOT NULL,
+                interaction_type TEXT NOT NULL DEFAULT 'claim',
                 related_lost_report_id INTEGER,
                 claim_message TEXT NOT NULL,
                 status TEXT NOT NULL DEFAULT 'pending',
+                reporter_confirmed_at DATETIME,
+                claimant_confirmed_at DATETIME,
                 reviewed_by INTEGER,
                 review_note TEXT,
                 created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -178,54 +179,6 @@ class TestSuite
                 related_claim_id INTEGER,
                 is_read INTEGER NOT NULL DEFAULT 0,
                 created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-            );
-
-            CREATE TABLE campus_buildings (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                code TEXT NOT NULL UNIQUE,
-                name TEXT NOT NULL,
-                campus_name TEXT NOT NULL,
-                address TEXT NOT NULL,
-                floors_count INTEGER NOT NULL,
-                pos_x REAL NOT NULL DEFAULT 0,
-                pos_z REAL NOT NULL DEFAULT 0,
-                width_m REAL NOT NULL DEFAULT 28,
-                depth_m REAL NOT NULL DEFAULT 34,
-                floor_height_m REAL NOT NULL DEFAULT 3.7,
-                verification_status TEXT NOT NULL DEFAULT 'verified_exterior',
-                summary TEXT,
-                source_notes TEXT,
-                created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-            );
-
-            CREATE TABLE campus_floors (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                building_id INTEGER NOT NULL,
-                floor_number INTEGER NOT NULL,
-                label TEXT NOT NULL,
-                source_status TEXT NOT NULL DEFAULT 'unverified_placeholder',
-                is_typical_layout INTEGER NOT NULL DEFAULT 0,
-                source_note TEXT NOT NULL,
-                viewbox_w INTEGER NOT NULL DEFAULT 1000,
-                viewbox_h INTEGER NOT NULL DEFAULT 1200,
-                geometry_json TEXT NOT NULL,
-                created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-                UNIQUE(building_id, floor_number)
-            );
-
-            CREATE TABLE campus_rooms (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                building_id INTEGER NOT NULL,
-                floor_id INTEGER NOT NULL,
-                room_code TEXT NOT NULL,
-                room_name TEXT NOT NULL,
-                category TEXT NOT NULL,
-                status TEXT NOT NULL DEFAULT 'unknown',
-                description TEXT,
-                geometry_json TEXT NOT NULL,
-                metadata_json TEXT,
-                created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-                UNIQUE(building_id, floor_id, room_code)
             );
         ");
     }
@@ -1065,162 +1018,214 @@ class TestSuite
         );
 
         // ------------------------------------------------------------
-        // Slice 7: Campus 3D & Interactive Indoor Map (TC-35 .. TC-38)
+        // Slice 7: P2P Student Handover & Dual-Direction Found Offer (TC-35 .. TC-40)
         // ------------------------------------------------------------
 
-        $seedSummary = CampusMapSeeder::seed($this->pdo);
-        $overview = CampusMap::getOverviewPayload();
-        $bCodes = array_column($overview['buildings'], 'code');
-        $k2Floors = $overview['buildings'][0]['floors'] ?? [];
-        $nonConfirmed = array_filter($k2Floors, static fn($fl) => $fl['source_status'] !== 'confirmed');
+        $p2pLostOwnerId = $userId;
+        $p2pFinderId = $claimantId;
+        $p2pBystanderId = $thirdUserId;
+
+        $p2pLostId = Report::create([
+            'user_id'     => $p2pLostOwnerId,
+            'category_id' => $catId,
+            'location_id' => $locId,
+            'report_type' => 'lost',
+            'title'       => 'Kalkulator Ilmiah Casio fx-991EX',
+            'description' => 'Hilang tertinggal di meja laboratorium komputer lantai 3.',
+            'event_date'  => '2026-12-01',
+            'status'      => 'published',
+        ]);
+        $finderFoundOwnId = Report::create([
+            'user_id'     => $p2pFinderId,
+            'category_id' => $catId,
+            'location_id' => $locId,
+            'report_type' => 'found',
+            'title'       => 'Menemukan Casio Hitam di Lab',
+            'description' => 'Menemukan kalkulator Casio hitam tergeletak dekat PC 12.',
+            'event_date'  => '2026-12-01',
+            'status'      => 'published',
+        ]);
+        $finderFoundClosedId = Report::create([
+            'user_id'     => $p2pFinderId,
+            'category_id' => $catId,
+            'location_id' => $locId,
+            'report_type' => 'found',
+            'title'       => 'Found Sudah Selesai',
+            'description' => 'Barang ini sudah dikembalikan sebelumnya.',
+            'event_date'  => '2026-11-28',
+            'status'      => 'returned',
+        ]);
+
+        // TC-35: Found offer guards + valid submitFoundOffer on a LOST report
+        $offerWrongType = Claim::submitFoundOffer($finderFoundOwnId, $p2pBystanderId, 'Mencoba penawaran pada report type found bukan lost.');
+        $offerSelf = Claim::submitFoundOffer($p2pLostId, $p2pLostOwnerId, 'Mencoba mengajukan penemuan ke laporan hilang sendiri.');
+        $offerClosed = Claim::submitFoundOffer($finderFoundClosedId, $p2pBystanderId, 'Mencoba mengajukan penemuan ke barang yang sudah returned.');
+        $offerInvalidRel = Claim::submitFoundOffer($p2pLostId, $p2pFinderId, 'Menemukan barang ini di lantai 3 lab komputer.', $multiFoundId);
+        $offerValid = Claim::submitFoundOffer(
+            $p2pLostId,
+            $p2pFinderId,
+            'Saya menemukan kalkulator Casio fx-991EX di dekat PC 12 lab komputer.',
+            $finderFoundOwnId
+        );
+        $lostAfterOffer = Report::findById($p2pLostId, true);
+        $offerRow = $offerValid['claim_id'] ? Claim::findById((int)$offerValid['claim_id']) : null;
 
         $this->assert(
             'TC-35',
-            'CampusMapSeeder initializes Gedung 2 Kampus K (12 floors) cleanly without placeholder statuses',
-            $seedSummary['buildings'] === 1
-                && $seedSummary['floors'] === 12
-                && $seedSummary['rooms'] > 120
-                && $bCodes === ['K2']
-                && count($k2Floors) === 12
-                && count($nonConfirmed) === 0,
-            'K2 building, 12 confirmed floors, >120 rooms',
-            'buildings=' . implode(',', $bCodes) . ', floors=' . count($k2Floors) . ', rooms=' . $seedSummary['rooms']
+            'Claim::submitFoundOffer supports LOST items with eligibility/IDOR guards and optional found-report linking',
+            $offerWrongType['ok'] === false
+                && $offerSelf['ok'] === false
+                && $offerClosed['ok'] === false
+                && $offerInvalidRel['ok'] === false
+                && $offerValid['ok'] === true
+                && $lostAfterOffer['status'] === 'claim_pending'
+                && ($offerRow['interaction_type'] ?? '') === 'found_offer'
+                && (int)($offerRow['related_lost_report_id'] ?? 0) === $finderFoundOwnId,
+            'Guards block invalid found_offer; valid found_offer sets status=claim_pending and interaction_type=found_offer',
+            'ok=' . ($offerValid['ok'] ? 'true' : 'false') . ', type=' . ($offerRow['interaction_type'] ?? 'none') . ', status=' . ($lostAfterOffer['status'] ?? 'none')
         );
 
-        $classCountsConsistent = true;
-        foreach ([4, 5, 7, 8, 9, 10, 11] as $stdFl) {
-            $flData = CampusMap::getFloorPlan('K2', $stdFl);
-            $cls = array_values(array_filter($flData['rooms'] ?? [], static fn($r) => $r['category'] === 'classroom'));
-            $stairs = array_values(array_filter($flData['rooms'] ?? [], static fn($r) => $r['category'] === 'staircase'));
-            $westCls = array_filter($cls, static fn($r) => ($r['geometry']['x'] ?? 0) === 405);
-            $eastCls = array_filter($cls, static fn($r) => ($r['geometry']['x'] ?? 0) === 745);
-            if (count($cls) !== 9 || count($westCls) !== 4 || count($eastCls) !== 5 || count($stairs) !== 2) {
-                $classCountsConsistent = false;
-            }
-        }
-        $lt6 = CampusMap::getFloorPlan('K2', 6);
-        $lt6Cls = array_values(array_filter($lt6['rooms'] ?? [], static fn($r) => $r['category'] === 'classroom'));
-        $lt6Codes = array_column($lt6['rooms'] ?? [], 'room_code');
-        $lt6Stairs = array_values(array_filter($lt6['rooms'] ?? [], static fn($r) => $r['category'] === 'staircase'));
-        $lt3 = CampusMap::getFloorPlan('K2', 3);
-        $lt3Codes = array_column($lt3['rooms'] ?? [], 'room_code');
-        $lt3Cls = array_values(array_filter($lt3['rooms'] ?? [], static fn($r) => $r['category'] === 'classroom'));
-        $lt3Stairs = array_values(array_filter($lt3['rooms'] ?? [], static fn($r) => $r['category'] === 'staircase'));
+        // TC-36: ReporterDecline rejects offer & reverts report to published when 0 active remain
+        $declineOfferWrongUser = Claim::reporterDecline((int)$offerValid['claim_id'], $p2pBystanderId, 'Bukan pelapor');
+        $declineOfferOk = Claim::reporterDecline((int)$offerValid['claim_id'], $p2pLostOwnerId, 'Bukan punya saya, punyaku ada stiker biru.');
+        $offerAfterDecline = Claim::findById((int)$offerValid['claim_id']);
+        $lostAfterDecline = Report::findById($p2pLostId, true);
 
         $this->assert(
             'TC-36',
-            'Floors 4-11 (excl. 6) enforce 4W/5E+SE stair; Floor 3 & Floor 6 share open mid-East Bridge [460..660] + SE Stair schema',
-            $classCountsConsistent
-                && count($lt6Cls) === 8
-                && in_array('K2-6JMB', $lt6Codes, true)
-                && in_array('K2-608', $lt6Codes, true)
-                && in_array('K2-609', $lt6Codes, true)
-                && count($lt6Stairs) === 2
-                && count($lt3Cls) === 0
-                && in_array('K2-3JMB', $lt3Codes, true)
-                && in_array('K2-3SEK', $lt3Codes, true)
-                && in_array('K2-3LIB', $lt3Codes, true)
-                && in_array('K2-3PRK', $lt3Codes, true)
-                && in_array('K2-3MSH', $lt3Codes, true)
-                && count($lt3Stairs) === 2,
-            '4-11(excl 6)=4W+5E+2 stairs; Lt6=Bridge+8 classes+2 stairs; Lt3=0 classes+Bridge+2 stairs+Sekdos/Perpus/Praktikum/Musholla',
-            'consistent=' . ($classCountsConsistent ? 'yes' : 'no') . ', lt6Cls=' . count($lt6Cls) . ', lt3Stairs=' . count($lt3Stairs)
+            'Claim::reporterDecline enforces reporter ownership, rejects request, and reverts report status to published',
+            $declineOfferWrongUser['ok'] === false
+                && $declineOfferOk['ok'] === true
+                && ($offerAfterDecline['status'] ?? '') === 'rejected'
+                && ($lostAfterDecline['status'] ?? '') === 'published',
+            'Non-reporter blocked; reporter decline sets claim=rejected & report=published',
+            'claim=' . ($offerAfterDecline['status'] ?? 'none') . ', rep=' . ($lostAfterDecline['status'] ?? 'none')
         );
 
-        $lt1 = CampusMap::getFloorPlan('K2', 1);
-        $lt2 = CampusMap::getFloorPlan('K2', 2);
-        $lt4 = CampusMap::getFloorPlan('K2', 4);
-        $lt12 = CampusMap::getFloorPlan('K2', 12);
-        $lt1Codes = array_column($lt1['rooms'] ?? [], 'room_code');
-        $lt1ByCode = array_column($lt1['rooms'] ?? [], null, 'room_code');
-        $lt2ByCode = array_column($lt2['rooms'] ?? [], null, 'room_code');
-        $lt2Void = $lt2ByCode['K2-2VOID'] ?? null;
-        $lt12ByCode = array_column($lt12['rooms'] ?? [], null, 'room_code');
-        $lt12Aud = $lt12ByCode['K2-1201'] ?? null;
-        $lt12Stage = $lt12ByCode['K2-1202'] ?? null;
-        $lt12T3 = $lt12ByCode['K2-12T3'] ?? null;
-        $lt12Doors = $lt12['geometry']['doors'] ?? [];
-        $lt12AudDoor = array_filter($lt12Doors, static fn($d) => (int) ($d['x'] ?? 0) === 405 && (int) ($d['y'] ?? 0) === 455);
-
-        $lt1StairWin = null;
-        $lt1CorrWin = null;
-        foreach (($lt1['geometry']['windows'] ?? []) as $win) {
-            if (($win['label'] ?? '') === 'Kaca Tangga') {
-                $lt1StairWin = $win;
-            }
-            if (($win['kind'] ?? '') === 'interior_window') {
-                $lt1CorrWin = $win;
-            }
-        }
-        $lt4EastFlush = true;
-        foreach (($lt4['rooms'] ?? []) as $r4) {
-            $g4 = $r4['geometry'] ?? [];
-            if (($g4['x'] ?? 0) >= 600 && (($g4['x'] ?? 0) + ($g4['w'] ?? 0)) !== 940) {
-                $lt4EastFlush = false;
-            }
-        }
-
-        $r2105 = $lt1ByCode['2105'] ?? null;
-        $r1T1 = $lt1ByCode['K2-1T1'] ?? null;
-        $r1T2 = $lt1ByCode['K2-1T2'] ?? null;
-        $r202 = $lt2ByCode['K2-202'] ?? null;
-        $lt1LobbyDoors = array_filter(
-            $lt1['geometry']['doors'] ?? [],
-            static fn($d) => (int) ($d['y'] ?? 0) === 385 && (int) ($d['x'] ?? 0) >= 580
+        // TC-37: ReporterAccept moves pending -> handover_pending without admin intervention
+        $offer2 = Claim::submitFoundOffer(
+            $p2pLostId,
+            $p2pFinderId,
+            'Ternyata benar kalkulator Casio fx-991EX milik Anda ada stiker biru di tutup belakang.',
+            $finderFoundOwnId
         );
+        $competingOffer = Claim::submitFoundOffer(
+            $p2pLostId,
+            $p2pBystanderId,
+            'Saya juga melihat kalkulator hitam sekitar meja depan lab komputer.'
+        );
+        $acceptWrongUser = Claim::reporterAccept((int)$offer2['claim_id'], $p2pFinderId);
+        $acceptOk = Claim::reporterAccept((int)$offer2['claim_id'], $p2pLostOwnerId, 'Ketemuan di lobi gedung 2 jam 13.00 ya.');
+        $offer2AfterAccept = Claim::findById((int)$offer2['claim_id']);
+        $incomingList = Claim::getIncomingForReporter($p2pLostOwnerId);
 
         $this->assert(
             'TC-37',
-            'Lt1 Toilet-2105 gap + corridor window + 2 Lobby doors + continuous Tangga-Security wall; Lt2 corner join + Void dashed railing; Lt4 class ahead of stairs (L)',
-            !empty($lt1['geometry']['footprintPolygon'])
-                && !empty($lt1['geometry']['outdoorLot'])
-                && !empty($lt1['geometry']['liftFacingDoors'])
-                && ($lt1StairWin['side'] ?? '') === 'south'
-                && (int) ($lt1StairWin['y1'] ?? 0) === 535
-                && $lt1CorrWin !== null
-                && count($lt1LobbyDoors) === 2
-                && !in_array('K2-1ST2', $lt1Codes, true)
-                && $r2105 !== null && $r1T2 !== null
-                && (($r2105['geometry']['x'] ?? 0) - (($r1T2['geometry']['x'] ?? 0) + ($r1T2['geometry']['w'] ?? 0))) >= 60
-                && (($r2105['geometry']['y'] ?? 0) + ($r2105['geometry']['h'] ?? 0)) === 385
-                && ($r1T1['geometry']['w'] ?? 0) >= 120 && ($r1T1['metadata']['gender'] ?? '') === 'male'
-                && ($r1T2['geometry']['w'] ?? 0) >= 120 && ($r1T2['metadata']['gender'] ?? '') === 'female'
-                && $r202 !== null && ($r202['geometry']['x'] ?? 0) === 405 && ($r202['geometry']['w'] ?? 0) === 160
-                && count($lt2['geometry']['railings'] ?? []) >= 1
-                && $lt4EastFlush
-                && count($lt4['geometry']['windows'] ?? []) >= 6
-                && ($lt3['geometry']['skybridge']['side'] ?? '') === 'east'
-                && (int) ($lt3['geometry']['skybridge']['y'] ?? 0) === 460
-                && ($lt6['geometry']['skybridge']['side'] ?? '') === 'east'
-                && (int) ($lt6['geometry']['skybridge']['y'] ?? 0) === 460
-                && $lt2Void !== null && !empty($lt2Void['metadata']['is_void'])
-                && $lt12Aud !== null && ($lt12Aud['geometry']['x'] ?? 0) === 405 && ($lt12Aud['geometry']['w'] ?? 0) === 535
-                && $lt12Stage !== null && $lt12Stage['category'] === 'stage' && ($lt12Stage['geometry']['x'] ?? 0) === 405 && ($lt12Stage['geometry']['w'] ?? 0) === 535
-                && $lt12T3 !== null && count($lt12AudDoor) === 1
-                && !in_array('K2-12FOY', array_keys($lt12ByCode), true),
-            'Lt1 gap>=60+win+2doors; Lt2 x=405,w=160+railing; Lt4 L-wall ahead of stairs + windows>=6; Lt12 Panggung',
-            'gap2105=' . (($r2105['geometry']['x'] ?? 0) - (($r1T2['geometry']['x'] ?? 0) + ($r1T2['geometry']['w'] ?? 0)))
-                . ', corrWin=' . ($lt1CorrWin ? 'ok' : 'missing')
-                . ', lobbyDoors=' . count($lt1LobbyDoors)
-                . ', lt2Rail=' . count($lt2['geometry']['railings'] ?? [])
-                . ', lt4win=' . count($lt4['geometry']['windows'] ?? [])
+            'Claim::reporterAccept unlocks handover_pending stage directly antar mahasiswa and populates getIncomingForReporter',
+            $acceptWrongUser['ok'] === false
+                && $acceptOk['ok'] === true
+                && ($offer2AfterAccept['status'] ?? '') === 'handover_pending'
+                && !empty($incomingList)
+                && in_array((int)$offer2['claim_id'], array_map('intval', array_column($incomingList, 'id')), true),
+            'Reporter accept sets handover_pending without admin; non-reporter blocked',
+            'status=' . ($offer2AfterAccept['status'] ?? 'none') . ', incoming=' . count($incomingList)
         );
 
-        $resPanggung = CampusMap::searchRooms('panggung');
-        $resPerpus = CampusMap::searchRooms('perpus');
-        $resPraktikum = CampusMap::searchRooms('praktikum');
-        $resVoid = CampusMap::searchRooms('void');
-        $res2305 = CampusMap::searchRooms('2305');
+        // TC-38: Mutual confirmHandover requires BOTH reporter and finder/claimant before resolving reports atomically
+        $confirmIdor = Claim::confirmHandover((int)$offer2['claim_id'], $p2pBystanderId);
+        $confirmSide1 = Claim::confirmHandover((int)$offer2['claim_id'], $p2pLostOwnerId, 'Barang sudah saya terima kembali.');
+        $offer2AfterSide1 = Claim::findById((int)$offer2['claim_id']);
+        $confirmSide2 = Claim::confirmHandover((int)$offer2['claim_id'], $p2pFinderId, 'Sudah diserahkan langsung.');
+        $offer2AfterSide2 = Claim::findById((int)$offer2['claim_id']);
+        $lostFinal = Report::findById($p2pLostId, true);
+        $linkedFoundFinal = Report::findById($finderFoundOwnId, true);
+        $competingAfterComplete = Claim::findById((int)$competingOffer['claim_id']);
+
         $this->assert(
             'TC-38',
-            'CampusMap::searchRooms locates Panggung, Perpus, Praktikum, Void Atrium, and Ruangan 2305 across Gedung 2 floors',
-            !empty($resPanggung) && $resPanggung[0]['room_code'] === 'K2-1202'
-                && !empty($resPerpus) && $resPerpus[0]['room_code'] === 'K2-3LIB'
-                && !empty($resPraktikum) && $resPraktikum[0]['room_code'] === 'K2-3PRK'
-                && !empty($resVoid) && $resVoid[0]['room_code'] === 'K2-2VOID'
-                && !empty($res2305) && (int)$res2305[0]['floor_number'] === 3,
-            'panggung->K2-1202, perpus->K2-3LIB, praktikum->K2-3PRK, void->K2-2VOID, 2305->Lt3',
-            'panggung=' . count($resPanggung) . ', perpus=' . count($resPerpus) . ', prk=' . count($resPraktikum) . ', void=' . count($resVoid)
+            'Claim::confirmHandover keeps handover_pending after 1 side, and atomically completes on both confirmations',
+            $confirmIdor['ok'] === false
+                && $confirmSide1['ok'] === true && $confirmSide1['completed'] === false
+                && ($offer2AfterSide1['status'] ?? '') === 'handover_pending'
+                && !empty($offer2AfterSide1['reporter_confirmed_at'])
+                && empty($offer2AfterSide1['claimant_confirmed_at'])
+                && $confirmSide2['ok'] === true && $confirmSide2['completed'] === true
+                && ($offer2AfterSide2['status'] ?? '') === 'approved'
+                && ($lostFinal['status'] ?? '') === 'resolved'
+                && ($linkedFoundFinal['status'] ?? '') === 'returned'
+                && ($competingAfterComplete['status'] ?? '') === 'rejected',
+            '1st confirm stays handover_pending; 2nd confirm approves handover, marks lost=resolved & linkedFound=returned, rejects competing',
+            'side1Completed=' . ($confirmSide1['completed'] ? 'true' : 'false')
+                . ', side2Status=' . ($offer2AfterSide2['status'] ?? 'none')
+                . ', lost=' . ($lostFinal['status'] ?? 'none')
+                . ', linkedFound=' . ($linkedFoundFinal['status'] ?? 'none')
+        );
+
+        // TC-39: Mutual P2P handover on a FOUND report closes target -> returned & linked lost -> resolved
+        $p2pFoundId = Report::create([
+            'user_id'     => $p2pFinderId,
+            'category_id' => $catId,
+            'location_id' => $loc2Id,
+            'report_type' => 'found',
+            'title'       => 'Flashdisk SanDisk 64GB Perak',
+            'description' => 'Ditemukan di colokan proyektor ruang 2305.',
+            'event_date'  => '2026-12-02',
+            'status'      => 'published',
+        ]);
+        $claimantLostId = Report::create([
+            'user_id'     => $p2pLostOwnerId,
+            'category_id' => $catId,
+            'location_id' => $loc2Id,
+            'report_type' => 'lost',
+            'title'       => 'Kehilangan Flashdisk 64GB',
+            'description' => 'Tertinggal di proyektor ruang 2305.',
+            'event_date'  => '2026-12-02',
+            'status'      => 'published',
+        ]);
+        $fClaim = Claim::submit($p2pFoundId, $p2pLostOwnerId, 'Ada folder bernama TugasAkhir2026 dan gantungan tali merah.', $claimantLostId);
+        $fAccept = Claim::reporterAccept((int)$fClaim['claim_id'], $p2pFinderId);
+        $fC1 = Claim::confirmHandover((int)$fClaim['claim_id'], $p2pLostOwnerId);
+        $fC2 = Claim::confirmHandover((int)$fClaim['claim_id'], $p2pFinderId);
+        $fTargetAfter = Report::findById($p2pFoundId, true);
+        $fLinkedAfter = Report::findById($claimantLostId, true);
+
+        $this->assert(
+            'TC-39',
+            'P2P mutual handover completes FOUND report -> returned and linked LOST report -> resolved without admin approval',
+            $fClaim['ok'] === true && $fAccept['ok'] === true
+                && $fC1['ok'] === true && $fC1['completed'] === false
+                && $fC2['ok'] === true && $fC2['completed'] === true
+                && ($fTargetAfter['status'] ?? '') === 'returned'
+                && ($fLinkedAfter['status'] ?? '') === 'resolved',
+            'FOUND target becomes returned & linked LOST becomes resolved',
+            'found=' . ($fTargetAfter['status'] ?? 'none') . ', linkedLost=' . ($fLinkedAfter['status'] ?? 'none')
+        );
+
+        // TC-40: DeclineHandover by accepted claimant during handover_pending cancels handover & reverts report to published
+        $p2pDeclineRepId = Report::create([
+            'user_id'     => $p2pFinderId,
+            'category_id' => $catId,
+            'location_id' => $locId,
+            'report_type' => 'found',
+            'title'       => 'Charger USB-C 65W Putih',
+            'description' => 'Ditemukan dekat stop kontak kantin mahasiswa.',
+            'event_date'  => '2026-12-03',
+            'status'      => 'published',
+        ]);
+        $dClaim = Claim::submit($p2pDeclineRepId, $p2pBystanderId, 'Charger 65W saya kabelnya ada selotip hitam di ujung.');
+        Claim::reporterAccept((int)$dClaim['claim_id'], $p2pFinderId);
+        $dDecline = Claim::declineHandover((int)$dClaim['claim_id'], $p2pBystanderId, 'Ternyata watt-nya berbeda saat dicek.');
+        $dClaimAfter = Claim::findById((int)$dClaim['claim_id']);
+        $dRepAfter = Report::findById($p2pDeclineRepId, true);
+
+        $this->assert(
+            'TC-40',
+            'Claim::declineHandover during handover_pending sets rejected and reverts report to published when 0 active remain',
+            $dDecline['ok'] === true
+                && ($dClaimAfter['status'] ?? '') === 'rejected'
+                && ($dRepAfter['status'] ?? '') === 'published',
+            'Handover declined -> claim=rejected, report=published',
+            'claim=' . ($dClaimAfter['status'] ?? 'none') . ', rep=' . ($dRepAfter['status'] ?? 'none')
         );
 
         // Summary

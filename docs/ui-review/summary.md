@@ -1,6 +1,6 @@
 # TitikTemu UI & Motion Verification Summary
 
-- **Timestamp (UTC)**: `2026-11-28T14:05:03.791792+00:00`
+- **Timestamp (UTC)**: `2026-12-05T07:35:25.931155+00:00`
 - **Base URL**: `http://127.0.0.1:8000`
 - **Mode**: `static + playwright (chrome)`
 - **Overall Passed**: `PASS`
@@ -11,13 +11,12 @@
 | File | Role | Reduced Motion | Violations |
 |---|---|---|---:|
 | `public/assets/css/main.css` | active | True | 0 |
-| `public/assets/js/campus-map.js` | active | True | 0 |
 | `public/assets/js/main.js` | active | True | 0 |
 
 ### Advisory View Hygiene Counts (`app/Views/**/*.php`)
 - Inline `style=`: `0` | Inline `onclick`/`onsubmit`: `0` | Legacy `var(--color-`: `0` | Emoji markers: `0`
 
-## 2. Playwright Route Matrix (46/46 Checks Passed)
+## 2. Playwright Route Matrix (44/44 Checks Passed)
 
 | Route | Viewport | Status | Console/Page Err | Broken Img | Zero SVG | Overflow | Result |
 |---|---|---:|---:|---:|---:|---:|---|
@@ -25,8 +24,6 @@
 | `/` | 390x844 | 200 | 0 | 0 | 0 | 0px | PASS |
 | `/browse.php` | 1440x900 | 200 | 0 | 0 | 0 | 0px | PASS |
 | `/browse.php` | 390x844 | 200 | 0 | 0 | 0 | 0px | PASS |
-| `/map.php` | 1440x900 | 200 | 0 | 0 | 0 | 0px | PASS |
-| `/map.php` | 390x844 | 200 | 0 | 0 | 0 | 0px | PASS |
 | `/item.php?id=7` | 1440x900 | 200 | 0 | 0 | 0 | 0px | PASS |
 | `/item.php?id=7` | 390x844 | 200 | 0 | 0 | 0 | 0px | PASS |
 | `/item.php?id=999999` | 1440x900 | 404 | 1 | 0 | 0 | 0px | PASS |
@@ -74,7 +71,6 @@
 |---|---|---|
 | `320x720:landing` | PASS | status=200, overflow=0px |
 | `320x720:browse` | PASS | status=200, overflow=0px |
-| `320x720:campus_map` | PASS | status=200, overflow=0px |
 | `320x720:item_detail` | PASS | status=200, overflow=0px |
 | `320x720:auth_login` | PASS | status=200, overflow=0px |
 | `320x720:student_dashboard` | PASS | status=200, overflow=0px |
@@ -88,4 +84,4 @@
 | `item_gallery_switcher` | PASS | Single-image item (id=7); switcher skipped cleanly |
 | `navbar_user_dropdown` | PASS | Dropdown opened cleanly |
 | `prefers_reduced_motion_emulation` | PASS | opacities={'.hero-title': '1', '.hero-lead': '1', '.stats-ribbon': '1'} |
-| `campus_map_interactive_flow` | PASS | K2 floors=12, compass+lt3_prk+wc_mf+win=ok, search_jump=K2-1202, lt2_void=ok, lt4_classes=9, 3d_h=720px_locked |
+| `p2p_handover_dual_direction_flow` | PASS | no map links, lost found-offer CTA verified (http://127.0.0.1:8000/claim-create.php?report_id=6), dual /claims.php panels verified |

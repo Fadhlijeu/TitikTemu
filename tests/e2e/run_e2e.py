@@ -1004,7 +1004,7 @@ class E2ERunner:
                     "_token": extract_csrf(cr.text),
                     "claim_id": str(cid),
                     "action": "reject",
-                    "note": "Ciri fisik tidak sesuai catatan posko.",
+                    "note": "Ciri fisik tidak sesuai catatan pelapor.",
                 },
             )
             assert rej.status == 200 and "rejected" in rej.text.lower()
@@ -1465,6 +1465,119 @@ class E2ERunner:
             return "Lost->Found->Match->CompetingClaims->Approve->AutoReject->Resolved->Notifications->Timeline verified"
 
         self.run_case(tier, "Full multi-actor lost/found match, claim, approve & cascade", t3_full_multi_actor_lifecycle)
+
+        def t3_p2p_dual_handover_lifecycle() -> str:
+            budi = self.new_actor("t3_p2p_budi")
+            budi.login("budi@titiktemu.test", "budi123")
+            siti = self.new_actor("t3_p2p_siti")
+            siti.login("siti@titiktemu.test", "siti123")
+            stu1 = self.new_actor("t3_p2p_stu1")
+            stu1.login("student@titiktemu.test", "student123")
+            admin = self.new_actor("t3_p2p_admin")
+            admin.login("admin@titiktemu.test", "admin123")
+
+            home_resp = stu1.get("/")
+            assert home_resp.status == 200 and "map.php" not in home_resp.text, "Removed map.php link appeared on landing"
+            map_resp = stu1.get("/map.php")
+            assert (
+                map_resp.status == 404
+                or ("#campus-map-app" not in map_resp.text and "campus-map-app" not in map_resp.text)
+            ), "Map module UI still active at /map.php"
+
+            lost_title = f"{self.run_tag} Kalkulator P2P Lost"
+            lost_id = self.create_report_via_http(
+                budi, "lost", lost_title, category_id="1", location_id="4", color="Hitam", brand="Casio", png_upload=False
+            )
+            self.ensure_report_published(admin, lost_id)
+
+            # Finder sees 'Saya Menemukan Barang Ini' CTA on lost item and submits found_offer
+            siti_item = siti.get(f"/item.php?id={lost_id}")
+            assert "Saya Menemukan Barang Ini" in siti_item.text, "Found-offer CTA missing on lost item page"
+            cg = siti.get(f"/claim-create.php?report_id={lost_id}")
+            assert "Konfirmasi Penemuan Barang" in cg.text
+            sub = siti.post_multipart(
+                "/claim-create.php",
+                {
+                    "_token": extract_csrf(cg.text),
+                    "report_id": str(lost_id),
+                    "claim_message": f"{self.run_tag} Saya menemukan kalkulator Casio Anda di dekat meja depan lab.",
+                },
+                [],
+            )
+            assert sub.status == 200 and "/claims.php" in sub.url
+
+            # Unrelated bystander cannot view private emails or respond to handover (IDOR check)
+            stu1_item = stu1.get(f"/item.php?id={lost_id}")
+            assert "budi@titiktemu.test" not in stu1_item.text and "siti@titiktemu.test" not in stu1_item.text
+
+            # Reporter sees Panel Serah Terima Pelapor and claim_id
+            budi_item = budi.get(f"/item.php?id={lost_id}")
+            assert "Panel Serah Terima Pelapor" in budi_item.text
+            hf = find_form(budi_item.text, action_contains="handover-respond.php")
+            assert hf is not None, "Reporter handover-respond form missing on item detail"
+            claim_id_val = hf.defaults().get("claim_id", "")
+            assert claim_id_val.isdigit()
+
+            stu1_forged_item = stu1.get(f"/claims.php")
+            stu1.post_form(
+                "/handover-respond.php",
+                {
+                    "_token": extract_csrf(stu1_forged_item.text),
+                    "claim_id": claim_id_val,
+                    "action": "reporter_accept",
+                    "return_to": "/claims.php",
+                },
+            )
+            budi_check_still_pending = budi.get(f"/item.php?id={lost_id}")
+            assert "Menunggu Tanggapan" in budi_check_still_pending.text
+
+            # Reporter accepts request -> contacts revealed for both parties
+            budi.post_form(
+                "/handover-respond.php",
+                {
+                    "_token": extract_csrf(budi_check_still_pending.text),
+                    "claim_id": claim_id_val,
+                    "action": "reporter_accept",
+                    "note": "Bertemu di lobi lantai 1 jam 13.00.",
+                    "return_to": f"/item.php?id={lost_id}#serah-terima",
+                },
+            )
+            budi_ready = budi.get(f"/item.php?id={lost_id}")
+            siti_ready = siti.get(f"/item.php?id={lost_id}")
+            assert "Siap Serah Terima" in budi_ready.text and "siti@titiktemu.test" in budi_ready.text
+            assert "Siap Serah Terima" in siti_ready.text and "budi@titiktemu.test" in siti_ready.text
+
+            # First party confirms handover -> remains handover_pending until partner confirms
+            budi.post_form(
+                "/handover-respond.php",
+                {
+                    "_token": extract_csrf(budi_ready.text),
+                    "claim_id": claim_id_val,
+                    "action": "confirm_handover",
+                    "return_to": f"/item.php?id={lost_id}#serah-terima",
+                },
+            )
+            siti_half = siti.get(f"/item.php?id={lost_id}")
+            assert "Pelapor: Sudah Konfirmasi" in siti_half.text and "Siap Serah Terima" in siti_half.text
+
+            # Second party confirms -> completes P2P without any admin action
+            siti.post_form(
+                "/handover-respond.php",
+                {
+                    "_token": extract_csrf(siti_half.text),
+                    "claim_id": claim_id_val,
+                    "action": "confirm_handover",
+                    "return_to": f"/item.php?id={lost_id}",
+                },
+            )
+            final_item = budi.get(f"/item.php?id={lost_id}")
+            assert "chip-resolved" in final_item.text and "Selesai Serah Terima" in final_item.text
+            siti_claims = siti.get("/claims.php")
+            assert "Selesai Serah Terima" in siti_claims.text
+            self.delete_report_via_http(admin, lost_id)
+            return "P2P Lost->FoundOffer->ReporterAccept->ContactReveal->MutualConfirmHandover->Resolved + Map 404 verified"
+
+        self.run_case(tier, "P2P mutual student handover on lost item (no admin bottleneck) & map 404", t3_p2p_dual_handover_lifecycle)
 
     # -----------------------------------------------------------------------
     # TIER 4: Real-World Campus Scenarios

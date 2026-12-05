@@ -1,12 +1,13 @@
 <div class="page-header-actions">
   <div>
-    <h1 class="h3 fw-bold font-display mb-1">Daftar Pengajuan Klaim</h1>
-    <p class="tt-muted mb-0 small">Verifikasi bukti kepemilikan barang temuan yang diajukan oleh mahasiswa.</p>
+    <h1 class="h3 fw-bold font-display mb-1">Daftar Pengajuan Serah Terima</h1>
+    <p class="tt-muted mb-0 small">Pantau dan moderasi (opsional) klaim maupun konfirmasi penemuan antar mahasiswa.</p>
   </div>
-  <div class="discovery-filter-tabs" role="navigation" aria-label="Filter status klaim">
+  <div class="discovery-filter-tabs" role="navigation" aria-label="Filter status serah terima">
     <a href="?status=" class="filter-tab text-decoration-none <?= empty($selectedStatus) ? 'active' : '' ?>">Semua</a>
-    <a href="?status=pending" class="filter-tab text-decoration-none <?= $selectedStatus === 'pending' ? 'active' : '' ?>">Menunggu</a>
-    <a href="?status=approved" class="filter-tab text-decoration-none <?= $selectedStatus === 'approved' ? 'active' : '' ?>">Disetujui</a>
+    <a href="?status=pending" class="filter-tab text-decoration-none <?= $selectedStatus === 'pending' ? 'active' : '' ?>">Menunggu Tanggapan</a>
+    <a href="?status=handover_pending" class="filter-tab text-decoration-none <?= $selectedStatus === 'handover_pending' ? 'active' : '' ?>">Siap Serah Terima</a>
+    <a href="?status=approved" class="filter-tab text-decoration-none <?= $selectedStatus === 'approved' ? 'active' : '' ?>">Selesai</a>
     <a href="?status=rejected" class="filter-tab text-decoration-none <?= $selectedStatus === 'rejected' ? 'active' : '' ?>">Ditolak</a>
     <a href="?status=cancelled" class="filter-tab text-decoration-none <?= $selectedStatus === 'cancelled' ? 'active' : '' ?>">Dibatalkan</a>
   </div>
@@ -18,9 +19,9 @@
       <thead>
         <tr>
           <th>ID</th>
-          <th>Barang Temuan Terkait</th>
-          <th>Pemohon Klaim</th>
-          <th>Tanggal Klaim</th>
+          <th>Laporan &amp; Jenis</th>
+          <th>Pemohon / Penemu</th>
+          <th>Tanggal Pengajuan</th>
           <th>Status</th>
           <th class="text-end">Aksi</th>
         </tr>
@@ -28,9 +29,15 @@
       <tbody>
         <?php if (!empty($claims)): ?>
           <?php foreach ($claims as $c): ?>
+            <?php $isOffer = ($c['interaction_type'] ?? 'claim') === 'found_offer'; ?>
             <tr>
               <td class="font-mono fw-bold tt-muted" data-label="ID">#<?= (int)$c['id'] ?></td>
-              <td data-label="Barang Temuan">
+              <td data-label="Laporan">
+                <div class="d-flex align-items-center gap-1 flex-wrap mb-1">
+                  <span class="badge-tag <?= $isOffer ? 'badge-type-offer' : 'badge-type-claim' ?>">
+                    <?= $isOffer ? 'PENEMUAN' : 'KLAIM' ?>
+                  </span>
+                </div>
                 <a href="<?= url('/admin/report-detail.php?id=' . (int)$c['report_id']) ?>" class="fw-bold font-display item-card-title-link">
                   #<?= e($c['reference_code']) ?> <?= e($c['report_title']) ?>
                 </a>

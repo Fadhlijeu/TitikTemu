@@ -145,13 +145,13 @@ class AdminController
         Auth::requireAdmin();
 
         $statusRaw = trim((string)Request::get('status', ''));
-        $status = in_array($statusRaw, ['pending', 'approved', 'rejected', 'cancelled'], true) ? $statusRaw : '';
+        $status = in_array($statusRaw, ['pending', 'handover_pending', 'approved', 'rejected', 'cancelled'], true) ? $statusRaw : '';
         $claims = Claim::getAll($status !== '' ? $status : null);
 
         echo View::render('admin.claims', [
             'claims'         => $claims,
             'selectedStatus' => $status,
-            'pageTitle'      => 'Verifikasi Klaim Kepemilikan',
+            'pageTitle'      => 'Moderasi Klaim & Serah Terima',
         ], 'layouts.admin');
     }
 
@@ -203,9 +203,9 @@ class AdminController
 
         if ($action === 'approve') {
             if (Claim::approve($claimId, (int)Auth::id(), $note)) {
-                Session::flash('success', 'Klaim kepemilikan berhasil disetujui! Status barang otomatis dialihkan ke Sudah Dikembalikan.');
+                Session::flash('success', 'Klaim/penemuan berhasil diselesaikan oleh Admin! Status barang telah diperbarui.');
             } else {
-                Session::flash('error', 'Gagal memproses persetujuan klaim (pastikan klaim masih berstatus pending).');
+                Session::flash('error', 'Gagal memproses persetujuan (pastikan pengajuan masih berstatus aktif).');
             }
         } elseif ($action === 'reject') {
             if ($note === '') {
@@ -213,9 +213,9 @@ class AdminController
                 redirect(url('/admin/claim-review.php?id=' . $claimId));
             }
             if (Claim::reject($claimId, (int)Auth::id(), $note)) {
-                Session::flash('success', 'Klaim telah ditolak dan pengaju telah diberi notifikasi.');
+                Session::flash('success', 'Pengajuan telah ditolak dan pihak terkait telah diberi notifikasi.');
             } else {
-                Session::flash('error', 'Gagal memproses penolakan klaim (pastikan klaim masih berstatus pending).');
+                Session::flash('error', 'Gagal memproses penolakan (pastikan pengajuan masih berstatus aktif).');
             }
         } else {
             Session::flash('error', 'Aksi verifikasi klaim tidak dikenali.');

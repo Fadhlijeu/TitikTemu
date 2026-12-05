@@ -101,7 +101,7 @@
 
         <div class="mb-3">
           <label class="form-label-modern" for="loc-building">Nama Gedung Utama *</label>
-          <input type="text" id="loc-building" name="building" placeholder="Misal: Gedung Rektorat" class="form-control-modern" required>
+          <input type="text" id="loc-building" name="building" placeholder="Misal: Gedung Kuliah Umum" class="form-control-modern" required>
         </div>
 
         <div class="mb-3">

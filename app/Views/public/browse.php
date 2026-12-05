@@ -50,9 +50,9 @@ if (!empty($filters['date_to'])) {
   </div>
 
   <div class="catalog-hero-content">
-    <span class="evidence-desk-stamp mb-2 d-inline-block">Arsip Katalog Posko Kampus</span>
+    <span class="evidence-desk-stamp mb-2 d-inline-block">Arsip Katalog Mahasiswa</span>
     <h1 class="catalog-hero-title font-display">Katalog Barang Kampus</h1>
-    <p class="catalog-hero-sub">Telusuri seluruh laporan kehilangan dan penemuan barang resmi di lingkungan kampus.</p>
+    <p class="catalog-hero-sub">Telusuri seluruh laporan kehilangan dan penemuan barang antar mahasiswa di lingkungan kampus.</p>
   </div>
 
   <div class="catalog-hero-actions">

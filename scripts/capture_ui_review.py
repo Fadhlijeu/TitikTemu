@@ -1083,121 +1083,54 @@ def run_interactive_checks(
     except Exception as exc:
         checks.append({"name": "prefers_reduced_motion_emulation", "passed": False, "detail": str(exc)})
 
-    # 7. Campus 3D & Interactive 2D Floor Plan End-to-End Check (1440x900)
+    # 7. Peer-to-Peer Dual-Direction Handover & Map-Removal UI Check (1440x900)
     try:
         ctx = browser.new_context(viewport={"width": 1440, "height": 900})
         p = ctx.new_page()
-        map_errors: list[str] = []
-        p.on("pageerror", lambda e: map_errors.append(str(e)))
-        p.on("console", lambda m: map_errors.append(m.text) if m.type == "error" else None)
+        p2p_errors: list[str] = []
+        p.on("pageerror", lambda e: p2p_errors.append(str(e)))
+        p.on("console", lambda m: p2p_errors.append(m.text) if m.type == "error" else None)
 
-        p.goto(f"{base_url}/map.php", wait_until="networkidle")
-        time.sleep(0.35)
+        p.goto(f"{base_url}/", wait_until="networkidle")
+        assert p.locator("a[href*='map.php']").count() == 0, "Unexpected map.php link still present on landing page"
 
-        # Verify 2 clean mode tabs ("3D Gedung", "Denah 2D"), no description bar, and zero placeholder labels
-        mode_tabs_count = p.locator("[data-mode-tab]").count()
-        assert mode_tabs_count == 2, f"Expected 2 mode tabs (3D Gedung, Denah 2D), got {mode_tabs_count}"
-        assert p.locator("#map-2d-status-bar").count() == 0, "#map-2d-status-bar should be removed across all floors"
-        body_txt = p.locator("#campus-map-app").inner_text()
-        assert "Direkonstruksi" not in body_txt and "Placeholder" not in body_txt, (
-            "Found unexpected Direkonstruksi/Placeholder text in map UI"
+        login_page(p, base_url, "student@titiktemu.test", "student123")
+        p.goto(f"{base_url}/browse.php?type=lost", wait_until="networkidle")
+        lost_hrefs = p.eval_on_selector_all(
+            "a[href*='item.php?id=']",
+            "els => els.map(e => e.getAttribute('href') || '')",
         )
+        found_offer_item_url = None
+        for h in lost_hrefs[:8]:
+            m = re.search(r"item\.php\?id=(\d+)", h)
+            if not m:
+                continue
+            p.goto(f"{base_url}/item.php?id={m.group(1)}", wait_until="networkidle")
+            if p.locator("a[href*='claim-create.php?report_id=']").count() > 0:
+                cta_txt = p.locator("a[href*='claim-create.php?report_id=']").first.inner_text()
+                if "Menemukan" in cta_txt:
+                    found_offer_item_url = f"{base_url}/claim-create.php?report_id={m.group(1)}"
+                    break
 
-        # Measure initial 3D panel height before 3D <-> 2D toggles (guards against vertical growth bug)
-        box_3d_init = p.locator("#map-3d-panel").bounding_box()
-        assert box_3d_init is not None and box_3d_init["height"] > 400, f"Invalid initial 3D box: {box_3d_init}"
+        assert found_offer_item_url is not None, "No LOST item showed 'Saya Menemukan Barang Ini' CTA for student"
+        p.goto(found_offer_item_url, wait_until="networkidle")
+        offer_h1 = p.locator("h1").first.inner_text()
+        assert "Konfirmasi Penemuan" in offer_h1, f"Expected Found Offer heading, got: {offer_h1}"
 
-        floor_btns = p.locator("[data-floor-btn]").count()
-        assert floor_btns == 12, f"Expected 12 floor buttons for Gedung 2, got {floor_btns}"
-
-        # Select Lantai 3 -> Enter Level C 2D Floor Plan (allowing 620ms 3D overhead fly transition)
-        p.locator("[data-floor-btn='3']").first.click()
-        time.sleep(0.15)
-        p.locator("#map-enter-2d-btn").first.click()
-        time.sleep(0.85)
-
-        assert p.locator("#campus-floor-svg .map-svg-compass").count() == 1, "Compass Rose missing from 2D SVG"
-        assert p.locator("#campus-floor-svg [data-room-code='K2-3PRK']").count() == 1, "Ruang Praktikum missing on Lt 3"
-        assert p.locator("#campus-floor-svg [data-toilet-gender='male']").count() == 1, "Male WC icon missing on Lt 3"
-        assert p.locator("#campus-floor-svg [data-toilet-gender='female']").count() == 1, "Female WC icon missing on Lt 3"
-        assert p.locator("#campus-floor-svg .map-svg-window").count() >= 6, "Exterior windows missing on Lt 3"
-
-        # Level D: Click K2-3SEK -> check selected state + drawer
-        sek_el = p.locator("#campus-floor-svg [data-room-code='K2-3SEK']").first
-        sek_el.click()
-        time.sleep(0.15)
-        assert "is-selected" in (sek_el.get_attribute("class") or ""), "K2-3SEK did not become selected"
-        assert p.locator("#map-info-drawer").first.is_visible(), "Room info drawer failed to open"
-        p.screenshot(path=str(DEFAULT_OUT_DIR / "campus_map_2d_desktop.png"), full_page=False)
-
-        # Search jump: search "panggung" -> click result -> lands on Floor 12 Panggung Auditorium
-        p.locator("#map-room-search").fill("panggung")
-        time.sleep(0.45)
-        p.locator(".map-search-item").first.click()
-        time.sleep(0.85)
-        jumped_code = p.locator("#map-info-code").first.inner_text().strip()
-        jumped_floor = p.locator("#map-info-floor").first.inner_text().strip()
-        assert jumped_code == "K2-1202" and "12" in jumped_floor, (
-            f"Search jump failed: code={jumped_code}, floor={jumped_floor}"
+        p.goto(f"{base_url}/claims.php", wait_until="networkidle")
+        claims_text = p.locator("#main-content, main").first.inner_text()
+        assert "Serah Terima Masuk" in claims_text and "Pengajuan Klaim" in claims_text, (
+            "P2P dual-panel sections missing in /claims.php"
         )
-        assert p.locator("#campus-floor-svg [data-room-code='K2-12FOY']").count() == 0, "Foyer should not exist on Lt 12"
-        assert p.locator("#campus-floor-svg [data-room-code='K2-12T3']").count() == 1, "Under-stair Toilet T3 missing on Lt 12"
-        p.screenshot(path=str(DEFAULT_OUT_DIR / "campus_map_lt12_desktop.png"), full_page=False)
-
-        # Verify Lantai 1 (gap beside toilet + corridor window + 2 Lobby doors) & Lantai 2 (Void dashed railing + compact K2-202)
-        p.locator("[data-floor-btn='1']").first.click()
-        time.sleep(0.85)
-        assert p.locator("#campus-floor-svg [data-room-code='2105']").count() == 1, "Ruang 2105 missing on Lt 1"
-        p.screenshot(path=str(DEFAULT_OUT_DIR / "campus_map_lt1_desktop.png"), full_page=False)
-
-        p.locator("[data-floor-btn='2']").first.click()
-        time.sleep(0.85)
-        assert p.locator("#campus-floor-svg [data-room-code='K2-2VOID']").count() == 1, "Missing Void Atrium on Lt 2"
-        assert p.locator("#campus-floor-svg .map-svg-railing").count() >= 1, "Missing dashed Void railing on Lt 2"
-        p.screenshot(path=str(DEFAULT_OUT_DIR / "campus_map_lt2_desktop.png"), full_page=False)
-
-        p.locator("[data-floor-btn='6']").first.click()
-        time.sleep(0.85)
-        cls6 = p.locator("#campus-floor-svg .map-svg-room--classroom").count()
-        assert cls6 == 8, f"Expected 8 classrooms on Lantai 6, got {cls6}"
-        assert p.locator("#campus-floor-svg .map-svg-bridge").count() == 1, "Bridge graphic missing on Lt 6"
-        assert p.locator("#campus-floor-svg [data-room-code='K2-6ST2']").count() == 1, "SE Staircase missing on Lt 6"
-        p.screenshot(path=str(DEFAULT_OUT_DIR / "campus_map_lt6_desktop.png"), full_page=False)
-
-        p.locator("[data-floor-btn='4']").first.click()
-        time.sleep(0.85)
-        cls4 = p.locator("#campus-floor-svg .map-svg-room--classroom").count()
-        assert cls4 == 9, f"Expected 9 classrooms on Lantai 4, got {cls4}"
-        assert p.locator("#campus-floor-svg [data-room-code='K2-4ST2']").count() == 1, "Missing SE Staircase on Lt 4"
-        assert p.locator("#campus-floor-svg .map-svg-window").count() >= 6, "Exterior windows missing on Lt 4"
-        p.screenshot(path=str(DEFAULT_OUT_DIR / "campus_map_lt4_desktop.png"), full_page=False)
-
-        # Return to Fixed 3D POV button check + verify height never grows across multiple 2D <-> 3D toggles
-        p.locator("#map-2d-back-3d").first.click()
-        time.sleep(0.40)
-        assert p.locator("#map-3d-panel").first.is_visible(), "Did not return to 3D panel"
-        box_3d_after_1 = p.locator("#map-3d-panel").bounding_box()
-        p.locator("[data-mode-tab='floor']").first.click()
-        time.sleep(0.85)
-        p.locator("#map-2d-back-3d").first.click()
-        time.sleep(0.40)
-        box_3d_after_2 = p.locator("#map-3d-panel").bounding_box()
-        assert box_3d_after_1 and abs(box_3d_after_1["height"] - box_3d_init["height"]) <= 2.0, (
-            f"3D panel height grew after first 2D->3D toggle: init={box_3d_init['height']}, after1={box_3d_after_1['height']}"
-        )
-        assert box_3d_after_2 and abs(box_3d_after_2["height"] - box_3d_init["height"]) <= 2.0, (
-            f"3D panel height grew after second 2D->3D toggle: init={box_3d_init['height']}, after2={box_3d_after_2['height']}"
-        )
-
-        assert not map_errors, f"Campus map runtime console/page errors: {map_errors}"
+        assert not p2p_errors, f"P2P UI flow console/page errors: {p2p_errors}"
         checks.append({
-            "name": "campus_map_interactive_flow",
+            "name": "p2p_handover_dual_direction_flow",
             "passed": True,
-            "detail": f"K2 floors={floor_btns}, compass+lt3_prk+wc_mf+win=ok, search_jump=K2-1202, lt2_void=ok, lt4_classes={cls4}, 3d_h={box_3d_init['height']:.0f}px_locked",
+            "detail": f"no map links, lost found-offer CTA verified ({found_offer_item_url}), dual /claims.php panels verified",
         })
         ctx.close()
     except Exception as exc:
-        checks.append({"name": "campus_map_interactive_flow", "passed": False, "detail": str(exc)})
+        checks.append({"name": "p2p_handover_dual_direction_flow", "passed": False, "detail": str(exc)})
 
     return checks
 
@@ -1235,7 +1168,6 @@ def run_runtime_checks(base_url: str, out_dir: Path, browser_channel: str) -> di
                 # (key, path, role, expected_status, desktop_shots, mobile_shots, full_page)
                 ("landing", "/", "guest", 200, ["landing_desktop.png", "public_overview_desktop.png"], ["landing_mobile.png", "public_overview_mobile.png"], True),
                 ("browse", "/browse.php", "guest", 200, ["browse_desktop.png", "browse_items_desktop.png"], ["browse_mobile.png", "browse_items_mobile.png"], False),
-                ("campus_map", "/map.php", "guest", 200, ["campus_map_desktop.png"], ["campus_map_mobile.png"], False),
                 ("item_detail", f"/item.php?id={ids['public_item_id']}", "guest", 200, ["item_detail_desktop.png"], ["item_detail_mobile.png"], False),
                 ("public_404", "/item.php?id=999999", "guest", 404, ["public_404_desktop.png"], ["public_404_mobile.png"], False),
                 ("auth_login", "/login.php", "guest", 200, ["auth_login_desktop.png"], ["auth_login_mobile.png"], False),
@@ -1275,7 +1207,6 @@ def run_runtime_checks(base_url: str, out_dir: Path, browser_channel: str) -> di
             narrow_specs = [
                 ("landing", "/", "guest"),
                 ("browse", "/browse.php", "guest"),
-                ("campus_map", "/map.php", "guest"),
                 ("item_detail", f"/item.php?id={ids['public_item_id']}", "guest"),
                 ("auth_login", "/login.php", "guest"),
                 ("student_dashboard", "/dashboard.php", "student"),
