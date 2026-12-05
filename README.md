@@ -1,111 +1,202 @@
-# TitikTemu ✦ Sistem Informasi Manajemen Barang Hilang & Temuan Kampus
+# TitikTemu
 
-> **"Find What's Lost. Return What's Found."**  
-> Platform terpusat pengelolaan, pencarian, dan verifikasi klaim kepemilikan barang hilang serta temuan di lingkungan sivitas akademika kampus dengan antarmuka **Dashboard-First** modern.
+> **Platform Manajemen Barang Hilang & Temuan Kampus** — Pengindeksan terstruktur, rekomendasi pencocokan berbasis sinonim, perlindungan ciri rahasia, serta serah terima langsung antar mahasiswa (*Peer-to-Peer Dual Confirmation*).
 
-[![PHP Native](https://img.shields.io/badge/PHP-8.2%20%7C%208.3-777bb4?logo=php&logoColor=white)](https://php.net)
-[![Database](https://img.shields.io/badge/Database-MySQL%20%7C%20MariaDB%20(3NF)-4479a1?logo=mysql&logoColor=white)](https://mysql.com)
-[![UI Framework](https://img.shields.io/badge/UI-CoreUI%205%20%2B%20Bootstrap%205-321fdb?logo=bootstrap&logoColor=white)](https://coreui.io)
-[![Testing](https://img.shields.io/badge/Tests-17%2F17%20PASS%20(100%25)-137333)](docs/TESTING.md)
-[![License](https://img.shields.io/badge/License-MIT-green)](docs/THIRD_PARTY_NOTICES.md)
+![PHP](https://img.shields.io/badge/PHP-8.3-777BB4?style=flat-square&logo=php&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-InnoDB%203NF-4479A1?style=flat-square&logo=mysql&logoColor=white)
+![UI](https://img.shields.io/badge/UI-CoreUI%205%20%2B%20Bootstrap%205-2563EB?style=flat-square&logo=bootstrap&logoColor=white)
+![Deploy](https://img.shields.io/badge/Deploy-Docker%20%2F%20Railway-0F172A?style=flat-square&logo=docker&logoColor=white)
 
 ---
 
-## 📌 Ringkasan Proyek
-TitikTemu dirancang untuk memecahkan persoalan klasik di lingkungan kampus di mana informasi barang tercecer sering kali tersebar di grup percakapan WhatsApp atau media sosial informal dan cepat tertimbun. TitikTemu menyediakan wadah pengindeksan terstruktur, pencarian berbasis kamus sinonim lokal, serta mekanisme verifikasi klaim kepemilikan formal yang diawasi oleh Administrator kampus.
+## Overview
 
-Sistem ini mengadopsi antarmuka **Dashboard-First** berbasis **CoreUI Free Bootstrap Admin Template** (v5.6.0, MIT License) dengan penekanan pada:
-1. **Antarmuka Aplikasi Terstruktur (Application Shell):** Sidebar responsif (fixed di desktop, off-canvas drawer di mobile) + Topbar dengan breadcrumbs & live search + Content Workspace terstruktur.
-2. **Dashboard Operasional Berbasis Data Riil:** Halaman utama menampilkan metrik statistik riil dari database MySQL, filter pencarian cepat, tabel laporan terbaru, dan audit trail log aktivitas terkini (tanpa banner promosi atau filler text pemasaran).
-3. **Tiga Peran Navigasi Dinamis:**
-   - **Pengunjung Publik:** Operational Overview, Telusuri Arsip Barang, Peta Kampus 3D & Denah Lantai (Gunadarma Kampus K), Buat Laporan Cepat, Masuk/Daftar.
-   - **Mahasiswa Terdaftar (Student):** Dashboard Pribadi, Form Lapor Hilang/Temuan dengan ciri rahasia, Riwayat Pengajuan Klaim, Pengaturan Profil.
-   - **Administrator Kampus:** Pusat Kontrol Metrik, Manajemen Seluruh Laporan, Verifikasi Klaim Komparatif, Master Kategori, Master Lokasi Gedung, Pengguna, dan Audit Trail Permanen.
-4. **Peta Kampus 3D & Denah 2D Data-Driven ([docs/CAMPUS_MAP_ARCHITECTURE.md](docs/CAMPUS_MAP_ARCHITECTURE.md)):** Visualisasi **Three.js (lokal tanpa CDN runtime)** Gedung 2 Universitas Gunadarma Kampus K berbentuk L-terbalik 12 lantai beserta jembatan penghubung Lantai 3 & 6, mode *Exploded View*, kompas orientasi, **denah SVG 2D interaktif** lengkap (*Void Atrium* Lantai 2, `Sekdos` + `Perpus` + `Praktikum` + `Musholla` Lantai 3, tata kelas seragam 5 Barat / 4 Timur Lantai 4–11, serta `Auditorium + Panggung` Lantai 12), dan seleksi ruangan instan tanpa reload halaman.
-5. **CRUD Terintegrasi & Transaksi Atomik:** Persetujuan klaim kepemilikan mengeksekusi perubahan multi-tabel dalam satu transaksi database PDO atomik.
-6. **Zero External AI / ML APIs:** Seluruh pencarian dan rekomendasi sinonim dieksekusi secara deterministik menggunakan SQL murni.
+**TitikTemu** menggantikan penyebaran informasi barang hilang/temuan yang terpencar di grup chat kampus dengan satu portal terpusat berbasis data relasional (MySQL 3NF). Setiap laporan menyimpan atribut publik dan **ciri rahasia (`private_details`)** yang disembunyikan dari publik sebagai acuan verifikasi saat serah terima berlangsung langsung antara pelapor dan penemu/pemilik.
 
----
+### Ruang Lingkup & Peran Pengguna
 
-## 🖼️ Tangkapan Layar Antarmuka (Runtime UI Review)
-
-Tangkapan layar asli yang diambil secara otomatis menggunakan browser automation Playwright (`scripts/capture_ui_review.py`) tersimpan di folder `docs/ui-review/`:
-
-| Tampilan | Desktop (1440×900) | Mobile (390×844) |
-|---|---|---|
-| **Public Operational Overview** | `docs/ui-review/landing_desktop.png` | `docs/ui-review/landing_mobile.png` |
-| **Katalog Arsip Barang** | `docs/ui-review/browse_desktop.png` | `docs/ui-review/browse_mobile.png` |
-| **Detail Barang & Spesifikasi** | — | `docs/ui-review/item_detail_mobile.png` |
-| **Dashboard Mahasiswa (Student)** | `docs/ui-review/student_dashboard_desktop.png` | `docs/ui-review/student_dashboard_mobile.png` |
-| **Pusat Kontrol Administrator** | `docs/ui-review/admin_overview_desktop.png` | `docs/ui-review/admin_overview_mobile.png` |
-| **Verifikasi Bukti Klaim** | `docs/ui-review/claim_review_desktop.png` | `docs/ui-review/claim_review_mobile.png` |
-
----
-
-## 🛠️ Tech Stack & Dependensi Lokal
-
-| Komponen | Spesifikasi Teknis |
+| Peran | Kemampuan Utama |
 |---|---|
-| **Backend** | PHP Native 8.2 / 8.3 (Modular Architecture, Object-Oriented) |
-| **Database** | MySQL 8.0+ / MariaDB 10.4+ (InnoDB, UTF-8 mb4, 3NF Normalized) |
-| **Database Access** | PDO (PHP Data Objects) Prepared Statements |
-| **UI Framework** | CoreUI Free Bootstrap Admin Template 5.6.0 (Bootstrap 5.3 + CoreUI Components) |
-| **3D & Peta Indoor** | Three.js r147 (`public/assets/vendor/three/`) + Engine Denah SVG Interaktif |
-| **Vendor Assets** | Tersimpan mandiri di `public/assets/vendor/` (Zero Node server at runtime) |
-| **Autentikasi** | PHP Session (`HttpOnly`, `SameSite=Lax`, `session_regenerate_id`, BCrypt hashing) |
-| **Keamanan** | Proteksi CSRF timing-safe token, validasi MIME upload, HTML escaping output |
+| **Publik** | Statistik aktif real-time, katalog arsip dengan pencarian kamus sinonim & filter kategori/lokasi, detail barang + rekomendasi pencocokan, serta arsip historis bertanda *Sudah Dikembalikan*. |
+| **Mahasiswa** | Membuat/mengelola laporan kehilangan & temuan (+ foto & ciri rahasia), mengajukan *Klaim Milik* atau *Info Temuan*, serta menyetujui/mengonfirmasi serah terima ganda (P2P). |
+| **Administrator** | Pusat kontrol metrik & audit trail, moderasi laporan opsional, pengawasan pengajuan aktif, serta pengelolaan master kategori, lokasi kampus, dan akun pengguna dengan paginasi. |
 
 ---
 
-## 🚀 Panduan Instalasi & Eksekusi Lokal
+## Pratinjau Halaman (HD 2880×1800)
 
-### 1. Kebutuhan Lingkungan (Prerequisites)
-Pastikan komputer penguji telah terpasang salah satu lingkungan web server lokal berikut:
-- **Laragon** (PHP 8.2/8.3, MySQL 8.0+) **[Rekomendasi]**
-- **XAMPP** (PHP 8.2+, MySQL/MariaDB)
+| Beranda Publik | Katalog Arsip & Status |
+| :---: | :---: |
+| ![Beranda Publik](.github/assets/01-landing-hd.png) | ![Katalog Arsip](.github/assets/02-katalog-hd.png) |
+| **Detail Barang & Rekomendasi Pencocokan** | **Formulir Lapor Kehilangan / Temuan** |
+| ![Detail Item](.github/assets/03-detail-item-hd.png) | ![Form Lapor Barang](.github/assets/04-lapor-barang-hd.png) |
+| **Dashboard Mahasiswa** | **Pusat Kontrol Administrator** |
+| ![Dashboard Mahasiswa](.github/assets/05-dashboard-mahasiswa-hd.png) | ![Dashboard Admin](.github/assets/06-dashboard-admin-hd.png) |
 
-### 2. Penempatan Folder Proyek
-Salin atau letakkan folder `TitikTemu` ke dalam direktori root server:
-- **Laragon**: `C:\laragon\www\TitikTemu` (atau virtual host)
-- **XAMPP**: `C:\xampp\htdocs\TitikTemu`
+---
 
-### 3. Impor Basis Data
-1. Buka browser dan akses **phpMyAdmin** (`http://localhost/phpmyadmin/`).
-2. Buat basis data baru: `titiktemu_db` *(Collation: `utf8mb4_unicode_ci`)*.
-3. Buka tab **Import**, pilih file: `database/titiktemu.sql`.
-4. Klik **Go / Kirim** untuk mengimpor seluruh tabel, relasi foreign key, kamus sinonim, dan data demo.
+## Struktur Isi Proyek
 
-### 4. Menjalankan Website
-Akses melalui peramban:
-```text
-http://localhost/TitikTemu/public/
+| Direktori / File | Peran dalam Sistem |
+|---|---|
+| `app/Controllers/` | Orkestrator request per domain (`Home`, `Browse`, `Item`, `Report`, `Claim`, `Dashboard`, `Admin`, `Auth`). |
+| `app/Core/` | Pondasi framework ringan: koneksi `Database` PDO + auto-migrasi skema, `Auth`, `Session`, `CSRF`, `Request`, `Validator`, `View`, `UploadStorage`. |
+| `app/Models/` & `app/Services/` | Layer query & transaksi atomik (`Report`, `Claim`, `User`, `Category`, `Location`, `Notification`, `StatusHistory`, `SearchSynonym`) serta mesin skor `ItemMatcher`. |
+| `app/Views/` | Template tampilan berbasis CoreUI 5 / Bootstrap 5 (`public/`, `student/`, `admin/`, `auth/`, `components/`, `layouts/`). |
+| `config/` | Konfigurasi koneksi database berbasis environment variable (`DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`). |
+| `database/` | Skema 3NF (`schema.sql`), data awal & kamus sinonim (`seed.sql` / `titiktemu.sql`), dan skrip migrasi (`migrations/`). |
+| `docker/` & `Dockerfile` | Konfigurasi container PHP 8.3 + `pdo_mysql` dan inisialisasi skema otomatis ([init-db.php](docker/init-db.php)). |
+| `public/` | Document root aplikasi: endpoint halaman PHP, handler POST (`claim-create.php`, `handover-respond.php`, dll.), aset CSS/JS/font/gambar lokal (`assets/`), dan panel `/admin/`. |
+
+---
+
+## Skema Basis Data (ERD 3NF)
+
+Skema relasional terdiri dari **10 tabel InnoDB** (`utf8mb4_unicode_ci`) yang ternormalisasi hingga 3NF untuk menjaga integritas referensi, dekomposisi lampiran atomik, audit transisi status, serta notifikasi dua arah.
+
+```mermaid
+erDiagram
+    users ||--o{ reports : "membuat"
+    users ||--o{ claims : "mengajukan"
+    users |o--o{ claims : "meninjau"
+    users ||--o{ status_histories : "pelaku"
+    users ||--o{ notifications : "menerima"
+    categories ||--o{ reports : "kategori"
+    locations ||--o{ reports : "lokasi"
+    reports ||--o{ report_images : "foto"
+    reports ||--o{ claims : "target_laporan"
+    reports |o--o{ claims : "tautan_hilang"
+    reports ||--o{ status_histories : "jejak_status"
+    reports |o--o{ notifications : "notif_laporan"
+    claims ||--o{ claim_evidences : "bukti"
+    claims |o--o{ notifications : "notif_klaim"
+
+    users {
+        int id PK
+        varchar full_name
+        varchar email UK
+        varchar password_hash
+        enum role "student / admin"
+        varchar phone
+        tinyint is_active
+        datetime created_at
+    }
+
+    categories {
+        int id PK
+        varchar name UK
+        varchar slug UK
+        text description
+        varchar icon
+    }
+
+    locations {
+        int id PK
+        varchar name UK
+        varchar building
+        varchar description
+    }
+
+    reports {
+        int id PK
+        int user_id FK
+        int category_id FK
+        int location_id FK
+        enum report_type "lost / found"
+        varchar title
+        text description
+        varchar brand
+        varchar color
+        text private_details
+        date event_date
+        time event_time
+        enum status "published / pending_review / claim_pending / returned / resolved / rejected / archived"
+        varchar reference_code UK
+        datetime created_at
+    }
+
+    report_images {
+        int id PK
+        int report_id FK
+        varchar image_path
+        varchar original_name
+        varchar mime_type
+        int size_bytes
+        tinyint sort_order
+    }
+
+    claims {
+        int id PK
+        int report_id FK
+        int claimant_id FK
+        enum interaction_type "claim / found_offer"
+        int related_lost_report_id FK
+        text claim_message
+        enum status "pending / handover_pending / approved / rejected / cancelled"
+        datetime reporter_confirmed_at
+        datetime claimant_confirmed_at
+        int reviewed_by FK
+        text review_note
+        datetime created_at
+        datetime reviewed_at
+    }
+
+    claim_evidences {
+        int id PK
+        int claim_id FK
+        varchar file_path
+        varchar original_name
+        varchar mime_type
+        int size_bytes
+    }
+
+    status_histories {
+        int id PK
+        int report_id FK
+        int actor_id FK
+        varchar old_status
+        varchar new_status
+        varchar note
+        datetime created_at
+    }
+
+    search_synonyms {
+        int id PK
+        varchar canonical_term
+        varchar alias_term
+    }
+
+    notifications {
+        int id PK
+        int user_id FK
+        varchar type
+        varchar title
+        varchar message
+        varchar link_url
+        int related_report_id FK
+        int related_claim_id FK
+        tinyint is_read
+        datetime created_at
+    }
 ```
-*Atau menggunakan PHP CLI Server:*
-```bash
-cd D:\PROJECT\TitikTemu
-php -S localhost:8000 -t public
+
+### Alur Status Serah Terima P2P
+
+```mermaid
+flowchart LR
+    A["Dipublikasikan<br/>(published)"] -->|"Ajukan Klaim / Info Temuan"| B["Menunggu Tanggapan Pelapor<br/>(claim_pending • pending)"]
+    B -->|"Pelapor Setuju"| C["Siap Serah Terima<br/>(handover_pending)"]
+    B -->|"Ditolak / Dibatalkan"| A
+    C -->|"Konfirmasi Ganda<br/>Pelapor + Pasangan"| D["Dikembalikan / Selesai<br/>(returned / resolved • approved)"]
 ```
 
 ---
 
-## 🔑 Akun Demo Pengujian
+## Ringkasan Teknologi & Keamanan
 
-| Peran (Role) | Email | Sandi | Hak Akses Utama |
-|---|---|---|---|
-| **Administrator** | `admin@titiktemu.test` | `admin123` | Akses penuh dashboard `/admin/`, moderasi laporan, verifikasi klaim, kelola kategori/lokasi, audit log |
-| **Mahasiswa (Student)** | `student@titiktemu.test` | `student123` | Akses `/dashboard/`, lapor barang hilang/temuan, upload foto, ajukan klaim barang temuan |
-
----
-
-## 🧪 Eksekusi Pengujian Otomatis
-
-TitikTemu dilengkapi dengan suite pengujian integrasi otomatis (`38` unit/integrasi + `17` skenario E2E HTTP + audit visual Playwright):
-```bash
-php tests/run_tests.php
-```
-**Hasil:** 38 Passed, 0 Failed (100% Success Rate).
-
----
-
-## 📜 Lisensi & Pemberitahuan Pihak Ketiga
-Aplikasi ini memanfaatkan aset open-source CoreUI Free Bootstrap Admin Template (v5.6.0) dan Bootstrap 5 di bawah lisensi MIT. Salinan lengkap pemberitahuan lisensi tercantum pada [docs/THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md).
+| Aspek | Implementasi |
+|---|---|
+| **Backend & DB** | PHP 8.3 OOP Native + PDO Prepared Statements + MySQL / MariaDB InnoDB (transaksi atomik multi-tabel). |
+| **Antarmuka** | CoreUI 5.6 + Bootstrap 5 dengan aset CSS, JS, webfont, dan visual terpaket lokal tanpa ketergantungan runtime CDN. |
+| **Pencocokan** | Ekspansi kamus `search_synonyms` SQL + pembobotan kategori, kesamaan lokasi/gedung, kata kunci judul/merek, dan kedekatan tanggal. |
+| **Keamanan** | Token CSRF (`hash_equals`), hashing BCrypt, flag session `HttpOnly` + `SameSite=Lax`, validasi MIME/signature upload (`UploadStorage`), serta sanitasi HTML output. |

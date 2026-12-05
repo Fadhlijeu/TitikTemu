@@ -1,5 +1,10 @@
 .git
+.github
 node_modules
 tests
 docs
+scripts
+workflows
+storage
+public/uploads
 *.md
