@@ -81,22 +81,30 @@ $totalItems = (int)($pagination['total'] ?? ($results['total'] ?? count($reportL
         <?php if (!empty($reportList)): ?>
           <?php foreach ($reportList as $item): ?>
             <tr>
-              <td class="font-mono fw-bold tt-muted" data-label="Kode Ref">#<?= e($item['reference_code']) ?></td>
+              <td class="font-mono fw-bold tt-muted tt-col-ref" data-label="Kode Ref">#<?= e($item['reference_code']) ?></td>
               <td data-label="Nama Barang">
-                <a href="<?= url('/admin/report-detail.php?id=' . (int)$item['id']) ?>" class="fw-bold font-display item-card-title-link">
+                <a
+                  href="<?= url('/admin/report-detail.php?id=' . (int)$item['id']) ?>"
+                  class="fw-bold font-display item-card-title-link tt-truncate-2"
+                  title="<?= e($item['title']) ?>"
+                >
                   <?= e($item['title']) ?>
                 </a>
               </td>
-              <td data-label="Jenis">
+              <td class="tt-col-nowrap" data-label="Jenis">
                 <span class="badge-tag <?= $item['report_type'] === 'lost' ? 'badge-lost' : 'badge-found' ?>">
-                  <?= $item['report_type'] === 'lost' ? 'BARANG HILANG' : 'BARANG TEMUAN' ?>
+                  <?= $item['report_type'] === 'lost' ? 'HILANG' : 'TEMUAN' ?>
                 </span>
               </td>
-              <td class="small tt-muted" data-label="Kategori"><?= e($item['category_name']) ?></td>
-              <td class="small tt-muted" data-label="Lokasi"><?= e($item['location_name']) ?></td>
-              <td class="small tt-muted font-mono text-nowrap" data-label="Tanggal"><?= format_date($item['event_date']) ?></td>
-              <td data-label="Status"><?= status_badge((string)$item['status']) ?></td>
-              <td class="text-end text-nowrap" data-label="Aksi">
+              <td class="small tt-muted" data-label="Kategori">
+                <span class="tt-truncate-1" title="<?= e($item['category_name']) ?>"><?= e($item['category_name']) ?></span>
+              </td>
+              <td class="small tt-muted" data-label="Lokasi">
+                <span class="tt-truncate-2" title="<?= e($item['location_name']) ?>"><?= e($item['location_name']) ?></span>
+              </td>
+              <td class="small tt-muted font-mono tt-col-nowrap" data-label="Tanggal"><?= format_date($item['event_date']) ?></td>
+              <td class="tt-col-nowrap" data-label="Status"><?= status_badge((string)$item['status']) ?></td>
+              <td class="text-end tt-col-action" data-label="Aksi">
                 <a href="<?= url('/admin/report-detail.php?id=' . (int)$item['id']) ?>" class="btn-tt btn-tt-secondary btn-tt-sm">
                   Moderasi &rarr;
                 </a>

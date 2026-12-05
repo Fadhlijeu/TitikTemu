@@ -97,11 +97,12 @@
     <?php if (!empty($similarMatches)): ?>
       <section class="surface-card mb-4">
         <div class="surface-card-header">
-          <h2 class="surface-card-title font-display">Potensi Laporan Pasangan (ItemMatcher)</h2>
+          <h2 class="surface-card-title font-display">Rekomendasi Pencocokan</h2>
         </div>
-        <div class="surface-card-body">
+        <div class="surface-card-body surface-card-body--well">
           <div class="match-card-list">
             <?php foreach ($similarMatches as $m): ?>
+              <?php $mThumb = $m['primary_image'] ?? 'assets/images/placeholder.svg'; ?>
               <article class="match-card">
                 <div class="d-flex justify-content-between align-items-center">
                   <span class="badge-tag <?= $m['report_type'] === 'lost' ? 'badge-lost' : 'badge-found' ?>">
@@ -109,10 +110,17 @@
                   </span>
                   <span class="match-score-pill">Skor <?= (int)$m['match_score'] ?></span>
                 </div>
-                <a href="<?= url('/admin/report-detail.php?id=' . (int)$m['id']) ?>" class="fw-bold font-display item-card-title-link">
-                  #<?= e($m['reference_code']) ?> &ndash; <?= e($m['title']) ?>
-                </a>
-                <div class="tt-muted small"><?= e($m['location_name']) ?> &bull; <?= format_date($m['event_date']) ?></div>
+                <div class="match-card-main">
+                  <a href="<?= url('/admin/report-detail.php?id=' . (int)$m['id']) ?>" class="match-card-thumb-link" aria-label="Foto <?= e($m['title']) ?>">
+                    <?= picture_asset($mThumb, (string)$m['title'], 'match-card-thumb', ['decoding' => 'async']) ?>
+                  </a>
+                  <div class="match-card-info">
+                    <a href="<?= url('/admin/report-detail.php?id=' . (int)$m['id']) ?>" class="fw-bold font-display item-card-title-link">
+                      #<?= e($m['reference_code']) ?> &ndash; <?= e($m['title']) ?>
+                    </a>
+                    <div class="tt-muted small"><?= e($m['location_name']) ?> &bull; <?= format_date($m['event_date']) ?></div>
+                  </div>
+                </div>
               </article>
             <?php endforeach; ?>
           </div>

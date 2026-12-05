@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-05T07:56:22.837657+00:00",
+  "timestamp": "2026-12-05T10:57:12.397203+00:00",
   "base_url": "http://127.0.0.1:8000",
   "passed": true,
   "static_checks": {
@@ -1206,7 +1206,7 @@
       {
         "name": "imk_ui_polish_and_interactions",
         "passed": true,
-        "detail": "1100px nav right=1080px<=iw=1100, hist=2 bottom+watermark=ok, popover=ok, upload_thumb=ok"
+        "detail": "1100px nav right=1080px<=iw=1100, hist=2 bottom+watermark=ok, tabs=ok, rect_diff=0.0px, desk_sheet=ok"
       }
     ]
   }

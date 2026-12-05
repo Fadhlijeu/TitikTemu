@@ -46,13 +46,7 @@ class Claim
              FROM claims c
              JOIN users u ON u.id = c.claimant_id
              WHERE c.report_id = ?
-             ORDER BY CASE c.status
-                        WHEN 'handover_pending' THEN 0
-                        WHEN 'pending' THEN 1
-                        WHEN 'approved' THEN 2
-                        ELSE 3
-                      END,
-                      c.created_at DESC, c.id DESC"
+             ORDER BY c.created_at DESC, c.id DESC"
         );
         $stmt->execute([$reportId]);
         return $stmt->fetchAll();
@@ -74,13 +68,7 @@ class Claim
              JOIN categories cat ON cat.id = r.category_id
              JOIN locations loc ON loc.id = r.location_id
              WHERE c.claimant_id = ?
-             ORDER BY CASE c.status
-                        WHEN 'handover_pending' THEN 0
-                        WHEN 'pending' THEN 1
-                        WHEN 'approved' THEN 2
-                        ELSE 3
-                      END,
-                      c.created_at DESC, c.id DESC"
+             ORDER BY c.created_at DESC, c.id DESC"
         );
         $stmt->execute([$claimantId]);
         return $stmt->fetchAll();
@@ -105,13 +93,7 @@ class Claim
              JOIN categories cat ON cat.id = r.category_id
              JOIN locations loc ON loc.id = r.location_id
              WHERE r.user_id = ?
-             ORDER BY CASE c.status
-                        WHEN 'pending' THEN 0
-                        WHEN 'handover_pending' THEN 1
-                        WHEN 'approved' THEN 2
-                        ELSE 3
-                      END,
-                      c.created_at DESC, c.id DESC"
+             ORDER BY c.created_at DESC, c.id DESC"
         );
         $stmt->execute([$reporterId]);
         return $stmt->fetchAll();

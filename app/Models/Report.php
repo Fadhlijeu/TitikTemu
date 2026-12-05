@@ -463,8 +463,12 @@ class Report
         $db = Database::getConnection();
         return [
             'total'          => (int)$db->query('SELECT COUNT(*) FROM reports')->fetchColumn(),
+            'active_total'   => (int)$db->query("SELECT COUNT(*) FROM reports WHERE status IN ('published', 'claim_pending')")->fetchColumn(),
+            'public_total'   => (int)$db->query("SELECT COUNT(*) FROM reports WHERE status IN ('published', 'claim_pending', 'returned', 'resolved')")->fetchColumn(),
             'lost'           => (int)$db->query("SELECT COUNT(*) FROM reports WHERE report_type = 'lost'")->fetchColumn(),
+            'active_lost'    => (int)$db->query("SELECT COUNT(*) FROM reports WHERE report_type = 'lost' AND status IN ('published', 'claim_pending')")->fetchColumn(),
             'found'          => (int)$db->query("SELECT COUNT(*) FROM reports WHERE report_type = 'found'")->fetchColumn(),
+            'active_found'   => (int)$db->query("SELECT COUNT(*) FROM reports WHERE report_type = 'found' AND status IN ('published', 'claim_pending')")->fetchColumn(),
             'returned'       => (int)$db->query("SELECT COUNT(*) FROM reports WHERE status = 'returned' OR status = 'resolved'")->fetchColumn(),
             'pending_review' => (int)$db->query("SELECT COUNT(*) FROM reports WHERE status = 'pending_review'")->fetchColumn(),
             'claim_pending'  => (int)$db->query("SELECT COUNT(*) FROM reports WHERE status = 'claim_pending'")->fetchColumn(),

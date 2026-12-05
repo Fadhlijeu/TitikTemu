@@ -185,8 +185,8 @@ $activityList = $recentActivities ?? [];
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
       </div>
       <div>
-        <div class="stat-tile-val"><?= (int)($stats['total'] ?? 0) ?></div>
-        <div class="stat-tile-lbl">Laporan Terindeks</div>
+        <div class="stat-tile-val"><?= (int)($stats['active_total'] ?? 0) ?></div>
+        <div class="stat-tile-lbl">Laporan Aktif</div>
       </div>
     </div>
 
@@ -195,7 +195,7 @@ $activityList = $recentActivities ?? [];
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
       </div>
       <div>
-        <div class="stat-tile-val"><?= (int)($stats['found'] ?? 0) ?></div>
+        <div class="stat-tile-val"><?= (int)($stats['active_found'] ?? 0) ?></div>
         <div class="stat-tile-lbl">Barang Temuan Aktif</div>
       </div>
     </div>

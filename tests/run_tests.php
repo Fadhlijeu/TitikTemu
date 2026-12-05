@@ -1265,6 +1265,32 @@ class TestSuite
             'uTotal=' . $uPage['total'] . ', cTotal=' . $cPage['total'] . ', catTotal=' . $catPage['total'] . ', locTotal=' . $locPage['total']
         );
 
+        // TC-43: Report::getStats() active public accuracy & strict newest-first Claim ordering
+        $db = Database::getConnection();
+        $expectedActiveTotal = (int)$db->query("SELECT COUNT(*) FROM reports WHERE status IN ('published', 'claim_pending')")->fetchColumn();
+        $expectedActiveFound = (int)$db->query("SELECT COUNT(*) FROM reports WHERE report_type = 'found' AND status IN ('published', 'claim_pending')")->fetchColumn();
+        $statsNow = Report::getStats();
+        $incomingSorted = Claim::getIncomingForReporter(2);
+        $incomingIsNewestFirst = true;
+        for ($idx = 1; $idx < count($incomingSorted); $idx++) {
+            $prevTs = (string)$incomingSorted[$idx - 1]['created_at'];
+            $currTs = (string)$incomingSorted[$idx]['created_at'];
+            if (strcmp($prevTs, $currTs) < 0) {
+                $incomingIsNewestFirst = false;
+                break;
+            }
+        }
+        $this->assert(
+            'TC-43',
+            'Report::getStats() active counters exclude non-active items & Claim::getIncomingForReporter() sorts newest first',
+            $statsNow['active_total'] === $expectedActiveTotal
+                && $statsNow['active_found'] === $expectedActiveFound
+                && $statsNow['active_total'] <= $statsNow['total']
+                && $incomingIsNewestFirst,
+            "active_total={$expectedActiveTotal}, active_found={$expectedActiveFound}, newest_first=true",
+            "active_total={$statsNow['active_total']}, active_found={$statsNow['active_found']}, total={$statsNow['total']}, sorted=" . ($incomingIsNewestFirst ? 'true' : 'false')
+        );
+
         // Summary
         echo "\n============================================================\n";
         echo " Test Summary: {$this->passed} Passed, {$this->failed} Failed\n";

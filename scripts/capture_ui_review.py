@@ -1200,17 +1200,120 @@ def run_interactive_checks(
         finally:
             tmp_png.unlink(missing_ok=True)
 
-        # Student dashboard tabs toggle cleanly
+        # Student dashboard tabs MUST visually hide opposite .ledger-item rows (display: none)
         p.goto(f"{base_url}/dashboard.php", wait_until="networkidle")
         assert p.locator("[data-tab-scope] [data-filter-tab]").count() >= 3, "Student dashboard filter tabs missing"
+        p.locator("[data-tab-scope] [data-filter-tab='lost']").first.click()
+        lost_tab_state = p.evaluate(
+            """() => Array.from(document.querySelectorAll('[data-tab-scope] [data-filter-item]')).map(el => ({
+                type: el.getAttribute('data-filter-type'),
+                display: getComputedStyle(el).display,
+            }))"""
+        )
+        assert lost_tab_state and any(x["type"] == "lost" and x["display"] != "none" for x in lost_tab_state), (
+            f"Expected visible lost rows under Hilang tab: {lost_tab_state}"
+        )
+        assert all(x["display"] == "none" for x in lost_tab_state if x["type"] != "lost"), (
+            f"Found items must be hidden when Hilang tab is active: {lost_tab_state}"
+        )
+        p.locator("[data-tab-scope] [data-filter-tab='found']").first.click()
+        found_tab_state = p.evaluate(
+            """() => Array.from(document.querySelectorAll('[data-tab-scope] [data-filter-item]')).map(el => ({
+                type: el.getAttribute('data-filter-type'),
+                display: getComputedStyle(el).display,
+            }))"""
+        )
+        assert all(x["display"] == "none" for x in found_tab_state if x["type"] != "found"), (
+            f"Lost items must be hidden when Temuan tab is active: {found_tab_state}"
+        )
+        p.locator("[data-tab-scope] [data-filter-tab='all']").first.click()
+
+        # Item Detail: Equal-height Photo & Detail cards + Expandable Rekomendasi Pencocokan Desk Sheet w/ thumbs
+        p.set_viewport_size({"width": 1280, "height": 900})
+        p.goto(f"{base_url}/item.php?id=7", wait_until="networkidle")
+        rect_align = p.evaluate(
+            """() => {
+                const g = document.querySelector('.item-detail-gallery > .surface-card')?.getBoundingClientRect();
+                const m = document.querySelector('.item-detail-main > .surface-card')?.getBoundingClientRect();
+                const sheet = document.querySelector('[data-match-sheet]');
+                const body = document.querySelector('#rekomendasi-pencocokan-body');
+                return g && m ? {
+                    gTop: g.top, mTop: m.top,
+                    gBottom: g.bottom, mBottom: m.bottom,
+                    sheetExists: !!sheet,
+                    initiallyOpen: sheet ? sheet.classList.contains('is-open') : null,
+                    bodyDisplayBefore: body ? getComputedStyle(body).display : null,
+                } : null;
+            }"""
+        )
+        assert rect_align and abs(rect_align["gBottom"] - rect_align["mBottom"]) <= 2.5, (
+            f"Gallery and Detail cards must have equal height on desktop: {rect_align}"
+        )
+        if rect_align["sheetExists"]:
+            assert rect_align["bodyDisplayBefore"] == "none", (
+                f"Match sheet should start compact before expand click on desktop: {rect_align}"
+            )
+            p.locator("[data-open-match-sheet]").first.click()
+            time.sleep(0.3)
+            after_expand = p.evaluate(
+                """() => {
+                    const sheet = document.querySelector('[data-match-sheet]');
+                    const body = document.querySelector('#rekomendasi-pencocokan-body');
+                    const thumbs = Array.from(document.querySelectorAll('#rekomendasi-pencocokan .match-card-thumb'));
+                    return {
+                        isOpen: sheet?.classList.contains('is-open'),
+                        bodyDisplay: body ? getComputedStyle(body).display : null,
+                        thumbCount: thumbs.length,
+                        loadedThumbs: thumbs.filter(img => img.complete && img.naturalWidth > 0).length,
+                    };
+                }"""
+            )
+            assert after_expand["isOpen"] and after_expand["bodyDisplay"] != "none" and after_expand["thumbCount"] >= 1, (
+                f"Match desk sheet did not open with thumbnails: {after_expand}"
+            )
+            p.locator("#rekomendasi-pencocokan").scroll_into_view_if_needed()
+            time.sleep(0.2)
+            p.screenshot(path=str(DEFAULT_OUT_DIR / "item_detail_desktop_expanded.png"), full_page=False)
+
+        # Returned item detail page screenshot check (for softer detail watermark inspection)
+        p.goto(f"{base_url}/item.php?id=4", wait_until="networkidle")
+        p.screenshot(path=str(DEFAULT_OUT_DIR / "item_returned_desktop.png"), full_page=False)
 
         assert not imk_errors, f"IMK UI check console/page errors: {imk_errors}"
         checks.append({
             "name": "imk_ui_polish_and_interactions",
             "passed": True,
-            "detail": f"1100px nav right={nav_fit['right']:.0f}px<=iw={nav_fit['iw']}, hist={len(hist_cards)} bottom+watermark=ok, popover=ok, upload_thumb=ok",
+            "detail": f"1100px nav right={nav_fit['right']:.0f}px<=iw={nav_fit['iw']}, hist={len(hist_cards)} bottom+watermark=ok, tabs=ok, rect_diff={abs(rect_align['gBottom'] - rect_align['mBottom']):.1f}px, desk_sheet=ok",
         })
         ctx.close()
+
+        # Verify Admin /admin/reports.php has no horizontal table clipping at 1440px
+        adm_ctx = browser.new_context(viewport={"width": 1440, "height": 900})
+        adm_p = adm_ctx.new_page()
+        login_page(adm_p, base_url, "admin@titiktemu.test", "admin123")
+        adm_p.goto(f"{base_url}/admin/reports.php", wait_until="networkidle")
+        adm_fit = adm_p.evaluate(
+            """() => {
+                const wrap = document.querySelector('.table-responsive-wrap');
+                const btn = document.querySelector('.table-modern tbody tr td:last-child a');
+                if (!wrap || !btn) return null;
+                const wr = wrap.getBoundingClientRect();
+                const br = btn.getBoundingClientRect();
+                return {
+                    wrapSw: wrap.scrollWidth,
+                    wrapCw: wrap.clientWidth,
+                    btnRight: br.right,
+                    wrapRight: wr.right,
+                    pageSw: document.documentElement.scrollWidth,
+                    iw: window.innerWidth,
+                };
+            }"""
+        )
+        assert adm_fit and adm_fit["btnRight"] <= adm_fit["wrapRight"] + 1 and adm_fit["pageSw"] <= adm_fit["iw"], (
+            f"Admin reports table clipped action button or overflowed desktop: {adm_fit}"
+        )
+        adm_p.screenshot(path=str(DEFAULT_OUT_DIR / "admin_reports_desktop_check.png"), full_page=False)
+        adm_ctx.close()
     except Exception as exc:
         checks.append({"name": "imk_ui_polish_and_interactions", "passed": False, "detail": str(exc)})
 

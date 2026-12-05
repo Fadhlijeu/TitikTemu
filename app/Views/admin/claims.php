@@ -56,26 +56,31 @@ $qSuffix = $searchQ !== '' ? '&q=' . urlencode($searchQ) : '';
           <?php foreach ($claims as $c): ?>
             <?php $isOffer = ($c['interaction_type'] ?? 'claim') === 'found_offer'; ?>
             <tr>
-              <td class="font-mono fw-bold tt-muted" data-label="ID">#<?= (int)$c['id'] ?></td>
+              <td class="font-mono fw-bold tt-muted tt-col-ref" data-label="ID">#<?= (int)$c['id'] ?></td>
               <td data-label="Laporan">
                 <div class="d-flex align-items-center gap-1 flex-wrap mb-1">
                   <span class="badge-tag <?= $isOffer ? 'badge-type-offer' : 'badge-type-claim' ?>">
                     <?= $isOffer ? 'PENEMUAN' : 'KLAIM' ?>
                   </span>
+                  <span class="item-card-ref">#<?= e($c['reference_code']) ?></span>
                 </div>
-                <a href="<?= url('/admin/report-detail.php?id=' . (int)$c['report_id']) ?>" class="fw-bold font-display item-card-title-link">
-                  #<?= e($c['reference_code']) ?> <?= e($c['report_title']) ?>
+                <a
+                  href="<?= url('/admin/report-detail.php?id=' . (int)$c['report_id']) ?>"
+                  class="fw-bold font-display item-card-title-link tt-truncate-2"
+                  title="<?= e($c['report_title']) ?>"
+                >
+                  <?= e($c['report_title']) ?>
                 </a>
               </td>
               <td data-label="Pemohon">
-                <div class="fw-bold font-display"><?= e($c['claimant_name']) ?></div>
-                <div class="tt-muted small"><?= e($c['claimant_email']) ?></div>
+                <div class="fw-bold font-display tt-truncate-1" title="<?= e($c['claimant_name']) ?>"><?= e($c['claimant_name']) ?></div>
+                <div class="tt-muted small tt-truncate-1" title="<?= e($c['claimant_email']) ?>"><?= e($c['claimant_email']) ?></div>
               </td>
-              <td class="small tt-muted font-mono text-nowrap" data-label="Tanggal"><?= format_datetime($c['created_at']) ?></td>
-              <td data-label="Status"><?= status_badge((string)$c['status']) ?></td>
-              <td class="text-end text-nowrap" data-label="Aksi">
+              <td class="small tt-muted font-mono tt-col-nowrap" data-label="Tanggal"><?= format_datetime($c['created_at']) ?></td>
+              <td class="tt-col-nowrap" data-label="Status"><?= status_badge((string)$c['status']) ?></td>
+              <td class="text-end tt-col-action" data-label="Aksi">
                 <a href="<?= url('/admin/claim-review.php?id=' . (int)$c['id']) ?>" class="btn-tt btn-tt-secondary btn-tt-sm">
-                  Verifikasi Detail &rarr;
+                  Detail &rarr;
                 </a>
               </td>
             </tr>

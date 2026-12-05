@@ -56,22 +56,26 @@ $userFilters = $filters ?? ['q' => '', 'role' => ''];
           $isSelf = $uid === $currentAdminId;
           ?>
           <tr>
-            <td class="font-mono fw-bold tt-muted" data-label="ID">#<?= $uid ?></td>
-            <td data-label="Nama"><strong class="font-display"><?= e($u['full_name']) ?></strong></td>
-            <td class="small tt-muted" data-label="Email"><?= e($u['email']) ?></td>
-            <td data-label="Peran">
+            <td class="font-mono fw-bold tt-muted tt-col-ref" data-label="ID">#<?= $uid ?></td>
+            <td data-label="Nama">
+              <strong class="font-display tt-truncate-1" title="<?= e($u['full_name']) ?>"><?= e($u['full_name']) ?></strong>
+            </td>
+            <td class="small tt-muted" data-label="Email">
+              <span class="tt-truncate-1" title="<?= e($u['email']) ?>"><?= e($u['email']) ?></span>
+            </td>
+            <td class="tt-col-nowrap" data-label="Peran">
               <span class="badge-tag <?= $u['role'] === 'admin' ? 'badge-lost' : 'badge-found' ?>">
                 <?= strtoupper((string)$u['role']) ?>
               </span>
             </td>
-            <td class="small tt-muted font-mono" data-label="Kontak"><?= e($u['phone'] ?: '-') ?></td>
-            <td data-label="Status">
+            <td class="small tt-muted font-mono tt-col-nowrap" data-label="Kontak"><?= e($u['phone'] ?: '-') ?></td>
+            <td class="tt-col-nowrap" data-label="Status">
               <span class="status-chip <?= $isActive ? 'chip-published' : 'chip-rejected' ?>">
                 <?= $isActive ? 'AKTIF' : 'NONAKTIF' ?>
               </span>
             </td>
-            <td class="small tt-muted font-mono text-nowrap" data-label="Bergabung"><?= format_date($u['created_at']) ?></td>
-            <td class="text-end text-nowrap" data-label="Aksi">
+            <td class="small tt-muted font-mono tt-col-nowrap" data-label="Bergabung"><?= format_date($u['created_at']) ?></td>
+            <td class="text-end tt-col-action" data-label="Aksi">
               <?php if ($isSelf): ?>
                 <span class="badge-tag badge-neutral">Akun Anda</span>
               <?php else: ?>

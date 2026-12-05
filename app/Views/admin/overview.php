@@ -84,7 +84,7 @@
                 </span>
                 <span class="item-card-ref">#<?= e($pc['reference_code']) ?></span>
               </div>
-              <div class="ledger-item-title"><?= e($pc['report_title']) ?></div>
+              <div class="ledger-item-title tt-truncate-2" title="<?= e($pc['report_title']) ?>"><?= e($pc['report_title']) ?></div>
               <div class="ledger-item-meta">
                 <span><strong><?= e($pc['claimant_name']) ?></strong></span>
                 <span>&bull;</span>
@@ -127,7 +127,7 @@
                 <span class="item-card-ref">#<?= e($act['reference_code']) ?></span>
               </div>
               <div class="ledger-item-title">
-                <a href="<?= url('/admin/report-detail.php?id=' . (int)$act['report_id']) ?>" class="item-card-title-link">
+                <a href="<?= url('/admin/report-detail.php?id=' . (int)$act['report_id']) ?>" class="item-card-title-link tt-truncate-2" title="<?= e($act['report_title']) ?>">
                   <?= e($act['report_title']) ?>
                 </a>
               </div>

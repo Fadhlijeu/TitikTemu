@@ -1,6 +1,6 @@
 # TitikTemu UI & Motion Verification Summary
 
-- **Timestamp (UTC)**: `2026-12-05T07:56:22.837657+00:00`
+- **Timestamp (UTC)**: `2026-12-05T10:57:12.397203+00:00`
 - **Base URL**: `http://127.0.0.1:8000`
 - **Mode**: `static + playwright (chrome)`
 - **Overall Passed**: `PASS`
@@ -85,4 +85,4 @@
 | `navbar_user_dropdown` | PASS | Dropdown opened cleanly |
 | `prefers_reduced_motion_emulation` | PASS | opacities={'.hero-title': '1', '.hero-lead': '1', '.stats-ribbon': '1'} |
 | `p2p_handover_dual_direction_flow` | PASS | no map links, lost found-offer CTA verified (http://127.0.0.1:8000/claim-create.php?report_id=6), dual /claims.php panels verified |
-| `imk_ui_polish_and_interactions` | PASS | 1100px nav right=1080px<=iw=1100, hist=2 bottom+watermark=ok, popover=ok, upload_thumb=ok |
+| `imk_ui_polish_and_interactions` | PASS | 1100px nav right=1080px<=iw=1100, hist=2 bottom+watermark=ok, tabs=ok, rect_diff=0.0px, desk_sheet=ok |

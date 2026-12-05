@@ -381,6 +381,42 @@
   }
 
   /* ------------------------------------------------------------------------
+   * 4c. Expandable Rekomendasi Pencocokan Desk Sheet
+   * --------------------------------------------------------------------- */
+  function setMatchSheetOpen(open) {
+    const sheet = document.querySelector('[data-match-sheet]');
+    if (!sheet) return;
+    const isOpen = Boolean(open);
+    sheet.classList.toggle('is-open', isOpen);
+    sheet.querySelectorAll('[data-match-sheet-toggle]').forEach((btn) => {
+      btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      const labelEl = btn.querySelector('[data-match-toggle-label]');
+      if (labelEl) {
+        labelEl.textContent = isOpen ? 'Tutup Rak Pencocokan' : 'Buka Rak Pencocokan';
+      }
+    });
+  }
+
+  function initMatchDeskSheet() {
+    const sheet = document.querySelector('[data-match-sheet]');
+    if (!sheet) return;
+
+    document.addEventListener('click', (e) => {
+      const toggleBtn = e.target.closest('[data-match-sheet-toggle]');
+      if (toggleBtn) {
+        e.preventDefault();
+        setMatchSheetOpen(!sheet.classList.contains('is-open'));
+        return;
+      }
+
+      const openTrigger = e.target.closest('[data-open-match-sheet]');
+      if (openTrigger) {
+        setMatchSheetOpen(true);
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
    * 5. Item Gallery Thumbnail Switcher
    * --------------------------------------------------------------------- */
   function initGallerySwitcher() {
@@ -739,6 +775,68 @@
         if (rafId) stopMomentum();
       }, { passive: true });
     });
+
+    const smoothScrollToElement = (el) => {
+      if (!el) return;
+      if (rafId) stopMomentum();
+      const navOffset = 94;
+      const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - navOffset);
+      if (prefersReducedMotion()) {
+        window.scrollTo({ top, behavior: 'auto' });
+        currentY = top;
+        targetY = top;
+        return;
+      }
+      window.scrollTo({ top, behavior: 'smooth' });
+      currentY = top;
+      targetY = top;
+    };
+
+    document.addEventListener('click', (e) => {
+      const link = e.target.closest('a[href*="#"]');
+      if (!link || link.hasAttribute('data-bs-toggle')) return;
+      const href = link.getAttribute('href') || '';
+      if (!href || href === '#') return;
+
+      let parsedUrl = null;
+      try {
+        parsedUrl = new URL(href, window.location.href);
+      } catch (_) {
+        return;
+      }
+      if (
+        parsedUrl.pathname !== window.location.pathname ||
+        parsedUrl.search !== window.location.search ||
+        !parsedUrl.hash
+      ) {
+        return;
+      }
+
+      const targetId = decodeURIComponent(parsedUrl.hash.slice(1));
+      if (!targetId) return;
+      const targetEl = document.getElementById(targetId);
+      if (!targetEl) return;
+
+      e.preventDefault();
+      if (link.hasAttribute('data-open-match-sheet') || targetId === 'rekomendasi-pencocokan') {
+        setMatchSheetOpen(true);
+      }
+      smoothScrollToElement(targetEl);
+      if (history && history.replaceState) {
+        history.replaceState(null, '', parsedUrl.hash);
+      }
+    });
+
+    if (window.location.hash) {
+      const initialId = decodeURIComponent(window.location.hash.slice(1));
+      const initialEl = initialId ? document.getElementById(initialId) : null;
+      if (initialEl) {
+        if (initialId === 'rekomendasi-pencocokan') {
+          setMatchSheetOpen(true);
+        }
+        requestAnimationFrame(() => smoothScrollToElement(initialEl));
+      }
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -915,6 +1013,7 @@
     initConfirmDialogs();
     initDiscoveryTabs();
     initPopovers();
+    initMatchDeskSheet();
     initFilterDrawers();
     initGallerySwitcher();
     initUploadPreviews();

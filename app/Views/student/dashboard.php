@@ -250,16 +250,16 @@ $actionableIncoming = array_values(array_filter(
 
 <!-- ItemMatcher Suggestions for User's Lost Reports -->
 <?php if (!empty($matchSuggestions)): ?>
-  <section class="surface-card mb-4" aria-label="Rekomendasi kecocokan barang temuan">
+  <section class="surface-card mb-4" aria-label="Rekomendasi pencocokan barang temuan">
     <div class="surface-card-header">
       <h2 class="surface-card-title font-display">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-        Kecocokan Sistem
+        Rekomendasi Pencocokan
       </h2>
-      <span class="status-chip chip-published font-mono">MATCH AKTIF</span>
+      <span class="status-chip chip-published font-mono">TERKAIT</span>
     </div>
 
-    <div class="surface-card-body">
+    <div class="surface-card-body surface-card-body--well">
       <?php foreach ($lostReports as $lostRep): ?>
         <?php $repMatches = $matchSuggestions[(int)$lostRep['id']] ?? []; ?>
         <?php if (!empty($repMatches)): ?>
@@ -272,17 +272,25 @@ $actionableIncoming = array_values(array_filter(
             </div>
             <div class="match-card-list">
               <?php foreach ($repMatches as $m): ?>
+                <?php $mThumb = $m['primary_image'] ?? 'assets/images/placeholder.svg'; ?>
                 <article class="match-card">
                   <div class="d-flex align-items-center justify-content-between gap-2">
                     <span class="badge-tag badge-found">BARANG TEMUAN</span>
                     <span class="match-score-pill">Skor <?= (int)$m['match_score'] ?></span>
                   </div>
-                  <h3 class="item-card-title mb-1">
-                    <a href="<?= url('/item.php?id=' . (int)$m['id']) ?>" class="item-card-title-link">
-                      <?= e($m['title']) ?>
+                  <div class="match-card-main">
+                    <a href="<?= url('/item.php?id=' . (int)$m['id']) ?>" class="match-card-thumb-link" aria-label="Foto <?= e($m['title']) ?>">
+                      <?= picture_asset($mThumb, (string)$m['title'], 'match-card-thumb', ['decoding' => 'async']) ?>
                     </a>
-                  </h3>
-                  <div class="tt-muted small"><?= e($m['location_name']) ?> &bull; <?= format_date($m['event_date']) ?></div>
+                    <div class="match-card-info">
+                      <h3 class="item-card-title mb-0">
+                        <a href="<?= url('/item.php?id=' . (int)$m['id']) ?>" class="item-card-title-link">
+                          <?= e($m['title']) ?>
+                        </a>
+                      </h3>
+                      <div class="tt-muted small"><?= e($m['location_name']) ?> &bull; <?= format_date($m['event_date']) ?></div>
+                    </div>
+                  </div>
                   <div class="mt-auto pt-2 border-top d-flex gap-2">
                     <a href="<?= url('/item.php?id=' . (int)$m['id']) ?>" class="btn-tt btn-tt-secondary btn-tt-sm flex-grow-1">Detail</a>
                     <a href="<?= url('/claim-create.php?report_id=' . (int)$m['id']) ?>" class="btn-tt btn-tt-primary btn-tt-sm flex-grow-1">Klaim</a>
