@@ -1228,6 +1228,43 @@ class TestSuite
             'claim=' . ($dClaimAfter['status'] ?? 'none') . ', rep=' . ($dRepAfter['status'] ?? 'none')
         );
 
+        // TC-41: Historical returned/resolved items always sort to the bottom in public catalog search & getRecent
+        $pubSearchOrdered = Report::search(['scope' => 'public', 'sort' => 'latest'], 1, 50)['items'];
+        $seenHistorical = false;
+        $historicalAtBottom = true;
+        foreach ($pubSearchOrdered as $row) {
+            $isHist = in_array($row['status'], ['returned', 'resolved'], true);
+            if ($isHist) {
+                $seenHistorical = true;
+            } elseif ($seenHistorical) {
+                $historicalAtBottom = false;
+                break;
+            }
+        }
+        $this->assert(
+            'TC-41',
+            'Public catalog Report::search orders returned/resolved historical reports below all active reports',
+            $seenHistorical && $historicalAtBottom,
+            'All active items appear before any returned/resolved historical items',
+            'seenHist=' . ($seenHistorical ? 'yes' : 'no') . ', bottomOrdered=' . ($historicalAtBottom ? 'yes' : 'no')
+        );
+
+        // TC-42: Admin list pagination across User, Claim, Category, Location models
+        $uPage = User::paginate(null, 'student', 1, 2);
+        $cPage = Claim::paginate(null, null, 1, 2);
+        $catPage = Category::paginate(1, 2);
+        $locPage = Location::paginate(1, 2);
+        $this->assert(
+            'TC-42',
+            'User, Claim, Category, and Location paginate() enforce page limits and return accurate totals',
+            $uPage['total'] >= 2 && count($uPage['items']) <= 2 && $uPage['page'] === 1
+                && $cPage['total'] >= 2 && count($cPage['items']) <= 2
+                && $catPage['total'] >= 1 && count($catPage['items']) <= 2
+                && $locPage['total'] >= 1 && count($locPage['items']) <= 2,
+            'All 4 admin models return items<=2 and valid total/total_pages metadata',
+            'uTotal=' . $uPage['total'] . ', cTotal=' . $cPage['total'] . ', catTotal=' . $catPage['total'] . ', locTotal=' . $locPage['total']
+        );
+
         // Summary
         echo "\n============================================================\n";
         echo " Test Summary: {$this->passed} Passed, {$this->failed} Failed\n";

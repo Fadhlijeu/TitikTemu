@@ -140,6 +140,73 @@ class Claim
         return $stmt->fetchAll();
     }
 
+    /**
+     * Paginated & searchable claims/handover list for admin panel.
+     *
+     * @return array{items: array<int, array<string, mixed>>, total: int, page: int, per_page: int, total_pages: int}
+     */
+    public static function paginate(?string $status = null, ?string $q = null, int $page = 1, int $perPage = 10): array
+    {
+        $db = Database::getConnection();
+        $page = max(1, $page);
+        $perPage = max(1, min(100, $perPage));
+        $conditions = [];
+        $params = [];
+
+        if ($status !== null && $status !== '') {
+            $conditions[] = 'c.status = ?';
+            $params[] = $status;
+        }
+
+        if ($q !== null && trim($q) !== '') {
+            $term = '%' . mb_strtolower(trim($q), 'UTF-8') . '%';
+            $conditions[] = '(LOWER(r.title) LIKE ? OR LOWER(r.reference_code) LIKE ? OR LOWER(u.full_name) LIKE ? OR LOWER(u.email) LIKE ? OR LOWER(rep_u.full_name) LIKE ?)';
+            array_push($params, $term, $term, $term, $term, $term);
+        }
+
+        $whereSql = !empty($conditions) ? 'WHERE ' . implode(' AND ', $conditions) : '';
+        $countStmt = $db->prepare(
+            "SELECT COUNT(*)
+             FROM claims c
+             JOIN users u ON u.id = c.claimant_id
+             JOIN reports r ON r.id = c.report_id
+             JOIN users rep_u ON rep_u.id = r.user_id
+             {$whereSql}"
+        );
+        $countStmt->execute($params);
+        $total = (int)$countStmt->fetchColumn();
+
+        $offset = ($page - 1) * $perPage;
+        $stmt = $db->prepare(
+            "SELECT c.*,
+                    u.full_name as claimant_name, u.email as claimant_email,
+                    r.title as report_title, r.reference_code, r.report_type,
+                    rep_u.full_name as reporter_name
+             FROM claims c
+             JOIN users u ON u.id = c.claimant_id
+             JOIN reports r ON r.id = c.report_id
+             JOIN users rep_u ON rep_u.id = r.user_id
+             {$whereSql}
+             ORDER BY c.created_at DESC, c.id DESC
+             LIMIT ? OFFSET ?"
+        );
+        $i = 1;
+        foreach ($params as $val) {
+            $stmt->bindValue($i++, $val);
+        }
+        $stmt->bindValue($i++, $perPage, PDO::PARAM_INT);
+        $stmt->bindValue($i, $offset, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return [
+            'items'       => $stmt->fetchAll(),
+            'total'       => $total,
+            'page'        => $page,
+            'per_page'    => $perPage,
+            'total_pages' => max(1, (int)ceil($total / $perPage)),
+        ];
+    }
+
     public static function create(array $data): int
     {
         $db = Database::getConnection();

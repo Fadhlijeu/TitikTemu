@@ -8,8 +8,8 @@
   <a href="<?= url('/dashboard.php') ?>" class="btn-tt btn-tt-secondary btn-tt-sm">&larr; Kembali</a>
 </div>
 
-<div class="row g-4 align-items-start">
-  <div class="col-12 col-lg-8">
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-9 col-xl-8">
     <div class="evidence-desk-card mb-4">
       <div class="evidence-desk-topbar">
         <div class="d-flex align-items-center gap-2">
@@ -25,9 +25,36 @@
           <input type="hidden" name="report_type" value="<?= e($type) ?>">
 
           <div class="form-section-block">
-            <div class="form-section-head">
-              <span class="form-section-step" aria-hidden="true">01</span>
-              <h2 class="form-section-title">Mode Laporan &amp; Identitas Barang</h2>
+            <div class="form-section-head form-section-head--between">
+              <div class="form-section-head-main">
+                <span class="form-section-step" aria-hidden="true">01</span>
+                <h2 class="form-section-title">Mode Laporan &amp; Identitas Barang</h2>
+              </div>
+
+              <div class="info-popover-wrap">
+                <button
+                  type="button"
+                  class="info-popover-btn"
+                  data-popover-toggle
+                  aria-expanded="false"
+                  aria-controls="report-guide-popover"
+                  aria-label="Panduan pengisian dan verifikasi serah terima"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                  <span>Panduan</span>
+                </button>
+                <div id="report-guide-popover" class="info-popover-panel" data-popover-panel hidden role="region" aria-label="Panduan pengisian laporan">
+                  <div class="d-flex align-items-center justify-content-between gap-2">
+                    <strong class="font-display small">Panduan Serah Terima</strong>
+                    <span class="badge-tag badge-neutral">Antar Mahasiswa</span>
+                  </div>
+                  <ol class="info-popover-list">
+                    <li><strong>Pisahkan Detail Rahasia:</strong> Jangan tulis kode PIN, isi dompet, atau stiker khusus di deskripsi publik &mdash; simpan di Brankas Langkah 03.</li>
+                    <li><strong>Foto Jelas &amp; Terang:</strong> Hindari memotret langsung nomor identitas pribadi atau kartu sensitif.</li>
+                    <li><strong>Serah Terima Langsung:</strong> Setujui pengajuan di sistem, lalu janjian bertemu di kampus dan saling konfirmasi selesai tanpa posko terpusat.</li>
+                  </ol>
+                </div>
+              </div>
             </div>
 
             <div class="mb-3">
@@ -225,27 +252,4 @@
       </div>
     </div>
   </div>
-
-  <aside class="col-12 col-lg-4" aria-label="Panduan pengisian meja bukti">
-    <div class="evidence-aside-card">
-      <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
-        <h2 class="h6 fw-bold font-display mb-0">Panduan Serah Terima</h2>
-        <span class="badge-tag badge-neutral">Antar Mahasiswa</span>
-      </div>
-      <ul class="evidence-aside-list">
-        <li class="evidence-aside-item">
-          <div class="fw-bold small mb-1 font-display">1. Pisahkan Detail Rahasia</div>
-          <div class="small tt-muted">Jangan menuliskan kode kunci, PIN, atau isi dompet pada deskripsi publik — simpan di Brankas Langkah 03.</div>
-        </li>
-        <li class="evidence-aside-item">
-          <div class="fw-bold small mb-1 font-display">2. Foto Jelas &amp; Terang</div>
-          <div class="small tt-muted">Hindari memotret langsung nomor identitas pribadi atau informasi sensitif; buramkan jika perlu.</div>
-        </li>
-        <li class="evidence-aside-item">
-          <div class="fw-bold small mb-1 font-display">3. Serah Terima Antar Mahasiswa</div>
-          <div class="small tt-muted">Setelah ada mahasiswa yang mengajukan klaim atau penemuan, setujui di sistem lalu janjian bertemu langsung di area kampus tanpa posko terpusat atau penyerahan identitas ke satpam.</div>
-        </li>
-      </ul>
-    </div>
-  </aside>
 </div>

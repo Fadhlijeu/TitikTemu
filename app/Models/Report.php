@@ -8,7 +8,7 @@ use PDO;
 
 class Report
 {
-    public const PUBLIC_STATUSES = ['published', 'claim_pending', 'returned'];
+    public const PUBLIC_STATUSES = ['published', 'claim_pending', 'returned', 'resolved'];
     public const ALL_STATUSES = ['pending_review', 'published', 'claim_pending', 'returned', 'resolved', 'rejected', 'archived'];
 
     public static function isPublicStatus(string $status): bool
@@ -101,7 +101,7 @@ class Report
                 $conditions[] = 'r.status = ?';
                 $params[] = $requestedStatus;
             } else {
-                $conditions[] = "r.status IN ('published', 'claim_pending', 'returned')";
+                $conditions[] = "r.status IN ('published', 'claim_pending', 'returned', 'resolved')";
             }
         } else {
             if ($requestedStatus !== '' && in_array($requestedStatus, self::ALL_STATUSES, true)) {
@@ -189,6 +189,11 @@ class Report
                     $sortOrder = 'r.title ASC, r.id ASC';
                     break;
             }
+        }
+
+        // Keep returned/resolved items as historical archive at the bottom of the public catalog
+        if ($scope === 'public') {
+            $sortOrder = "CASE WHEN r.status IN ('returned', 'resolved') THEN 1 ELSE 0 END ASC, " . $sortOrder;
         }
 
         $offset = ($page - 1) * $perPage;
@@ -437,8 +442,9 @@ class Report
              FROM reports r
              JOIN categories c ON c.id = r.category_id
              JOIN locations l ON l.id = r.location_id
-             WHERE r.status IN ('published', 'claim_pending', 'returned')
-             ORDER BY r.created_at DESC, r.id DESC
+             WHERE r.status IN ('published', 'claim_pending', 'returned', 'resolved')
+             ORDER BY CASE WHEN r.status IN ('returned', 'resolved') THEN 1 ELSE 0 END ASC,
+                      r.created_at DESC, r.id DESC
              LIMIT ?"
         );
         $stmt->bindValue(1, $limit, PDO::PARAM_INT);

@@ -2,6 +2,7 @@
 $galleryImages = !empty($images) ? $images : ($report['images'] ?? []);
 $primaryImg = $report['primary_image'] ?? 'assets/images/placeholder.svg';
 $editableByOwner = !empty($isOwner) && !in_array($report['status'], ['claim_pending', 'returned', 'resolved'], true);
+$isItemHistorical = in_array((string)($report['status'] ?? ''), ['returned', 'resolved'], true);
 ?>
 
 <div class="page-header-actions">
@@ -31,13 +32,18 @@ $editableByOwner = !empty($isOwner) && !in_array($report['status'], ['claim_pend
 <div class="item-detail-grid mb-5">
   <div class="item-detail-gallery">
     <div class="surface-card p-3 mb-0">
-      <div class="item-gallery-main">
+      <div class="item-gallery-main <?= $isItemHistorical ? 'item-gallery-main--historical' : '' ?>">
         <img
           src="<?= asset($primaryImg) ?>"
           alt="<?= e($report['title']) ?>"
           class="item-gallery-img"
           data-gallery-main
         >
+        <?php if ($isItemHistorical): ?>
+          <div class="item-returned-watermark" role="img" aria-label="Sudah Dikembalikan">
+            <span class="item-returned-stamp">SUDAH DIKEMBALIKAN</span>
+          </div>
+        <?php endif; ?>
       </div>
 
       <?php if (!empty($galleryImages) && count($galleryImages) > 1): ?>
@@ -288,38 +294,63 @@ $editableByOwner = !empty($isOwner) && !in_array($report['status'], ['claim_pend
           <?php endif; ?>
         <?php endif; ?>
 
-        <div class="surface-card mb-4">
-          <div class="table-responsive-wrap">
-            <table class="table-modern table-modern--stackable">
-              <tbody>
-                <tr>
-                  <th scope="row">Kategori</th>
-                  <td class="fw-semibold font-display" data-label="Kategori"><?= e($report['category_name']) ?></td>
-                </tr>
-                <tr>
-                  <th scope="row">Lokasi Kejadian</th>
-                  <td data-label="Lokasi">
-                    <?= e($report['location_name']) ?>
-                    <span class="tt-muted">(<?= e($report['location_building']) ?>)</span>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">Tanggal &amp; Waktu</th>
-                  <td class="font-mono" data-label="Tanggal">
-                    <?= format_date($report['event_date']) ?>
-                    <?= !empty($report['event_time']) ? ' &bull; ' . e(substr((string)$report['event_time'], 0, 5)) : '' ?>
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">Warna / Merek</th>
-                  <td data-label="Warna / Merek"><?= e($report['color'] ?: '-') ?> / <?= e($report['brand'] ?: '-') ?></td>
-                </tr>
-                <tr>
-                  <th scope="row">Pelapor</th>
-                  <td data-label="Pelapor"><?= e($report['author_name']) ?></td>
-                </tr>
-              </tbody>
-            </table>
+        <div class="item-spec-sheet" role="list" aria-label="Rincian identitas barang">
+          <div class="item-spec-cell" role="listitem">
+            <span class="item-spec-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+            </span>
+            <div class="item-spec-content">
+              <span class="item-spec-label">Kategori</span>
+              <span class="item-spec-val"><?= e($report['category_name']) ?></span>
+            </div>
+          </div>
+
+          <div class="item-spec-cell" role="listitem">
+            <span class="item-spec-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            </span>
+            <div class="item-spec-content">
+              <span class="item-spec-label">Tanggal &amp; Waktu</span>
+              <span class="item-spec-val font-mono">
+                <?= format_date($report['event_date']) ?>
+                <?= !empty($report['event_time']) ? ' &bull; ' . e(substr((string)$report['event_time'], 0, 5)) : '' ?>
+              </span>
+            </div>
+          </div>
+
+          <div class="item-spec-cell item-spec-cell--wide" role="listitem">
+            <span class="item-spec-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+            </span>
+            <div class="item-spec-content">
+              <span class="item-spec-label">Lokasi Kejadian</span>
+              <span class="item-spec-val">
+                <?= e($report['location_name']) ?>
+                <?php if (!empty($report['location_building'])): ?>
+                  <span class="item-spec-sub">&bull; <?= e($report['location_building']) ?></span>
+                <?php endif; ?>
+              </span>
+            </div>
+          </div>
+
+          <div class="item-spec-cell" role="listitem">
+            <span class="item-spec-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="13.5" cy="6.5" r=".5"></circle><circle cx="17.5" cy="10.5" r=".5"></circle><circle cx="8.5" cy="7.5" r=".5"></circle><circle cx="6.5" cy="12.5" r=".5"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path></svg>
+            </span>
+            <div class="item-spec-content">
+              <span class="item-spec-label">Warna / Merek</span>
+              <span class="item-spec-val"><?= e($report['color'] ?: '-') ?> / <?= e($report['brand'] ?: '-') ?></span>
+            </div>
+          </div>
+
+          <div class="item-spec-cell" role="listitem">
+            <span class="item-spec-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            </span>
+            <div class="item-spec-content">
+              <span class="item-spec-label">Pelapor</span>
+              <span class="item-spec-val"><?= e($report['author_name']) ?></span>
+            </div>
           </div>
         </div>
 

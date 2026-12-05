@@ -147,130 +147,119 @@ $claims = $claims ?? [];
   </div>
 </section>
 
-<!-- Section 2: Outgoing Requests Submitted by Current User -->
+<!-- Section 2: Outgoing Requests Submitted by Current User (Unified Clean Cards) -->
 <section class="surface-card mb-4" aria-label="Pengajuan klaim dan penemuan yang saya ajukan">
   <div class="surface-card-header">
     <h2 class="surface-card-title font-display">Pengajuan Klaim &amp; Penemuan yang Saya Ajukan</h2>
     <span class="badge-tag badge-neutral font-mono"><?= count($claims) ?> Pengajuan</span>
   </div>
-  <div class="table-responsive-wrap">
-    <table class="table-modern table-modern--stackable">
-      <thead>
-        <tr>
-          <th>Barang &amp; Jenis</th>
-          <th>Waktu</th>
-          <th>Keterangan &amp; Kontak Serah Terima</th>
-          <th>Status</th>
-          <th class="text-end">Aksi</th>
-        </tr>
-      </thead>
-      <tbody>
-        <?php if (!empty($claims)): ?>
-          <?php foreach ($claims as $cl): ?>
-            <?php
-            $isOffer = ($cl['interaction_type'] ?? 'claim') === 'found_offer';
-            $clStatus = (string)($cl['status'] ?? 'pending');
-            ?>
-            <tr>
-              <td data-label="Barang">
-                <div class="d-flex align-items-center gap-1 flex-wrap mb-1">
+  <div class="surface-card-body">
+    <?php if (!empty($claims)): ?>
+      <div class="d-flex flex-column gap-3">
+        <?php foreach ($claims as $cl): ?>
+          <?php
+          $isOffer = ($cl['interaction_type'] ?? 'claim') === 'found_offer';
+          $clStatus = (string)($cl['status'] ?? 'pending');
+          ?>
+          <article class="handover-p2p-card <?= $clStatus === 'handover_pending' ? 'handover-p2p-card--ready' : '' ?>">
+            <div class="handover-p2p-head">
+              <div>
+                <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
                   <span class="badge-tag <?= $isOffer ? 'badge-type-offer' : 'badge-type-claim' ?>">
-                    <?= $isOffer ? 'PENEMUAN' : 'KLAIM MILIK' ?>
+                    <?= $isOffer ? 'PENEMUAN BARANG' : 'KLAIM MILIK' ?>
                   </span>
+                  <?= status_badge($clStatus) ?>
                   <span class="item-card-ref">#<?= e($cl['reference_code']) ?></span>
                 </div>
-                <div class="fw-bold font-display">
+                <h3 class="h6 fw-bold font-display mb-1">
                   <a href="<?= url('/item.php?id=' . (int)$cl['report_id']) ?>" class="item-card-title-link">
                     <?= e($cl['report_title']) ?>
                   </a>
+                </h3>
+                <div class="small tt-muted">
+                  Pelapor: <strong><?= e($cl['reporter_name'] ?? '-') ?></strong> &bull; <?= format_datetime($cl['created_at']) ?>
                 </div>
-                <div class="small tt-muted">Pelapor: <?= e($cl['reporter_name'] ?? '-') ?></div>
-              </td>
-              <td class="text-nowrap small tt-muted font-mono" data-label="Waktu"><?= format_datetime($cl['created_at']) ?></td>
-              <td class="small tt-prose" data-label="Keterangan">
-                <div class="tt-muted mb-1"><?= e(mb_strimwidth((string)$cl['claim_message'], 0, 110, '...')) ?></div>
-                <?php if ($clStatus === 'handover_pending'): ?>
-                  <div class="handover-contact-grid mt-2">
-                    <div class="handover-contact-item">
-                      <span class="handover-contact-label">Kontak Pelapor</span>
-                      <strong><?= e($cl['reporter_name'] ?? '-') ?></strong>
-                    </div>
-                    <div class="handover-contact-item">
-                      <span class="handover-contact-label">Email</span>
-                      <span><?= e($cl['reporter_email'] ?? '-') ?></span>
-                    </div>
-                    <div class="handover-contact-item">
-                      <span class="handover-contact-label">No. HP / WA</span>
-                      <span><?= e(($cl['reporter_phone'] ?? '') !== '' ? $cl['reporter_phone'] : 'Tidak dicantumkan') ?></span>
-                    </div>
-                  </div>
-                  <div class="handover-confirm-strip mt-2">
-                    <span class="handover-confirm-badge <?= !empty($cl['reporter_confirmed_at']) ? 'handover-confirm-badge--done' : '' ?>">
-                      Pelapor: <?= !empty($cl['reporter_confirmed_at']) ? 'Sudah Konfirmasi' : 'Belum Konfirmasi' ?>
-                    </span>
-                    <span class="handover-confirm-badge <?= !empty($cl['claimant_confirmed_at']) ? 'handover-confirm-badge--done' : '' ?>">
-                      Anda: <?= !empty($cl['claimant_confirmed_at']) ? 'Sudah Konfirmasi' : 'Belum Konfirmasi' ?>
-                    </span>
-                  </div>
-                <?php elseif (!empty($cl['review_note'])): ?>
-                  <div class="small"><strong>Catatan:</strong> <?= e($cl['review_note']) ?></div>
-                <?php else: ?>
-                  <div class="small tt-muted">Menunggu tanggapan pelapor...</div>
-                <?php endif; ?>
-              </td>
-              <td data-label="Status">
-                <?= status_badge($clStatus) ?>
-              </td>
-              <td class="text-end text-nowrap" data-label="Aksi">
-                <div class="d-inline-flex gap-1 flex-wrap justify-content-end">
-                  <a href="<?= url('/item.php?id=' . (int)$cl['report_id']) ?>" class="btn-tt btn-tt-secondary btn-tt-sm">
-                    Lihat Barang
-                  </a>
-                  <?php if ($clStatus === 'pending'): ?>
-                    <form
-                      action="<?= url('/claim-cancel.php') ?>"
-                      method="POST"
-                      class="d-inline"
-                      data-confirm="Batalkan pengajuan untuk barang &quot;<?= e($cl['report_title']) ?>&quot;?"
-                      data-confirm-title="Batalkan Pengajuan"
-                      data-confirm-ok="Ya, Batalkan"
-                      data-confirm-variant="danger"
-                    >
-                      <?= csrf_field() ?>
-                      <input type="hidden" name="claim_id" value="<?= (int)$cl['id'] ?>">
-                      <button type="submit" class="btn-tt btn-tt-danger btn-tt-sm">Batalkan</button>
-                    </form>
-                  <?php elseif ($clStatus === 'handover_pending'): ?>
-                    <form action="<?= url('/handover-respond.php') ?>" method="POST" class="d-inline-flex gap-1">
-                      <?= csrf_field() ?>
-                      <input type="hidden" name="claim_id" value="<?= (int)$cl['id'] ?>">
-                      <input type="hidden" name="return_to" value="/claims.php">
-                      <?php if (empty($cl['claimant_confirmed_at'])): ?>
-                        <button type="submit" name="action" value="confirm_handover" class="btn-tt btn-tt-primary btn-tt-sm">
-                          Terima Serah Terima
-                        </button>
-                      <?php endif; ?>
-                      <button type="submit" name="action" value="decline_handover" class="btn-tt btn-tt-danger btn-tt-sm">
-                        Tolak
-                      </button>
-                    </form>
-                  <?php endif; ?>
-                </div>
-              </td>
-            </tr>
-          <?php endforeach; ?>
-        <?php else: ?>
-          <tr>
-            <td colspan="5" class="p-4">
-              <div class="empty-state">
-                <h3 class="empty-state-title">Belum Ada Pengajuan Klaim atau Penemuan</h3>
-                <p class="empty-state-desc">Anda belum pernah mengajukan klaim kepemilikan maupun melaporkan penemuan atas barang di katalog.</p>
-                <a href="<?= url('/browse.php') ?>" class="btn-tt btn-tt-primary btn-tt-sm">Lihat Katalog Kampus</a>
               </div>
-            </td>
-          </tr>
-        <?php endif; ?>
-      </tbody>
-    </table>
+              <a href="<?= url('/item.php?id=' . (int)$cl['report_id']) ?>" class="btn-tt btn-tt-secondary btn-tt-sm">
+                Lihat Barang
+              </a>
+            </div>
+
+            <div class="admin-inset-card small tt-prose">
+              <?= nl2br(e((string)$cl['claim_message'])) ?>
+            </div>
+
+            <?php if ($clStatus === 'handover_pending'): ?>
+              <div class="handover-contact-grid">
+                <div class="handover-contact-item">
+                  <span class="handover-contact-label">Kontak Pelapor</span>
+                  <strong><?= e($cl['reporter_name'] ?? '-') ?></strong>
+                </div>
+                <div class="handover-contact-item">
+                  <span class="handover-contact-label">Email Kampus</span>
+                  <span><?= e($cl['reporter_email'] ?? '-') ?></span>
+                </div>
+                <div class="handover-contact-item">
+                  <span class="handover-contact-label">No. HP / WhatsApp</span>
+                  <span><?= e(($cl['reporter_phone'] ?? '') !== '' ? $cl['reporter_phone'] : 'Tidak dicantumkan') ?></span>
+                </div>
+              </div>
+
+              <div class="handover-confirm-strip">
+                <span class="handover-confirm-badge <?= !empty($cl['reporter_confirmed_at']) ? 'handover-confirm-badge--done' : '' ?>">
+                  Pelapor: <?= !empty($cl['reporter_confirmed_at']) ? 'Sudah Konfirmasi' : 'Belum Konfirmasi' ?>
+                </span>
+                <span class="handover-confirm-badge <?= !empty($cl['claimant_confirmed_at']) ? 'handover-confirm-badge--done' : '' ?>">
+                  Anda: <?= !empty($cl['claimant_confirmed_at']) ? 'Sudah Konfirmasi' : 'Belum Konfirmasi' ?>
+                </span>
+              </div>
+
+              <form action="<?= url('/handover-respond.php') ?>" method="POST" class="handover-action-row">
+                <?= csrf_field() ?>
+                <input type="hidden" name="claim_id" value="<?= (int)$cl['id'] ?>">
+                <input type="hidden" name="return_to" value="/claims.php">
+                <?php if (empty($cl['claimant_confirmed_at'])): ?>
+                  <button type="submit" name="action" value="confirm_handover" class="btn-tt btn-tt-primary btn-tt-sm">
+                    Terima Serah Terima
+                  </button>
+                <?php else: ?>
+                  <span class="small tt-found-text fw-semibold">Menunggu pelapor mengonfirmasi...</span>
+                <?php endif; ?>
+                <button type="submit" name="action" value="decline_handover" class="btn-tt btn-tt-danger btn-tt-sm">
+                  Tolak Serah Terima
+                </button>
+              </form>
+            <?php elseif ($clStatus === 'pending'): ?>
+              <div class="handover-action-row justify-content-between">
+                <span class="small tt-muted"><?= e($cl['review_note'] ?: 'Menunggu tanggapan pelapor...') ?></span>
+                <form
+                  action="<?= url('/claim-cancel.php') ?>"
+                  method="POST"
+                  class="d-inline"
+                  data-confirm="Batalkan pengajuan untuk barang &quot;<?= e($cl['report_title']) ?>&quot;?"
+                  data-confirm-title="Batalkan Pengajuan"
+                  data-confirm-ok="Ya, Batalkan"
+                  data-confirm-variant="danger"
+                >
+                  <?= csrf_field() ?>
+                  <input type="hidden" name="claim_id" value="<?= (int)$cl['id'] ?>">
+                  <button type="submit" class="btn-tt btn-tt-danger btn-tt-sm">Batalkan Pengajuan</button>
+                </form>
+              </div>
+            <?php elseif (!empty($cl['review_note'])): ?>
+              <div class="small tt-muted">
+                <strong>Catatan:</strong> <?= e($cl['review_note']) ?>
+              </div>
+            <?php endif; ?>
+          </article>
+        <?php endforeach; ?>
+      </div>
+    <?php else: ?>
+      <div class="empty-state">
+        <h3 class="empty-state-title">Belum Ada Pengajuan Klaim atau Penemuan</h3>
+        <p class="empty-state-desc">Anda belum pernah mengajukan klaim kepemilikan maupun melaporkan penemuan atas barang di katalog.</p>
+        <a href="<?= url('/browse.php') ?>" class="btn-tt btn-tt-primary btn-tt-sm">Lihat Katalog Kampus</a>
+      </div>
+    <?php endif; ?>
   </div>
 </section>

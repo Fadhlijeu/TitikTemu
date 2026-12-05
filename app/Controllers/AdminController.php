@@ -27,9 +27,9 @@ class AdminController
         $stats['total_users'] = User::countAll();
         $stats['pending_claims'] = Claim::countPending();
 
-        $recentReports = Report::getRecent(8);
-        $recentActivities = StatusHistory::getRecent(10);
-        $pendingClaimsList = Claim::getAll('pending');
+        $recentReports = Report::getRecent(5);
+        $recentActivities = StatusHistory::getRecent(6);
+        $pendingClaimsList = array_slice(Claim::getAll('pending'), 0, 5);
 
         echo View::render('admin.overview', [
             'stats'             => $stats,
@@ -54,7 +54,7 @@ class AdminController
         ];
 
         $page = max(1, (int)Request::get('page', 1));
-        $results = Report::search($filters, $page, 15);
+        $results = Report::search($filters, $page, 10);
         $categories = Category::getAll();
 
         echo View::render('admin.reports', [
@@ -146,11 +146,15 @@ class AdminController
 
         $statusRaw = trim((string)Request::get('status', ''));
         $status = in_array($statusRaw, ['pending', 'handover_pending', 'approved', 'rejected', 'cancelled'], true) ? $statusRaw : '';
-        $claims = Claim::getAll($status !== '' ? $status : null);
+        $q = trim((string)Request::get('q', ''));
+        $page = max(1, (int)Request::get('page', 1));
+        $results = Claim::paginate($status !== '' ? $status : null, $q !== '' ? $q : null, $page, 10);
 
         echo View::render('admin.claims', [
-            'claims'         => $claims,
+            'claims'         => $results['items'],
+            'pagination'     => $results,
             'selectedStatus' => $status,
+            'searchQuery'    => $q,
             'pageTitle'      => 'Moderasi Klaim & Serah Terima',
         ], 'layouts.admin');
     }
@@ -300,10 +304,12 @@ class AdminController
             redirect(url('/admin/categories.php'));
         }
 
-        $categories = Category::getAll();
+        $page = max(1, (int)Request::get('page', 1));
+        $results = Category::paginate($page, 10);
 
         echo View::render('admin.categories', [
-            'categories' => $categories,
+            'categories' => $results['items'],
+            'pagination' => $results,
             'pageTitle'  => 'Kelola Kategori Barang',
         ], 'layouts.admin');
     }
@@ -376,11 +382,13 @@ class AdminController
             redirect(url('/admin/locations.php'));
         }
 
-        $locations = Location::getAll();
+        $page = max(1, (int)Request::get('page', 1));
+        $results = Location::paginate($page, 10);
 
         echo View::render('admin.locations', [
-            'locations' => $locations,
-            'pageTitle' => 'Kelola Lokasi Kampus',
+            'locations'  => $results['items'],
+            'pagination' => $results,
+            'pageTitle'  => 'Kelola Lokasi Kampus',
         ], 'layouts.admin');
     }
 
@@ -408,11 +416,16 @@ class AdminController
             redirect(url('/admin/users.php'));
         }
 
-        $users = User::getAll();
+        $page = max(1, (int)Request::get('page', 1));
+        $q = trim((string)Request::get('q', ''));
+        $role = trim((string)Request::get('role', ''));
+        $results = User::paginate($q !== '' ? $q : null, $role !== '' ? $role : null, $page, 10);
 
         echo View::render('admin.users', [
-            'users'     => $users,
-            'pageTitle' => 'Kelola Data Pengguna Sistem',
+            'users'      => $results['items'],
+            'pagination' => $results,
+            'filters'    => ['q' => $q, 'role' => $role],
+            'pageTitle'  => 'Kelola Data Pengguna Sistem',
         ], 'layouts.admin');
     }
 

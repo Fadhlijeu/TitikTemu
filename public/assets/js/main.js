@@ -303,36 +303,80 @@
   }
 
   /* ------------------------------------------------------------------------
-   * 4. Discovery Mosaic Filter Tabs
+   * 4. Scoped Filter Tabs (Home Mosaic & Student Dashboard)
    * --------------------------------------------------------------------- */
   function initDiscoveryTabs() {
-    const tabs = document.querySelectorAll('[data-filter-tab]');
-    const items = document.querySelectorAll('[data-filter-item]');
-    if (!tabs.length || !items.length) return;
+    const scopeNodes = Array.from(document.querySelectorAll('[data-tab-scope]'));
+    const roots = scopeNodes.length ? scopeNodes : [document];
 
-    const applyFilter = (target) => {
-      tabs.forEach((t) => {
-        const active = t.getAttribute('data-filter-tab') === target;
-        t.classList.toggle('active', active);
-        t.setAttribute('aria-pressed', active ? 'true' : 'false');
+    roots.forEach((root) => {
+      const tabs = root.querySelectorAll('[data-filter-tab]');
+      const items = root.querySelectorAll('[data-filter-item]');
+      if (!tabs.length || !items.length) return;
+
+      const applyFilter = (target) => {
+        tabs.forEach((t) => {
+          const active = t.getAttribute('data-filter-tab') === target;
+          t.classList.toggle('active', active);
+          t.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+
+        items.forEach((item) => {
+          const type = item.getAttribute('data-filter-type');
+          const show = target === 'all' || type === target;
+          item.classList.toggle('is-hidden', !show);
+          if (show && !prefersReducedMotion()) {
+            item.classList.remove('is-filtering-in');
+            void item.offsetWidth;
+            item.classList.add('is-filtering-in');
+          }
+        });
+      };
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          applyFilter(tab.getAttribute('data-filter-tab') || 'all');
+        });
       });
+    });
+  }
 
-      items.forEach((item) => {
-        const type = item.getAttribute('data-filter-type');
-        const show = target === 'all' || type === target;
-        item.classList.toggle('is-hidden', !show);
-        if (show && !prefersReducedMotion()) {
-          item.classList.remove('is-filtering-in');
-          void item.offsetWidth;
-          item.classList.add('is-filtering-in');
-        }
+  /* ------------------------------------------------------------------------
+   * 4b. Floating Info Guide Popover (! Button)
+   * --------------------------------------------------------------------- */
+  function initPopovers() {
+    const closeAll = (exceptPanel = null) => {
+      document.querySelectorAll('[data-popover-panel]').forEach((panel) => {
+        if (panel === exceptPanel) return;
+        panel.hidden = true;
+        const btn = panel.closest('.info-popover-wrap')?.querySelector('[data-popover-toggle]');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
       });
     };
 
-    tabs.forEach((tab) => {
-      tab.addEventListener('click', () => {
-        applyFilter(tab.getAttribute('data-filter-tab') || 'all');
-      });
+    document.addEventListener('click', (e) => {
+      const toggle = e.target.closest('[data-popover-toggle]');
+      if (toggle) {
+        e.preventDefault();
+        const wrap = toggle.closest('.info-popover-wrap');
+        const panel = wrap ? wrap.querySelector('[data-popover-panel]') : null;
+        if (!panel) return;
+        const willOpen = panel.hidden;
+        closeAll(panel);
+        panel.hidden = !willOpen;
+        toggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        return;
+      }
+
+      if (!e.target.closest('[data-popover-panel]')) {
+        closeAll();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeAll();
+      }
     });
   }
 
@@ -361,17 +405,87 @@
   }
 
   /* ------------------------------------------------------------------------
-   * 6. Upload Dropzone & Image Preview
+   * 6. Upload Dropzone & Thumbnail Preview
    * --------------------------------------------------------------------- */
   function initUploadPreviews() {
     document.querySelectorAll('[data-upload-input]').forEach((input) => {
-      const scope = input.closest('form') || document;
-      const previewBox = scope.querySelector('[data-upload-preview]');
+      const formScope = input.closest('form') || document;
+      const targetSel = input.getAttribute('data-upload-preview');
+      const previewBox =
+        (targetSel && (formScope.querySelector(targetSel) || document.querySelector(targetSel))) ||
+        formScope.querySelector('[data-upload-preview]:not([data-upload-input])');
       const zone = input.closest('.upload-zone');
+      const maxFiles = parseInt(input.getAttribute('data-max-files') || '4', 10);
+      let stagedFiles = [];
+
+      const syncInputFiles = () => {
+        if (typeof DataTransfer === 'undefined') return;
+        const dt = new DataTransfer();
+        stagedFiles.forEach((f) => dt.items.add(f));
+        input.files = dt.files;
+      };
+
+      const renderPreviews = () => {
+        if (!previewBox) return;
+        previewBox.innerHTML = '';
+        stagedFiles.forEach((file, idx) => {
+          const card = document.createElement('div');
+          card.className = 'upload-preview-card';
+
+          const thumbWrap = document.createElement('div');
+          thumbWrap.className = 'upload-preview-thumb-wrap';
+
+          const isImage =
+            (file.type && file.type.startsWith('image/')) ||
+            /\.(png|jpe?g|webp|gif)$/i.test(file.name);
+
+          if (isImage) {
+            const img = document.createElement('img');
+            img.className = 'upload-preview-img';
+            img.alt = file.name;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+              if (ev.target && typeof ev.target.result === 'string') {
+                img.src = ev.target.result;
+              }
+            };
+            reader.readAsDataURL(file);
+            thumbWrap.appendChild(img);
+          } else {
+            const tile = document.createElement('div');
+            tile.className = 'upload-preview-pdf-tile';
+            tile.innerHTML = '<span>BERKAS</span><span>' + (file.name.split('.').pop() || 'FILE').toUpperCase() + '</span>';
+            thumbWrap.appendChild(tile);
+          }
+
+          const removeBtn = document.createElement('button');
+          removeBtn.type = 'button';
+          removeBtn.className = 'upload-preview-remove';
+          removeBtn.setAttribute('aria-label', `Hapus ${file.name}`);
+          removeBtn.innerHTML = '&times;';
+          removeBtn.addEventListener('click', (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            stagedFiles.splice(idx, 1);
+            syncInputFiles();
+            renderPreviews();
+          });
+
+          thumbWrap.appendChild(removeBtn);
+          card.appendChild(thumbWrap);
+
+          const meta = document.createElement('div');
+          meta.className = 'upload-preview-meta';
+          meta.title = file.name;
+          meta.textContent = `${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)`;
+          card.appendChild(meta);
+          previewBox.appendChild(card);
+        });
+      };
 
       if (zone) {
         zone.addEventListener('click', (e) => {
-          if (e.target !== input) input.click();
+          if (e.target !== input && !e.target.closest('button')) input.click();
         });
         zone.addEventListener('dragover', (e) => {
           e.preventDefault();
@@ -383,33 +497,23 @@
         zone.addEventListener('drop', (e) => {
           if (e.dataTransfer && e.dataTransfer.files.length) {
             e.preventDefault();
-            input.files = e.dataTransfer.files;
-            input.dispatchEvent(new Event('change'));
+            const incoming = Array.from(e.dataTransfer.files);
+            if (maxFiles === 1) {
+              stagedFiles = incoming.slice(0, 1);
+            } else {
+              stagedFiles = [...stagedFiles, ...incoming].slice(0, maxFiles);
+            }
+            syncInputFiles();
+            renderPreviews();
           }
         });
       }
 
       input.addEventListener('change', () => {
-        if (!previewBox) return;
-        previewBox.innerHTML = '';
-        const files = Array.from(input.files || []);
-        files.forEach((file) => {
-          const card = document.createElement('div');
-          card.className = 'upload-preview-card';
-          if (file.type.startsWith('image/')) {
-            const img = document.createElement('img');
-            img.className = 'upload-preview-img';
-            img.alt = file.name;
-            img.src = URL.createObjectURL(file);
-            img.onload = () => URL.revokeObjectURL(img.src);
-            card.appendChild(img);
-          }
-          const meta = document.createElement('div');
-          meta.className = 'upload-preview-meta';
-          meta.textContent = `${file.name} (${(file.size / 1024).toFixed(0)} KB)`;
-          card.appendChild(meta);
-          previewBox.appendChild(card);
-        });
+        const incoming = Array.from(input.files || []);
+        if (!incoming.length) return;
+        stagedFiles = maxFiles === 1 ? incoming.slice(0, 1) : incoming.slice(0, maxFiles);
+        renderPreviews();
       });
     });
   }
@@ -810,6 +914,7 @@
     initDropdowns();
     initConfirmDialogs();
     initDiscoveryTabs();
+    initPopovers();
     initFilterDrawers();
     initGallerySwitcher();
     initUploadPreviews();

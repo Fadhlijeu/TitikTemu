@@ -849,7 +849,7 @@ class E2ERunner:
             # Cancel claim via form discovered on /claims.php
             claims_page = siti.get("/claims.php")
             cancel_form = None
-            for block in re.findall(r"<tr\b.*?</tr>", claims_page.text, re.DOTALL | re.IGNORECASE):
+            for block in re.findall(r"<article\b[^>]*handover-p2p-card[^>]*>.*?</article>|<tr\b.*?</tr>", claims_page.text, re.DOTALL | re.IGNORECASE):
                 if found_title in block:
                     cancel_form = find_form(block, action_contains="claim-cancel")
                     if cancel_form:
@@ -1442,7 +1442,7 @@ class E2ERunner:
 
             stu1_claims = stu1.get("/claims.php")
             competing_rejected = False
-            for row in re.findall(r"<tr\b.*?</tr>", stu1_claims.text, re.DOTALL | re.IGNORECASE):
+            for row in re.findall(r"<article\b[^>]*handover-p2p-card[^>]*>.*?</article>|<tr\b.*?</tr>", stu1_claims.text, re.DOTALL | re.IGNORECASE):
                 if found_title in row and "rejected" in row.lower():
                     competing_rejected = True
                     break
@@ -1612,7 +1612,7 @@ class E2ERunner:
 
             claims_html = budi.get("/claims.php").text
             cform = None
-            for block in re.findall(r"<tr\b.*?</tr>", claims_html, re.DOTALL | re.IGNORECASE):
+            for block in re.findall(r"<article\b[^>]*handover-p2p-card[^>]*>.*?</article>|<tr\b.*?</tr>", claims_html, re.DOTALL | re.IGNORECASE):
                 if title in block:
                     cform = find_form(block, action_contains="claim-cancel")
                     if cform:

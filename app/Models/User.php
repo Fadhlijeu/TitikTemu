@@ -89,6 +89,59 @@ class User
         return $stmt->fetchAll();
     }
 
+    /**
+     * Paginated & searchable user list for admin panel.
+     *
+     * @return array{items: array<int, array<string, mixed>>, total: int, page: int, per_page: int, total_pages: int}
+     */
+    public static function paginate(?string $q = null, ?string $role = null, int $page = 1, int $perPage = 10): array
+    {
+        $db = Database::getConnection();
+        $page = max(1, $page);
+        $perPage = max(1, min(100, $perPage));
+        $conditions = [];
+        $params = [];
+
+        if ($q !== null && trim($q) !== '') {
+            $term = '%' . mb_strtolower(trim($q), 'UTF-8') . '%';
+            $conditions[] = "(LOWER(full_name) LIKE ? OR LOWER(email) LIKE ? OR LOWER(COALESCE(phone, '')) LIKE ?)";
+            array_push($params, $term, $term, $term);
+        }
+
+        if ($role !== null && in_array($role, ['student', 'admin'], true)) {
+            $conditions[] = 'role = ?';
+            $params[] = $role;
+        }
+
+        $whereSql = !empty($conditions) ? 'WHERE ' . implode(' AND ', $conditions) : '';
+        $countStmt = $db->prepare("SELECT COUNT(*) FROM users {$whereSql}");
+        $countStmt->execute($params);
+        $total = (int)$countStmt->fetchColumn();
+
+        $offset = ($page - 1) * $perPage;
+        $stmt = $db->prepare(
+            "SELECT id, full_name, email, role, phone, is_active, created_at
+             FROM users {$whereSql}
+             ORDER BY id DESC
+             LIMIT ? OFFSET ?"
+        );
+        $i = 1;
+        foreach ($params as $val) {
+            $stmt->bindValue($i++, $val);
+        }
+        $stmt->bindValue($i++, $perPage, PDO::PARAM_INT);
+        $stmt->bindValue($i, $offset, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return [
+            'items'       => $stmt->fetchAll(),
+            'total'       => $total,
+            'page'        => $page,
+            'per_page'    => $perPage,
+            'total_pages' => max(1, (int)ceil($total / $perPage)),
+        ];
+    }
+
     public static function countAll(): int
     {
         return (int)Database::getConnection()->query('SELECT COUNT(*) FROM users')->fetchColumn();

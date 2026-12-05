@@ -1,14 +1,18 @@
+<?php
+$totalLocations = (int)($pagination['total'] ?? count($locations));
+?>
 <div class="page-header-actions">
   <div>
     <h1 class="h3 fw-bold font-display mb-1">Kelola Lokasi Kampus</h1>
     <p class="tt-muted mb-0 small">Data gedung dan area spesifik untuk pemetaan lokasi kejadian di lingkungan kampus.</p>
   </div>
-  <span class="badge-tag badge-neutral font-mono"><?= count($locations) ?> Lokasi</span>
+  <span class="badge-tag badge-neutral font-mono"><?= $totalLocations ?> Lokasi</span>
 </div>
 
 <div class="admin-dual-grid">
   <!-- Locations List -->
-  <section class="surface-card">
+  <div>
+  <section class="surface-card mb-3">
     <div class="surface-card-header">
       <h2 class="surface-card-title font-display">Daftar Lokasi Kampus Terdaftar</h2>
     </div>
@@ -83,6 +87,8 @@
       </table>
     </div>
   </section>
+  <?php require dirname(__DIR__) . '/components/pagination.php'; ?>
+  </div>
 
   <!-- Add Location Form -->
   <aside class="surface-card admin-sticky-aside">

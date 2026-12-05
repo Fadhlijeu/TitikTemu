@@ -1,14 +1,18 @@
+<?php
+$totalCategories = (int)($pagination['total'] ?? count($categories));
+?>
 <div class="page-header-actions">
   <div>
     <h1 class="h3 fw-bold font-display mb-1">Kelola Kategori Barang</h1>
     <p class="tt-muted mb-0 small">Kategori membantu penataan indeks arsip barang hilang dan temuan di kampus.</p>
   </div>
-  <span class="badge-tag badge-neutral font-mono"><?= count($categories) ?> Kategori</span>
+  <span class="badge-tag badge-neutral font-mono"><?= $totalCategories ?> Kategori</span>
 </div>
 
 <div class="admin-dual-grid">
   <!-- Categories List -->
-  <section class="surface-card">
+  <div>
+  <section class="surface-card mb-3">
     <div class="surface-card-header">
       <h2 class="surface-card-title font-display">Daftar Kategori Aktif</h2>
     </div>
@@ -79,6 +83,8 @@
       </table>
     </div>
   </section>
+  <?php require dirname(__DIR__) . '/components/pagination.php'; ?>
+  </div>
 
   <!-- Add Category Form -->
   <aside class="surface-card admin-sticky-aside">

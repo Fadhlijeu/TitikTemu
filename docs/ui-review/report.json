@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-05T07:35:25.931155+00:00",
+  "timestamp": "2026-12-05T07:56:22.837657+00:00",
   "base_url": "http://127.0.0.1:8000",
   "passed": true,
   "static_checks": {
@@ -19,42 +19,42 @@
         "rule": "S2-advisory",
         "file": "public/assets/css/main.css",
         "active": true,
-        "line": 544,
+        "line": 554,
         "message": "Box-shadow transition detected (`transition: transform var(--duration-press) var(--ease-out),\n              backg`)"
       },
       {
         "rule": "S2-advisory",
         "file": "public/assets/css/main.css",
         "active": true,
-        "line": 882,
+        "line": 898,
         "message": "Box-shadow transition detected (`transition: transform var(--duration-press) var(--ease-out),\n              backg`)"
       },
       {
         "rule": "S2-advisory",
         "file": "public/assets/css/main.css",
         "active": true,
-        "line": 1018,
+        "line": 1034,
         "message": "Box-shadow transition detected (`transition: background-color var(--duration-fast) var(--ease-out),\n             `)"
       },
       {
         "rule": "S2-advisory",
         "file": "public/assets/css/main.css",
         "active": true,
-        "line": 1162,
+        "line": 1178,
         "message": "Box-shadow transition detected (`transition: background-color var(--duration-fast) var(--ease-out),\n             `)"
       },
       {
         "rule": "S2-advisory",
         "file": "public/assets/css/main.css",
         "active": true,
-        "line": 1922,
+        "line": 1938,
         "message": "Box-shadow transition detected (`transition: transform var(--duration-press) var(--ease-out),\n              backg`)"
       },
       {
         "rule": "S2-advisory",
         "file": "public/assets/css/main.css",
         "active": true,
-        "line": 1981,
+        "line": 1997,
         "message": "Box-shadow transition detected (`transition: transform var(--duration-fast) var(--ease-out),\n              box-sh`)"
       }
     ],
@@ -1202,6 +1202,11 @@
         "name": "p2p_handover_dual_direction_flow",
         "passed": true,
         "detail": "no map links, lost found-offer CTA verified (http://127.0.0.1:8000/claim-create.php?report_id=6), dual /claims.php panels verified"
+      },
+      {
+        "name": "imk_ui_polish_and_interactions",
+        "passed": true,
+        "detail": "1100px nav right=1080px<=iw=1100, hist=2 bottom+watermark=ok, popover=ok, upload_thumb=ok"
       }
     ]
   }

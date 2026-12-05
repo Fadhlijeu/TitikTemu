@@ -44,13 +44,13 @@ $totalItems = (int)($pagination['total'] ?? ($results['total'] ?? count($reportL
       <label class="form-label-modern" for="adm-rep-status">Status Operasional</label>
       <select id="adm-rep-status" name="status" class="form-select-modern">
         <option value="">Semua Status</option>
-        <option value="pending_review" <?= ($filters['status'] ?? '') === 'pending_review' ? 'selected' : '' ?>>pending_review (Menunggu Review)</option>
-        <option value="published" <?= ($filters['status'] ?? '') === 'published' ? 'selected' : '' ?>>published (Terbit)</option>
-        <option value="claim_pending" <?= ($filters['status'] ?? '') === 'claim_pending' ? 'selected' : '' ?>>claim_pending (Klaim Diproses)</option>
-        <option value="returned" <?= ($filters['status'] ?? '') === 'returned' ? 'selected' : '' ?>>returned (Dikembalikan)</option>
-        <option value="resolved" <?= ($filters['status'] ?? '') === 'resolved' ? 'selected' : '' ?>>resolved (Selesai)</option>
-        <option value="rejected" <?= ($filters['status'] ?? '') === 'rejected' ? 'selected' : '' ?>>rejected (Ditolak)</option>
-        <option value="archived" <?= ($filters['status'] ?? '') === 'archived' ? 'selected' : '' ?>>archived (Diarsipkan)</option>
+        <option value="pending_review" <?= ($filters['status'] ?? '') === 'pending_review' ? 'selected' : '' ?>>Ditinjau</option>
+        <option value="published" <?= ($filters['status'] ?? '') === 'published' ? 'selected' : '' ?>>Aktif</option>
+        <option value="claim_pending" <?= ($filters['status'] ?? '') === 'claim_pending' ? 'selected' : '' ?>>Proses Klaim</option>
+        <option value="returned" <?= ($filters['status'] ?? '') === 'returned' ? 'selected' : '' ?>>Sudah Dikembalikan</option>
+        <option value="resolved" <?= ($filters['status'] ?? '') === 'resolved' ? 'selected' : '' ?>>Selesai</option>
+        <option value="rejected" <?= ($filters['status'] ?? '') === 'rejected' ? 'selected' : '' ?>>Ditolak</option>
+        <option value="archived" <?= ($filters['status'] ?? '') === 'archived' ? 'selected' : '' ?>>Arsip</option>
       </select>
     </div>
 
@@ -89,7 +89,7 @@ $totalItems = (int)($pagination['total'] ?? ($results['total'] ?? count($reportL
               </td>
               <td data-label="Jenis">
                 <span class="badge-tag <?= $item['report_type'] === 'lost' ? 'badge-lost' : 'badge-found' ?>">
-                  <?= $item['report_type'] === 'lost' ? 'HILANG' : 'TEMUAN' ?>
+                  <?= $item['report_type'] === 'lost' ? 'BARANG HILANG' : 'BARANG TEMUAN' ?>
                 </span>
               </td>
               <td class="small tt-muted" data-label="Kategori"><?= e($item['category_name']) ?></td>
@@ -117,5 +117,7 @@ $totalItems = (int)($pagination['total'] ?? ($results['total'] ?? count($reportL
     </table>
   </div>
 </div>
+
+<?php require dirname(__DIR__) . '/components/pagination.php'; ?>
 
 <?php require dirname(__DIR__) . '/components/pagination.php'; ?>

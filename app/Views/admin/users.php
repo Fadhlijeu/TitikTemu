@@ -1,5 +1,7 @@
 <?php
 $currentAdminId = (int)(\App\Core\Auth::id() ?? 0);
+$totalUsers = (int)($pagination['total'] ?? count($users));
+$userFilters = $filters ?? ['q' => '', 'role' => ''];
 ?>
 
 <div class="page-header-actions">
@@ -7,8 +9,29 @@ $currentAdminId = (int)(\App\Core\Auth::id() ?? 0);
     <h1 class="h3 fw-bold font-display mb-1">Pengguna Sistem</h1>
     <p class="tt-muted mb-0 small">Kelola akses akun sivitas akademika dan administrator yang terdaftar di TitikTemu.</p>
   </div>
-  <span class="badge-tag badge-neutral font-mono"><?= count($users) ?> Akun Terdaftar</span>
+  <span class="badge-tag badge-neutral font-mono"><?= $totalUsers ?> Akun Terdaftar</span>
 </div>
+
+<section class="filter-panel" aria-label="Cari dan saring pengguna">
+  <form action="<?= url('/admin/users.php') ?>" method="GET" class="row g-2 align-items-end">
+    <div class="col-12 col-md-6">
+      <label class="form-label-modern" for="adm-usr-q">Cari Nama / Email / HP</label>
+      <input type="text" id="adm-usr-q" name="q" value="<?= e($userFilters['q'] ?? '') ?>" placeholder="Nama mahasiswa, email, atau nomor..." class="form-control-modern">
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label-modern" for="adm-usr-role">Peran</label>
+      <select id="adm-usr-role" name="role" class="form-select-modern">
+        <option value="">Semua Peran</option>
+        <option value="student" <?= ($userFilters['role'] ?? '') === 'student' ? 'selected' : '' ?>>Mahasiswa (Student)</option>
+        <option value="admin" <?= ($userFilters['role'] ?? '') === 'admin' ? 'selected' : '' ?>>Administrator</option>
+      </select>
+    </div>
+    <div class="col-6 col-md-3 d-flex gap-2">
+      <button type="submit" class="btn-tt btn-tt-primary flex-grow-1">Cari</button>
+      <a href="<?= url('/admin/users.php') ?>" class="btn-tt btn-tt-secondary">Reset</a>
+    </div>
+  </form>
+</section>
 
 <div class="surface-card mb-4">
   <div class="table-responsive-wrap">
@@ -76,3 +99,5 @@ $currentAdminId = (int)(\App\Core\Auth::id() ?? 0);
     </table>
   </div>
 </div>
+
+<?php require dirname(__DIR__) . '/components/pagination.php'; ?>

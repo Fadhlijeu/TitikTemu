@@ -1,17 +1,42 @@
+<?php
+$totalClaimsCount = (int)($pagination['total'] ?? count($claims));
+$searchQ = (string)($searchQuery ?? '');
+$qSuffix = $searchQ !== '' ? '&q=' . urlencode($searchQ) : '';
+?>
 <div class="page-header-actions">
   <div>
     <h1 class="h3 fw-bold font-display mb-1">Daftar Pengajuan Serah Terima</h1>
     <p class="tt-muted mb-0 small">Pantau dan moderasi (opsional) klaim maupun konfirmasi penemuan antar mahasiswa.</p>
   </div>
-  <div class="discovery-filter-tabs" role="navigation" aria-label="Filter status serah terima">
-    <a href="?status=" class="filter-tab text-decoration-none <?= empty($selectedStatus) ? 'active' : '' ?>">Semua</a>
-    <a href="?status=pending" class="filter-tab text-decoration-none <?= $selectedStatus === 'pending' ? 'active' : '' ?>">Menunggu Tanggapan</a>
-    <a href="?status=handover_pending" class="filter-tab text-decoration-none <?= $selectedStatus === 'handover_pending' ? 'active' : '' ?>">Siap Serah Terima</a>
-    <a href="?status=approved" class="filter-tab text-decoration-none <?= $selectedStatus === 'approved' ? 'active' : '' ?>">Selesai</a>
-    <a href="?status=rejected" class="filter-tab text-decoration-none <?= $selectedStatus === 'rejected' ? 'active' : '' ?>">Ditolak</a>
-    <a href="?status=cancelled" class="filter-tab text-decoration-none <?= $selectedStatus === 'cancelled' ? 'active' : '' ?>">Dibatalkan</a>
-  </div>
+  <span class="badge-tag badge-neutral font-mono"><?= $totalClaimsCount ?> Pengajuan</span>
 </div>
+
+<section class="filter-panel" aria-label="Filter dan cari pengajuan">
+  <div class="d-flex flex-column gap-3">
+    <div class="discovery-filter-tabs" role="navigation" aria-label="Filter status serah terima">
+      <a href="?status=<?= e($qSuffix) ?>" class="filter-tab text-decoration-none <?= empty($selectedStatus) ? 'active' : '' ?>">Semua</a>
+      <a href="?status=pending<?= e($qSuffix) ?>" class="filter-tab text-decoration-none <?= $selectedStatus === 'pending' ? 'active' : '' ?>">Menunggu Tanggapan</a>
+      <a href="?status=handover_pending<?= e($qSuffix) ?>" class="filter-tab text-decoration-none <?= $selectedStatus === 'handover_pending' ? 'active' : '' ?>">Siap Serah Terima</a>
+      <a href="?status=approved<?= e($qSuffix) ?>" class="filter-tab text-decoration-none <?= $selectedStatus === 'approved' ? 'active' : '' ?>">Selesai</a>
+      <a href="?status=rejected<?= e($qSuffix) ?>" class="filter-tab text-decoration-none <?= $selectedStatus === 'rejected' ? 'active' : '' ?>">Ditolak</a>
+      <a href="?status=cancelled<?= e($qSuffix) ?>" class="filter-tab text-decoration-none <?= $selectedStatus === 'cancelled' ? 'active' : '' ?>">Dibatalkan</a>
+    </div>
+
+    <form action="<?= url('/admin/claims.php') ?>" method="GET" class="row g-2 align-items-end">
+      <?php if (!empty($selectedStatus)): ?>
+        <input type="hidden" name="status" value="<?= e($selectedStatus) ?>">
+      <?php endif; ?>
+      <div class="col-12 col-md-8">
+        <label class="form-label-modern" for="adm-cl-q">Cari Barang / #Ref / Mahasiswa</label>
+        <input type="text" id="adm-cl-q" name="q" value="<?= e($searchQ) ?>" placeholder="Nama barang, #TT-..., nama atau email mahasiswa..." class="form-control-modern">
+      </div>
+      <div class="col-12 col-md-4 d-flex gap-2">
+        <button type="submit" class="btn-tt btn-tt-primary flex-grow-1">Cari</button>
+        <a href="<?= url('/admin/claims.php') ?>" class="btn-tt btn-tt-secondary">Reset</a>
+      </div>
+    </form>
+  </div>
+</section>
 
 <div class="surface-card mb-4">
   <div class="table-responsive-wrap">
@@ -69,3 +94,5 @@
     </table>
   </div>
 </div>
+
+<?php require dirname(__DIR__) . '/components/pagination.php'; ?>

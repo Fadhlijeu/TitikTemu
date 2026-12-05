@@ -12,6 +12,33 @@ class Location
         return $stmt->fetchAll();
     }
 
+    /**
+     * Paginated location list for admin panel.
+     *
+     * @return array{items: array<int, array<string, mixed>>, total: int, page: int, per_page: int, total_pages: int}
+     */
+    public static function paginate(int $page = 1, int $perPage = 10): array
+    {
+        $db = Database::getConnection();
+        $page = max(1, $page);
+        $perPage = max(1, min(100, $perPage));
+        $total = (int)$db->query('SELECT COUNT(*) FROM locations')->fetchColumn();
+        $offset = ($page - 1) * $perPage;
+
+        $stmt = $db->prepare('SELECT * FROM locations ORDER BY building ASC, name ASC LIMIT ? OFFSET ?');
+        $stmt->bindValue(1, $perPage, \PDO::PARAM_INT);
+        $stmt->bindValue(2, $offset, \PDO::PARAM_INT);
+        $stmt->execute();
+
+        return [
+            'items'       => $stmt->fetchAll(),
+            'total'       => $total,
+            'page'        => $page,
+            'per_page'    => $perPage,
+            'total_pages' => max(1, (int)ceil($total / $perPage)),
+        ];
+    }
+
     public static function findById(int $id): ?array
     {
         $stmt = Database::getConnection()->prepare('SELECT * FROM locations WHERE id = ? LIMIT 1');

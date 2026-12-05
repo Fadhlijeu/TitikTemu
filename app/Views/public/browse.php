@@ -167,9 +167,10 @@ $showAdvancedFilters = $advFilterCount > 0;
           <label class="form-label-modern" for="browse-status">Status</label>
           <select id="browse-status" name="status" class="form-select-modern">
             <option value="">Semua Status</option>
-            <option value="published" <?= ($filters['status'] ?? '') === 'published' ? 'selected' : '' ?>>Terbit (Aktif)</option>
-            <option value="claim_pending" <?= ($filters['status'] ?? '') === 'claim_pending' ? 'selected' : '' ?>>Klaim Diproses</option>
+            <option value="published" <?= ($filters['status'] ?? '') === 'published' ? 'selected' : '' ?>>Aktif (Terbit)</option>
+            <option value="claim_pending" <?= ($filters['status'] ?? '') === 'claim_pending' ? 'selected' : '' ?>>Proses Klaim</option>
             <option value="returned" <?= ($filters['status'] ?? '') === 'returned' ? 'selected' : '' ?>>Sudah Dikembalikan</option>
+            <option value="resolved" <?= ($filters['status'] ?? '') === 'resolved' ? 'selected' : '' ?>>Selesai Dikembalikan</option>
           </select>
         </div>
 

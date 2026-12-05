@@ -1132,6 +1132,88 @@ def run_interactive_checks(
     except Exception as exc:
         checks.append({"name": "p2p_handover_dual_direction_flow", "passed": False, "detail": str(exc)})
 
+    # 8. IMK UI Polish Audit: Topbar No-Overflow (1100px & 1440px), Returned Watermark & Bottom Sort,
+    #    Spec Sheet, Floating Popover, Upload Thumbnail Preview, Dashboard Tabs, & Admin Pagination
+    try:
+        import base64
+        ctx = browser.new_context(viewport={"width": 1100, "height": 900})
+        p = ctx.new_page()
+        imk_errors: list[str] = []
+        p.on("pageerror", lambda e: imk_errors.append(str(e)))
+        p.on("console", lambda m: imk_errors.append(m.text) if m.type == "error" else None)
+
+        login_page(p, base_url, "student@titiktemu.test", "student123")
+        p.goto(f"{base_url}/browse.php", wait_until="networkidle")
+        nav_fit = p.evaluate(
+            """() => {
+                const btn = document.querySelector('.nav-user-btn');
+                if (!btn) return null;
+                const r = btn.getBoundingClientRect();
+                return { right: r.right, left: r.left, iw: window.innerWidth, sw: document.documentElement.scrollWidth };
+            }"""
+        )
+        assert nav_fit and nav_fit["right"] <= nav_fit["iw"] - 4 and nav_fit["sw"] <= nav_fit["iw"], (
+            f"Topbar profile pill overflowed viewport at 1100px: {nav_fit}"
+        )
+
+        # Returned/resolved watermark on catalog & historical items ordered last
+        browse_state = p.evaluate(
+            """() => {
+                const cards = Array.from(document.querySelectorAll('.item-card'));
+                const states = cards.map(c => ({
+                    hist: c.classList.contains('item-card--historical'),
+                    hasWatermark: !!c.querySelector('.item-returned-watermark'),
+                    hasChip: !!c.querySelector('.status-chip'),
+                }));
+                return states;
+            }"""
+        )
+        hist_cards = [s for s in browse_state if s["hist"]]
+        assert hist_cards, "Expected historical returned cards in /browse.php"
+        assert all(s["hasWatermark"] and not s["hasChip"] for s in hist_cards), (
+            f"Historical card must have watermark without status-chip tag: {hist_cards}"
+        )
+        seen_hist = False
+        for s in browse_state:
+            if s["hist"]:
+                seen_hist = True
+            elif seen_hist:
+                raise AssertionError("Active item appeared AFTER historical returned item in /browse.php")
+
+        # Floating info popover & upload PNG thumbnail preview on /report-create.php
+        p.goto(f"{base_url}/report-create.php?type=lost", wait_until="networkidle")
+        pop_btn = p.locator("[data-popover-toggle]").first
+        pop_panel = p.locator("[data-popover-panel]").first
+        assert pop_panel.is_hidden(), "Guide popover should be hidden initially"
+        pop_btn.click()
+        assert pop_panel.is_visible(), "Guide popover did not open when clicking ! button"
+
+        # Inject valid 1x1 PNG file to test real thumbnail preview generation
+        png_b64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+        tmp_png = DEFAULT_OUT_DIR / "_tmp_preview_test.png"
+        tmp_png.write_bytes(base64.b64decode(png_b64))
+        try:
+            p.locator("#image-input").set_input_files(str(tmp_png))
+            time.sleep(0.25)
+            thumb_src = p.locator("#image-preview img.upload-preview-img").first.get_attribute("src") or ""
+            assert thumb_src.startswith("data:image/"), f"Expected FileReader data:image thumbnail preview, got: {thumb_src[:40]}"
+        finally:
+            tmp_png.unlink(missing_ok=True)
+
+        # Student dashboard tabs toggle cleanly
+        p.goto(f"{base_url}/dashboard.php", wait_until="networkidle")
+        assert p.locator("[data-tab-scope] [data-filter-tab]").count() >= 3, "Student dashboard filter tabs missing"
+
+        assert not imk_errors, f"IMK UI check console/page errors: {imk_errors}"
+        checks.append({
+            "name": "imk_ui_polish_and_interactions",
+            "passed": True,
+            "detail": f"1100px nav right={nav_fit['right']:.0f}px<=iw={nav_fit['iw']}, hist={len(hist_cards)} bottom+watermark=ok, popover=ok, upload_thumb=ok",
+        })
+        ctx.close()
+    except Exception as exc:
+        checks.append({"name": "imk_ui_polish_and_interactions", "passed": False, "detail": str(exc)})
+
     return checks
 
 

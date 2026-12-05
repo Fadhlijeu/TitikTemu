@@ -207,14 +207,14 @@ if (!function_exists('status_meta')) {
     function status_meta(string $status): array
     {
         $map = [
-            'published'        => ['label' => 'Terbit', 'class' => 'chip-published'],
-            'pending_review'   => ['label' => 'Menunggu Review', 'class' => 'chip-pending_review'],
-            'claim_pending'    => ['label' => 'Proses Serah Terima', 'class' => 'chip-claim_pending'],
+            'published'        => ['label' => 'Aktif', 'class' => 'chip-published'],
+            'pending_review'   => ['label' => 'Ditinjau', 'class' => 'chip-pending_review'],
+            'claim_pending'    => ['label' => 'Proses Klaim', 'class' => 'chip-claim_pending'],
             'handover_pending' => ['label' => 'Siap Serah Terima', 'class' => 'chip-handover_pending'],
             'returned'         => ['label' => 'Sudah Dikembalikan', 'class' => 'chip-returned'],
             'resolved'         => ['label' => 'Selesai', 'class' => 'chip-resolved'],
             'rejected'         => ['label' => 'Ditolak', 'class' => 'chip-rejected'],
-            'archived'         => ['label' => 'Diarsipkan', 'class' => 'chip-archived'],
+            'archived'         => ['label' => 'Arsip', 'class' => 'chip-archived'],
             'pending'          => ['label' => 'Menunggu Tanggapan', 'class' => 'chip-pending'],
             'approved'         => ['label' => 'Selesai Serah Terima', 'class' => 'chip-approved'],
             'cancelled'        => ['label' => 'Dibatalkan', 'class' => 'chip-cancelled'],
