@@ -1,6 +1,6 @@
 <?php
 /**
- * Shared P2P Handover Dossier Card Component (Warm Tactile Bento Layout).
+ * Shared P2P Handover Dossier Card Component (Compact Daylight Skeuomorph).
  * Expected variables:
  *   $handoverItem (array<string, mixed>)
  *   $handoverMode ('incoming' | 'outgoing' | 'item_incoming')
@@ -62,7 +62,7 @@ $noteClass = $hStatus === 'approved'
     : ($hStatus === 'rejected' ? 'handover-result-note--rejected' : '');
 
 $refCode = trim((string)($hItem['reference_code'] ?? ''));
-$copySvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+$copySvg = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
 ?>
 <article class="handover-p2p-card <?= e($cardModifier) ?>">
   <?php if ($isItemIncoming): ?>
@@ -118,7 +118,7 @@ $copySvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="
               </button>
             </span>
           <?php endif; ?>
-          <span class="item-card-ref">&bull; Pengajuan #<?= (int)$hItem['id'] ?></span>
+          <span class="item-card-ref">&bull; #<?= (int)$hItem['id'] ?></span>
         </div>
 
         <a href="<?= $itemUrl ?>" class="btn-tt btn-tt-secondary btn-tt-sm">
@@ -147,34 +147,36 @@ $copySvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="
         <div class="handover-quote-box">
           <span class="handover-quote-kicker"><?= $isOutgoing ? 'Pesan Pengajuan Saya' : 'Keterangan Pengajuan' ?></span>
           <div><?= nl2br(e((string)($hItem['claim_message'] ?? ''))) ?></div>
-          <div class="handover-quote-foot">
-            <span><?= $isOffer ? 'Catatan lokasi & ciri temuan' : 'Ciri kepemilikan & kronologi' ?></span>
-            <span class="font-mono fw-semibold">ID #<?= (int)$hItem['id'] ?></span>
-          </div>
         </div>
 
         <?php if ($hStatus === 'handover_pending'): ?>
+          <?php
+          $repDone = !empty($hItem['reporter_confirmed_at']);
+          $claimantDone = !empty($hItem['claimant_confirmed_at']);
+          ?>
           <div class="handover-status-card">
-            <span class="handover-quote-kicker">Status Konfirmasi</span>
-            <div class="handover-status-row">
-              <span><?= $isOutgoing ? 'Pelapor' : 'Pelapor (Anda)' ?></span>
-              <span class="handover-confirm-pill <?= !empty($hItem['reporter_confirmed_at']) ? 'handover-confirm-pill--done' : '' ?>">
-                <span class="handover-confirm-pill-dot" aria-hidden="true"></span>
-                <?= !empty($hItem['reporter_confirmed_at']) ? 'Sudah Konfirmasi' : 'Belum Konfirmasi' ?>
-              </span>
-            </div>
-            <div class="handover-status-row">
-              <span><?= $isOutgoing ? 'Anda' : ($isOffer ? 'Penemu' : 'Pemohon') ?></span>
-              <span class="handover-confirm-pill <?= !empty($hItem['claimant_confirmed_at']) ? 'handover-confirm-pill--done' : '' ?>">
-                <span class="handover-confirm-pill-dot" aria-hidden="true"></span>
-                <?= !empty($hItem['claimant_confirmed_at']) ? 'Sudah Konfirmasi' : 'Belum Konfirmasi' ?>
-              </span>
+            <span class="handover-quote-kicker mb-0">Status Konfirmasi Ganda</span>
+            <div class="handover-status-tiles">
+              <div class="handover-status-row <?= $repDone ? 'handover-status-row--done' : '' ?>">
+                <span><?= $isOutgoing ? 'Pelapor' : 'Pelapor (Anda)' ?></span>
+                <span class="handover-confirm-pill <?= $repDone ? 'handover-confirm-pill--done' : '' ?>">
+                  <span class="handover-confirm-pill-dot" aria-hidden="true"></span>
+                  <?= $repDone ? 'Sudah Konfirmasi' : 'Belum Konfirmasi' ?>
+                </span>
+              </div>
+              <div class="handover-status-row <?= $claimantDone ? 'handover-status-row--done' : '' ?>">
+                <span><?= $isOutgoing ? 'Anda' : ($isOffer ? 'Penemu' : 'Pemohon') ?></span>
+                <span class="handover-confirm-pill <?= $claimantDone ? 'handover-confirm-pill--done' : '' ?>">
+                  <span class="handover-confirm-pill-dot" aria-hidden="true"></span>
+                  <?= $claimantDone ? 'Sudah Konfirmasi' : 'Belum Konfirmasi' ?>
+                </span>
+              </div>
             </div>
           </div>
         <?php elseif ($reviewNote !== '' && $hStatus !== 'pending'): ?>
           <div class="handover-result-note <?= e($noteClass) ?>">
             <span class="handover-result-note-badge" aria-hidden="true">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
                 <?php if ($hStatus === 'approved'): ?>
                   <polyline points="20 6 9 17 4 12"></polyline>
                 <?php else: ?>
@@ -235,54 +237,28 @@ $copySvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="
                 </div>
               </div>
             </div>
+          <?php endif; ?>
 
-            <?php if ($evPath !== ''): ?>
-              <div class="handover-evidence-tile">
-                <div class="handover-evidence-preview">
-                  <?php if ($evIsImage): ?>
-                    <img src="<?= asset($evPath) ?>" alt="Lampiran <?= e($evName ?: 'Bukti') ?>" decoding="async">
-                  <?php else: ?>
-                    <span><?= e(strtoupper($evExt ?: 'DOC')) ?></span>
-                  <?php endif; ?>
-                </div>
-                <div class="handover-evidence-info">
-                  <span class="handover-quote-kicker">Lampiran Bukti</span>
-                  <span class="handover-evidence-name" title="<?= e($evName ?: 'Berkas Bukti') ?>">
-                    <?= e($evName ?: 'Berkas Bukti') ?>
-                  </span>
-                </div>
-                <a href="<?= asset($evPath) ?>" target="_blank" rel="noopener" class="btn-tt btn-tt-secondary btn-tt-sm flex-shrink-0">
-                  Lihat Lampiran &nearr;
-                </a>
-              </div>
-            <?php endif; ?>
-          <?php elseif ($evPath !== ''): ?>
-            <div class="handover-evidence-showcase">
-              <div class="handover-evidence-showcase-head">
-                <span class="handover-quote-kicker">Lampiran Bukti</span>
-                <span class="handover-ext-pill"><?= e(strtoupper($evExt ?: 'FILE')) ?></span>
-              </div>
-
-              <div class="handover-evidence-stage">
+          <?php if ($evPath !== ''): ?>
+            <div class="handover-evidence-tile">
+              <div class="handover-evidence-preview">
                 <?php if ($evIsImage): ?>
                   <img src="<?= asset($evPath) ?>" alt="Lampiran <?= e($evName ?: 'Bukti') ?>" decoding="async">
                 <?php else: ?>
-                  <div class="upload-preview-pdf-tile p-4">
-                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
-                    <span>BERKAS <?= e(strtoupper($evExt ?: 'DOC')) ?></span>
-                  </div>
+                  <span><?= e(strtoupper($evExt ?: 'DOC')) ?></span>
                 <?php endif; ?>
               </div>
-
-              <div class="handover-evidence-fileline">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+              <div class="handover-evidence-info">
+                <div class="handover-evidence-head-row">
+                  <span class="handover-quote-kicker mb-0">Lampiran Bukti</span>
+                  <span class="handover-ext-pill"><?= e(strtoupper($evExt ?: 'FILE')) ?></span>
+                </div>
                 <span class="handover-evidence-name" title="<?= e($evName ?: 'Berkas Bukti') ?>">
                   <?= e($evName ?: 'Berkas Bukti') ?>
                 </span>
               </div>
-
-              <a href="<?= asset($evPath) ?>" target="_blank" rel="noopener" class="btn-tt btn-tt-gold btn-tt-sm">
-                Lihat Lampiran &nearr;
+              <a href="<?= asset($evPath) ?>" target="_blank" rel="noopener" class="btn-tt btn-tt-secondary btn-tt-sm flex-shrink-0">
+                Lihat &nearr;
               </a>
             </div>
           <?php endif; ?>
@@ -303,10 +279,10 @@ $copySvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="
         placeholder="Catatan titik ketemu di kampus atau alasan penolakan (opsional)..."
         maxlength="240"
       >
-      <button type="submit" name="action" value="reporter_accept" class="btn-tt btn-tt-navy btn-tt-sm">
+      <button type="submit" name="action" value="reporter_accept" class="btn-tt btn-tt-primary btn-tt-sm">
         Terima Pengajuan
       </button>
-      <button type="submit" name="action" value="reporter_decline" class="btn-tt btn-tt-rose-outline btn-tt-sm">
+      <button type="submit" name="action" value="reporter_decline" class="btn-tt btn-tt-danger btn-tt-sm">
         <?= $isItemIncoming ? 'Tolak Pengajuan' : 'Tolak' ?>
       </button>
     </form>
@@ -326,7 +302,7 @@ $copySvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="
         >
       <?php endif; ?>
       <?php if (!$myConfirmed): ?>
-        <button type="submit" name="action" value="confirm_handover" class="btn-tt btn-tt-navy btn-tt-sm">
+        <button type="submit" name="action" value="confirm_handover" class="btn-tt btn-tt-primary btn-tt-sm">
           Terima Serah Terima
         </button>
       <?php else: ?>
@@ -334,7 +310,7 @@ $copySvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="
           <?= $isOutgoing ? 'Menunggu pelapor mengonfirmasi...' : 'Menunggu pasangan mengonfirmasi...' ?>
         </span>
       <?php endif; ?>
-      <button type="submit" name="action" value="decline_handover" class="btn-tt btn-tt-rose-outline btn-tt-sm">
+      <button type="submit" name="action" value="decline_handover" class="btn-tt btn-tt-danger btn-tt-sm">
         Tolak Serah Terima
       </button>
     </form>
@@ -352,7 +328,7 @@ $copySvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="
       >
         <?= csrf_field() ?>
         <input type="hidden" name="claim_id" value="<?= (int)$hItem['id'] ?>">
-        <button type="submit" class="btn-tt btn-tt-rose-outline btn-tt-sm">Batalkan Pengajuan</button>
+        <button type="submit" class="btn-tt btn-tt-danger btn-tt-sm">Batalkan Pengajuan</button>
       </form>
     </div>
   <?php endif; ?>

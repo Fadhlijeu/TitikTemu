@@ -139,21 +139,27 @@ $isItemHistorical = in_array((string)($report['status'] ?? ''), ['returned', 're
             <div class="handover-p2p-body">
               <div class="handover-split-grid">
                 <div class="handover-narrative-col">
+                  <?php
+                  $repConfirmed = !empty($userActiveClaim['reporter_confirmed_at']);
+                  $clConfirmed = !empty($userActiveClaim['claimant_confirmed_at']);
+                  ?>
                   <div class="handover-status-card">
-                    <span class="handover-quote-kicker">Status Konfirmasi</span>
-                    <div class="handover-status-row">
-                      <span>Pelapor</span>
-                      <span class="handover-confirm-pill <?= !empty($userActiveClaim['reporter_confirmed_at']) ? 'handover-confirm-pill--done' : '' ?>">
-                        <span class="handover-confirm-pill-dot" aria-hidden="true"></span>
-                        <?= !empty($userActiveClaim['reporter_confirmed_at']) ? 'Sudah Konfirmasi' : 'Belum Konfirmasi' ?>
-                      </span>
-                    </div>
-                    <div class="handover-status-row">
-                      <span><?= $isOfferClaim ? 'Penemu (Anda)' : 'Pemohon (Anda)' ?></span>
-                      <span class="handover-confirm-pill <?= !empty($userActiveClaim['claimant_confirmed_at']) ? 'handover-confirm-pill--done' : '' ?>">
-                        <span class="handover-confirm-pill-dot" aria-hidden="true"></span>
-                        <?= !empty($userActiveClaim['claimant_confirmed_at']) ? 'Sudah Konfirmasi' : 'Belum Konfirmasi' ?>
-                      </span>
+                    <span class="handover-quote-kicker mb-0">Status Konfirmasi Ganda</span>
+                    <div class="handover-status-tiles">
+                      <div class="handover-status-row <?= $repConfirmed ? 'handover-status-row--done' : '' ?>">
+                        <span>Pelapor</span>
+                        <span class="handover-confirm-pill <?= $repConfirmed ? 'handover-confirm-pill--done' : '' ?>">
+                          <span class="handover-confirm-pill-dot" aria-hidden="true"></span>
+                          <?= $repConfirmed ? 'Sudah Konfirmasi' : 'Belum Konfirmasi' ?>
+                        </span>
+                      </div>
+                      <div class="handover-status-row <?= $clConfirmed ? 'handover-status-row--done' : '' ?>">
+                        <span><?= $isOfferClaim ? 'Penemu (Anda)' : 'Pemohon (Anda)' ?></span>
+                        <span class="handover-confirm-pill <?= $clConfirmed ? 'handover-confirm-pill--done' : '' ?>">
+                          <span class="handover-confirm-pill-dot" aria-hidden="true"></span>
+                          <?= $clConfirmed ? 'Sudah Konfirmasi' : 'Belum Konfirmasi' ?>
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -172,7 +178,7 @@ $isItemHistorical = in_array((string)($report['status'] ?? ''), ['returned', 're
                             <span class="handover-contact-text"><?= e($handoverPartnerContact['email'] ?? '-') ?></span>
                             <?php if (!empty($handoverPartnerContact['email'])): ?>
                               <button type="button" class="handover-copy-btn" data-copy-text="<?= e($handoverPartnerContact['email']) ?>" aria-label="Salin email pelapor" title="Salin email">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
                               </button>
                             <?php endif; ?>
                           </div>
@@ -184,7 +190,7 @@ $isItemHistorical = in_array((string)($report['status'] ?? ''), ['returned', 're
                           <strong class="handover-contact-text font-mono"><?= e(($handoverPartnerContact['phone'] ?? '') !== '' ? $handoverPartnerContact['phone'] : 'Tidak dicantumkan') ?></strong>
                           <?php if (!empty($handoverPartnerContact['phone'])): ?>
                             <button type="button" class="handover-copy-btn" data-copy-text="<?= e($handoverPartnerContact['phone']) ?>" aria-label="Salin nomor WhatsApp pelapor" title="Salin nomor WhatsApp">
-                              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
                             </button>
                           <?php endif; ?>
                         </div>
@@ -207,13 +213,13 @@ $isItemHistorical = in_array((string)($report['status'] ?? ''), ['returned', 're
                 maxlength="240"
               >
               <?php if (empty($userActiveClaim['claimant_confirmed_at'])): ?>
-                <button type="submit" name="action" value="confirm_handover" class="btn-tt btn-tt-navy btn-tt-sm">
+                <button type="submit" name="action" value="confirm_handover" class="btn-tt btn-tt-primary btn-tt-sm">
                   Terima Serah Terima
                 </button>
               <?php else: ?>
                 <span class="small tt-found-text fw-semibold">Menunggu pelapor mengonfirmasi...</span>
               <?php endif; ?>
-              <button type="submit" name="action" value="decline_handover" class="btn-tt btn-tt-rose-outline btn-tt-sm">
+              <button type="submit" name="action" value="decline_handover" class="btn-tt btn-tt-danger btn-tt-sm">
                 Tolak Serah Terima
               </button>
             </form>

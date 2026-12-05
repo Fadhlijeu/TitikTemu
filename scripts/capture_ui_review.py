@@ -1283,6 +1283,25 @@ def run_interactive_checks(
             time.sleep(0.2)
             p.screenshot(path=str(DEFAULT_OUT_DIR / "item_returned_handover_desktop.png"), full_page=False)
 
+        # Verify handover_pending skeuomorph confirmation cards as reporter (siti accepts claim #3 temporarily in test session)
+        siti_ctx = browser.new_context(viewport={"width": 1280, "height": 900})
+        siti_p = siti_ctx.new_page()
+        login_page(siti_p, base_url, "siti@titiktemu.test", "siti123")
+        siti_p.goto(f"{base_url}/item.php?id=3#serah-terima", wait_until="networkidle")
+        acc_btn = siti_p.locator("#serah-terima button[value='reporter_accept']").first
+        if acc_btn.count() > 0:
+            acc_btn.click()
+            siti_p.wait_for_load_state("networkidle")
+            conf_btn = siti_p.locator("#serah-terima button[value='confirm_handover']").first
+            if conf_btn.count() > 0:
+                conf_btn.click()
+                siti_p.wait_for_load_state("networkidle")
+            if siti_p.locator("#serah-terima").count() > 0:
+                siti_p.locator("#serah-terima").scroll_into_view_if_needed()
+                time.sleep(0.2)
+                siti_p.screenshot(path=str(DEFAULT_OUT_DIR / "handover_pending_skeuomorph_desktop.png"), full_page=False)
+        siti_ctx.close()
+
         assert not imk_errors, f"IMK UI check console/page errors: {imk_errors}"
         checks.append({
             "name": "imk_ui_polish_and_interactions",
