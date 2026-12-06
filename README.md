@@ -24,9 +24,8 @@
 
 ---
 
-## Tampilan Halaman Website (Full-Page HD)
-
-Seluruh tangkapan layar penuh beresolusi **2880px** (klik gambar untuk memperbesar ke ukuran penuh):
+## Tampilan Halaman Website
+Seluruh tangkapan layar penuh:
 
 | Beranda Publik (Landing & Mozaik) | Dashboard Mahasiswa |
 | :---: | :---: |
