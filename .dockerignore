@@ -9,3 +9,4 @@ storage
 public/uploads
 *.md
 *.docx
+*.pdf

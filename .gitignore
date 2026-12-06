@@ -34,6 +34,7 @@ docs/
 tests/
 scripts/
 start.bat
+*.docx
 
 # Runtime-generated uploads & logs (created automatically by UploadStorage / docker init)
 storage/
