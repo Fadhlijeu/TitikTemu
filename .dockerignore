@@ -8,3 +8,4 @@ workflows
 storage
 public/uploads
 *.md
+*.docx
